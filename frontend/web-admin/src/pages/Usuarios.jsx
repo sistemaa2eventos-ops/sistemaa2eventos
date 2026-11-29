@@ -283,7 +283,7 @@ const Usuarios = () => {
                     subtitle="Quem acessa o painel, em quais eventos e com quais permissões." 
                     sx={{ mb: 0 }}
                 />
-                <NeonButton startIcon={<AddIcon />} onClick={() => handleOpenDialog()} sx={{ height: 40 }}>Novo operador</NeonButton>
+                <NeonButton startIcon={<AddIcon />} onClick={() => handleOpenDialog()} sx={{ minHeight: { xs: 36, sm: 40 } }}>Novo operador</NeonButton>
             </Box>
 
             {/* Alerta de contas órfãs no Supabase Auth (sem perfil na tabela perfis) */}

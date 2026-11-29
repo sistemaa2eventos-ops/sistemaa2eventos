@@ -162,7 +162,7 @@ const NavItem = styled(ListItemButton, {
     }
 }));
 
-const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu, usuarioRecolhido = false, onRecolherUsuario }) => {
+const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu, usuarioRecolhido = false, onRecolherUsuario, onRestaurarUsuario }) => {
     const { user, hasMenuAccess, changeActiveEvento } = useAuth();
     const { system_name: systemName, logo_url: customLogoUrl, emblem_url: customEmblemUrl } = useSystemBranding();
     const navigate = useNavigate();
@@ -722,6 +722,43 @@ const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu, usuarioReco
                         </IconButton>
                     </Box>
                     <OperatorSection />
+                </Box>
+            )}
+
+            {!recolhido && usuarioRecolhido && (
+                <Box sx={{
+                    borderTop: `1px solid ${cores.borda}`,
+                    p: 1.25,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    bgcolor: 'rgba(255,255,255,0.02)',
+                    flexShrink: 0
+                }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+                        <Avatar
+                            src={user?.avatar_url || user?.foto_url}
+                            sx={{ width: 28, height: 28, fontSize: '0.75rem', bgcolor: cores.superficieElevada, color: cores.textoForte, fontWeight: 700 }}
+                        >
+                            {(user?.nome_completo || user?.nome || 'O').charAt(0).toUpperCase()}
+                        </Avatar>
+                        <Box sx={{ minWidth: 0 }}>
+                            <Typography variant="caption" noWrap sx={{ color: cores.textoForte, fontWeight: 600, display: 'block', lineHeight: 1.2 }}>
+                                {user?.nome_completo || user?.nome || 'Operador'}
+                            </Typography>
+                            <Typography variant="caption" sx={{ color: cores.textoSecundario, fontSize: '0.6875rem', display: 'block', lineHeight: 1.2 }}>
+                                Cartão recolhido
+                            </Typography>
+                        </Box>
+                    </Box>
+                    <IconButton
+                        size="small"
+                        onClick={onRestaurarUsuario}
+                        aria-label="Expandir cartão do operador"
+                        sx={{ color: cores.primaria, minWidth: 36, minHeight: 36, '&:focus-visible': { outline: `2px solid ${cores.primaria}`, outlineOffset: 2 } }}
+                    >
+                        <ExpandirIcon sx={{ fontSize: 20, transform: 'rotate(-90deg)' }} />
+                    </IconButton>
                 </Box>
             )}
         </StyledDrawer>

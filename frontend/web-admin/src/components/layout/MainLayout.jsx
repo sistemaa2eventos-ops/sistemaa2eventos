@@ -135,13 +135,34 @@ const MainLayout = ({ children }) => {
                         <Box sx={{ flexShrink: 0 }}>
                             <NotificationBell />
                         </Box>
-                        <Avatar
-                            src={customEmblemUrl || customLogoUrl || nztEmblem}
-                            variant="circular"
-                            sx={{ width: 34, height: 34, border: '1px solid rgba(0, 212, 255, 0.4)', bgcolor: cores.fundo, flexShrink: 0 }}
-                        >
-                            NZT
-                        </Avatar>
+                        {/* No canto superior direito: sempre visualmente na tela com os dados do operador e pequeno avatar quando recolhido no menu */}
+                        {usuarioRecolhido ? (
+                            <UsuarioChip onExpandir={() => {
+                                setUsuarioRecolhido(false);
+                                setMobileOpen(true);
+                            }} />
+                        ) : (
+                            <Tooltip title={`${user?.nome_completo || user?.nome || 'Operador'} (toque para abrir menu)`}>
+                                <Avatar
+                                    src={user?.avatar_url || user?.foto_url || customEmblemUrl || nztEmblem}
+                                    variant="circular"
+                                    onClick={() => setMobileOpen(true)}
+                                    sx={{
+                                        width: 32,
+                                        height: 32,
+                                        border: `1px solid ${cores.bordaDestaque}`,
+                                        bgcolor: cores.superficieElevada,
+                                        color: cores.textoForte,
+                                        fontSize: '0.8125rem',
+                                        fontWeight: 700,
+                                        flexShrink: 0,
+                                        cursor: 'pointer'
+                                    }}
+                                >
+                                    {(user?.nome_completo || user?.nome || 'O').charAt(0).toUpperCase()}
+                                </Avatar>
+                            </Tooltip>
+                        )}
                     </Toolbar>
                 </AppBar>
             )}
@@ -155,6 +176,7 @@ const MainLayout = ({ children }) => {
                     onAlternarMenu={() => setMenuRecolhido(v => !v)}
                     usuarioRecolhido={usuarioRecolhido}
                     onRecolherUsuario={() => setUsuarioRecolhido(true)}
+                    onRestaurarUsuario={() => setUsuarioRecolhido(false)}
                 />
             </Box>
 

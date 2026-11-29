@@ -89,10 +89,35 @@ const theme = createTheme({
                     borderRadius: raios.controle,
                     padding: '8px 18px',
                     fontWeight: 600,
+                    textTransform: 'none',
+                    letterSpacing: '0.01em',
                     transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
+                    '@media (max-width: 600px)': {
+                        padding: '6px 12px',
+                        fontSize: '0.8125rem',
+                        minHeight: 36,
+                    }
                 },
-                sizeSmall: { padding: '4px 12px', fontSize: tamanhos.sm },
-                sizeLarge: { padding: '11px 24px', fontSize: tamanhos.lg },
+                sizeSmall: {
+                    padding: '4px 10px',
+                    fontSize: '0.75rem',
+                    minHeight: 30,
+                    '@media (max-width: 600px)': {
+                        padding: '3px 8px',
+                        fontSize: '0.7rem',
+                        minHeight: 28,
+                    }
+                },
+                sizeLarge: {
+                    padding: '11px 24px',
+                    fontSize: tamanhos.lg,
+                    minHeight: 44,
+                    '@media (max-width: 600px)': {
+                        padding: '8px 18px',
+                        fontSize: '0.875rem',
+                        minHeight: 40,
+                    }
+                },
                 containedPrimary: {
                     background: cores.primaria,
                     color: cores.textoSobrePrimaria,

@@ -230,10 +230,15 @@ export const sombras = {
  * Uso: <Button variant="outlined" sx={botaoSecundario}>…</Button>
  */
 export const botaoSecundario = {
-    minHeight: 40,
+    minHeight: { xs: 36, sm: 40 },
+    padding: { xs: '6px 12px', sm: '8px 16px' },
+    fontSize: { xs: '0.8125rem', sm: '0.875rem' },
     borderColor: 'rgba(148, 163, 184, 0.35)',
     color: cores.texto,
     whiteSpace: 'nowrap',
+    textTransform: 'none',
+    fontWeight: 600,
+    borderRadius: raios.controle,
     '&:hover': { borderColor: cores.primaria, bgcolor: 'rgba(0, 212, 255, 0.06)' }
 };
 

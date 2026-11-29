@@ -25,7 +25,18 @@ const PageHeader = ({ title, subtitle, breadcrumbs, action, sx }) => (
                 )}
             </Box>
             {action && (
-                <Box sx={{ flexShrink: 0, width: { xs: '100%', sm: 'auto' }, display: 'flex', justifyContent: { xs: 'flex-start', sm: 'flex-end' }, '& > *': { width: { xs: '100%', sm: 'auto' } } }}>
+                <Box sx={{
+                    flexShrink: 0,
+                    width: { xs: '100%', sm: 'auto' },
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: { xs: 'flex-start', sm: 'flex-end' },
+                    flexWrap: 'wrap',
+                    gap: 1,
+                    '& > *': {
+                        maxWidth: '100%'
+                    }
+                }}>
                     {action}
                 </Box>
             )}

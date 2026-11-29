@@ -59,45 +59,73 @@ const AgentesLocais = ({ agentes = [], onChange }) => {
     const ativos = agentes.filter(a => a.ativo !== false);
 
     return (
-        <Box sx={{ mb: 3, p: 2, borderRadius: 1.5, border: `1px solid ${CYAN}33`, bgcolor: tom(cores.primaria, 0.03) }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: ativos.length ? 1.5 : 0 }}>
+        <Box sx={{ mb: 3, p: { xs: 1.5, sm: 2 }, borderRadius: 1.5, border: `1px solid ${CYAN}33`, bgcolor: tom(cores.primaria, 0.03) }}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={1} sx={{ mb: ativos.length ? 1.5 : 0 }}>
                 <Stack direction="row" spacing={1} alignItems="center">
-                    <AgentIcon sx={{ color: CYAN }} />
+                    <AgentIcon sx={{ color: CYAN, fontSize: { xs: 22, sm: 26 }, flexShrink: 0 }} />
                     <Box>
-                        <Typography sx={{ color: cores.textoForte, fontWeight: 700 }}>Agentes locais</Typography>
-                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.55)' }}>
+                        <Typography sx={{ color: cores.textoForte, fontWeight: 700, fontSize: { xs: '0.9375rem', sm: '1rem' } }}>Agentes locais</Typography>
+                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.55)', display: 'block', fontSize: { xs: '0.72rem', sm: '0.75rem' } }}>
                             Necessário quando o servidor está na nuvem: liga os leitores, as câmeras e a IA facial da rede do evento ao sistema.
                         </Typography>
                     </Box>
                 </Stack>
-                <Button size="small" startIcon={<AddIcon />} onClick={() => setNovoAberto(true)} sx={{ color: CYAN }}>Novo agente</Button>
+                <Button size="small" startIcon={<AddIcon />} onClick={() => setNovoAberto(true)} sx={{ color: CYAN, alignSelf: { xs: 'flex-end', sm: 'center' }, flexShrink: 0 }}>Novo agente</Button>
             </Stack>
 
             <Stack spacing={1}>
                 {ativos.map(a => (
-                    <Stack key={a.id} direction="row" spacing={1.5} alignItems="center"
-                        sx={{ p: 1, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.03)' }}>
-                        <Chip size="small" label={a.conectado ? 'CONECTADO' : 'DESCONECTADO'}
-                            sx={{ fontWeight: 700, bgcolor: a.conectado ? 'rgba(0,255,136,0.15)' : 'rgba(255,51,102,0.15)', color: a.conectado ? cores.sucesso : cores.erro }} />
-                        <Typography sx={{ color: cores.textoForte, fontWeight: 700, flex: 1 }}>{a.nome}</Typography>
-                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.55)' }}>
+                    <Box key={a.id}
+                        sx={{
+                            p: { xs: 1.25, sm: 1.5 },
+                            borderRadius: 1.5,
+                            bgcolor: 'rgba(255,255,255,0.03)',
+                            border: `1px solid ${cores.borda}`
+                        }}>
+                        <Box sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            flexWrap: 'wrap',
+                            gap: 1
+                        }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, flex: 1 }}>
+                                <Chip size="small" label={a.conectado ? 'CONECTADO' : 'DESCONECTADO'}
+                                    sx={{
+                                        fontWeight: 700,
+                                        fontSize: '0.6875rem',
+                                        height: 22,
+                                        bgcolor: a.conectado ? 'rgba(0,255,136,0.15)' : 'rgba(255,51,102,0.15)',
+                                        color: a.conectado ? cores.sucesso : cores.erro,
+                                        flexShrink: 0
+                                    }} />
+                                <Typography sx={{ color: cores.textoForte, fontWeight: 700, fontSize: { xs: '0.8125rem', sm: '0.875rem' } }} noWrap>
+                                    {a.nome}
+                                </Typography>
+                            </Box>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
+                                {a.conectado && (
+                                    <Tooltip title={a.central_pelo_painel ? 'Quem pode abrir a Central de Monitoramento deste PC' : 'Agente antigo: no PC do evento, rode ligar-ia-facial.bat para escolher aqui'}>
+                                        <span>
+                                            <Button size="small" startIcon={<CentralIcon sx={{ fontSize: 16 }} />} disabled={!a.central_pelo_painel}
+                                                onClick={() => setCentralDe(a)} sx={{ color: CYAN, fontSize: '0.75rem', py: 0.25, px: 1, minWidth: 0 }}>
+                                                Central
+                                            </Button>
+                                        </span>
+                                    </Tooltip>
+                                )}
+                                <Tooltip title="Desativar agente">
+                                    <IconButton size="small" onClick={() => desativar(a)} sx={{ color: cores.erro, p: 0.5 }}>
+                                        <DeleteIcon sx={{ fontSize: 18 }} />
+                                    </IconButton>
+                                </Tooltip>
+                            </Box>
+                        </Box>
+                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.55)', display: 'block', mt: 0.75, fontSize: '0.72rem', wordBreak: 'break-word', lineHeight: 1.4 }}>
                             {a.dispositivos?.length ? `Leitores: ${a.dispositivos.map(d => d.nome).join(', ')}` : 'Nenhum leitor vinculado'}
                             {a.last_connected_at && ` · última conexão ${new Date(a.last_connected_at).toLocaleString('pt-BR')}`}
                         </Typography>
-                        {a.conectado && (
-                            <Tooltip title={a.central_pelo_painel ? 'Quem pode abrir a Central de Monitoramento deste PC' : 'Agente antigo: no PC do evento, rode ligar-ia-facial.bat para escolher aqui'}>
-                                <span>
-                                    <Button size="small" startIcon={<CentralIcon />} disabled={!a.central_pelo_painel}
-                                        onClick={() => setCentralDe(a)} sx={{ color: CYAN, fontSize: '0.75rem', minWidth: 0 }}>
-                                        Central
-                                    </Button>
-                                </span>
-                            </Tooltip>
-                        )}
-                        <Tooltip title="Desativar agente">
-                            <IconButton size="small" onClick={() => desativar(a)} sx={{ color: cores.erro }}><DeleteIcon fontSize="small" /></IconButton>
-                        </Tooltip>
-                    </Stack>
+                    </Box>
                 ))}
             </Stack>
 

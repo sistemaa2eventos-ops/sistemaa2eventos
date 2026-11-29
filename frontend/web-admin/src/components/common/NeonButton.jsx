@@ -12,7 +12,7 @@ const comAlfa = (cor, alfaHex) => (/^#[0-9a-f]{6}$/i.test(cor) ? `${cor}${alfaHe
  */
 const StyledButton = styled(Button, {
     shouldForwardProp: (prop) => !['cor', 'contornado'].includes(prop)
-})(({ cor, contornado }) => ({
+})(({ cor, contornado, theme }) => ({
     minHeight: 40,
     padding: '8px 18px',
     borderRadius: raios.controle,
@@ -21,6 +21,31 @@ const StyledButton = styled(Button, {
     letterSpacing: '0.01em',
     boxShadow: 'none',
     transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, filter 0.15s ease',
+    [theme.breakpoints.down('sm')]: {
+        minHeight: 36,
+        padding: '6px 14px',
+        fontSize: '0.8125rem'
+    },
+    '&.MuiButton-sizeSmall': {
+        minHeight: 30,
+        padding: '4px 10px',
+        fontSize: '0.75rem',
+        [theme.breakpoints.down('sm')]: {
+            minHeight: 28,
+            padding: '3px 8px',
+            fontSize: '0.7rem'
+        }
+    },
+    '&.MuiButton-sizeLarge': {
+        minHeight: 44,
+        padding: '10px 22px',
+        fontSize: '0.9375rem',
+        [theme.breakpoints.down('sm')]: {
+            minHeight: 40,
+            padding: '8px 16px',
+            fontSize: '0.875rem'
+        }
+    },
     ...(contornado ? {
         background: 'transparent',
         color: cor,

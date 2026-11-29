@@ -1337,10 +1337,24 @@ const ConfigEtiquetas = () => {
                 subtitle="Editor profissional estilo gráfica: movimentação suave e imediata, réguas, guias e biblioteca de modelos."
                 breadcrumbs={[{ text: 'Configurações' }, { text: 'Credenciais físicas' }, { text: 'Etiquetas e crachás' }]}
                 action={
-                    <Stack direction="row" spacing={1.5}>
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        flexWrap="wrap"
+                        useFlexGap
+                        sx={{
+                            width: { xs: '100%', sm: 'auto' },
+                            '& > *': {
+                                flex: { xs: '1 1 calc(50% - 8px)', sm: 'initial' },
+                                minHeight: { xs: 36, sm: 40 },
+                                fontSize: { xs: '0.75rem', sm: '0.8125rem' },
+                                px: { xs: 1, sm: 1.75 }
+                            }
+                        }}
+                    >
                         <Button
                             variant="outlined"
-                            startIcon={<BookmarkAddIcon />}
+                            startIcon={<BookmarkAddIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />}
                             onClick={() => setModalSalvarModeloAberto(true)}
                             sx={{ ...botaoSecundario, color: cores.sucesso, borderColor: 'rgba(0, 255, 136, 0.45)' }}
                         >
@@ -1348,16 +1362,25 @@ const ConfigEtiquetas = () => {
                         </Button>
                         <Button
                             variant="outlined"
-                            startIcon={<TemplateIcon />}
+                            startIcon={<TemplateIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />}
                             onClick={() => setModalModelosAberto(true)}
                             sx={{ ...botaoSecundario, color: cores.primaria, borderColor: tom(cores.primaria, 0.45) }}
                         >
                             Modelos prontos
                         </Button>
-                        <NeonButton startIcon={<PrintIcon />} variant="outlined" onClick={handleImprimirTeste}>
+                        <NeonButton
+                            startIcon={<PrintIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />}
+                            variant="outlined"
+                            onClick={handleImprimirTeste}
+                        >
                             Imprimir teste
                         </NeonButton>
-                        <NeonButton startIcon={<SaveIcon />} onClick={handleSave} loading={saving} neonColor={cores.sucesso}>
+                        <NeonButton
+                            startIcon={<SaveIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />}
+                            onClick={handleSave}
+                            loading={saving}
+                            neonColor={cores.sucesso}
+                        >
                             Salvar layout
                         </NeonButton>
                     </Stack>
