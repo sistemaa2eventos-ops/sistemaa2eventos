@@ -223,6 +223,8 @@ app.use('/api/lgpd', lgpdRoutes);
 app.use('/api/watchlist', watchlistRoutes);
 app.use('/api/modelos-camera', require('./modules/system/modelosCamera.routes'));
 app.use('/api/cameras', cameraRoutes);
+// Autorização do servidor de mídia do vídeo remoto (interna; o gateway bloqueia /api/video-remoto/auth)
+app.use('/api/video-remoto', require('./modules/system/videoRemoto.routes'));
 app.use('/api/gravacoes', require('./modules/system/gravacao.routes'));
 app.use('/api/ia-servidores', require('./modules/system/iaServidores.routes'));
 app.use('/api/producao', require('./modules/producao/producao.routes'));

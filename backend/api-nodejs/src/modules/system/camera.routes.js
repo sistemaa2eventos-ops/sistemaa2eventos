@@ -27,6 +27,8 @@ router.get('/evento-config', checkPermission('monitor', 'leitura'), cameraContro
 router.put('/evento-config', authorize('admin', 'supervisor'), cameraController.salvarEventoConfig);
 
 router.post('/:id/ingresso', checkPermission('monitor', 'leitura'), cameraController.ingresso);
+// Vídeo pela internet (servidor de mídia da VPS): devolve o endereço WHEP com token curto
+router.get('/:id/video-remoto', checkPermission('monitor', 'leitura'), cameraController.videoRemoto);
 router.get('/:id/deteccoes', checkPermission('monitor', 'leitura'), cameraController.deteccoes);
 router.get('/:id/track', checkPermission('monitor', 'leitura'), cameraController.trackFace);
 router.post('/:id/track', checkPermission('monitor', 'leitura'), cameraController.trackFace);

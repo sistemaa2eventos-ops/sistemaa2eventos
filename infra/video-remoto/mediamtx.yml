@@ -1,0 +1,48 @@
+# Servidor de mídia do vídeo pela internet (MediaMTX). Roda na VPS, em container (ver docker-compose.yml,
+# serviço video-remoto). Recebe o sub-stream das câmeras do PC do evento (RTSP/TCP, saída do PC) e entrega
+# ao painel em WebRTC (WHEP). Nada é gravado aqui.
+#
+# Portas: 8554/tcp (ingestão do PC do evento), 8189/udp+tcp (mídia WebRTC para o navegador).
+# Não expostas: 8889 (WHEP, atrás do gateway em video.nzt.app.br) e 9997 (API, só rede interna).
+# Autorização: toda publicação e reprodução passa por authHTTPAddress (a API, rota interna).
+
+logLevel: info
+logDestinations: [stdout]
+
+# Ingestão: só RTSP sobre TCP (uma porta, passa por firewall de rede de evento). Sem RTMP/HLS/SRT.
+rtsp: yes
+rtspAddress: :8554
+rtspTransports: [tcp]
+rtmp: no
+hls: no
+srt: no
+moq: no
+
+# Entrega ao navegador: WebRTC direto na porta 8189 (UDP e TCP). Sem servidor TURN: o navegador
+# precisa alcançar 8189 da VPS (quem não alcança cai para TCP na mesma porta).
+webrtc: yes
+webrtcAddress: :8889
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: :8189
+# IP público da VPS, anunciado aos navegadores como candidato ICE
+webrtcAdditionalHosts: [ "${VIDEO_REMOTO_VPS_IP}" ]
+# Só o painel pode abrir a reprodução a partir do navegador
+webrtcAllowOrigins: [ "https://painel.nzt.app.br" ]
+
+# API de status (healthcheck e o backend). Não publicada no host.
+api: yes
+apiAddress: :9997
+# Anônimo não tem permissão interna: publicação, reprodução e a própria API passam pela API
+# (authHTTPAddress). A API de status aceita só o usuário 'api' com VIDEO_REMOTO_API_SENHA.
+authInternalUsers:
+  - user: any
+    pass:
+    ips: []
+    permissions: []
+
+# Publicação e reprodução: decididas pela API (POST /api/video-remoto/auth). Sem usuário anônimo.
+authMethod: http
+authHTTPAddress: http://api:3001/api/video-remoto/auth
+
+paths:
+  all_others:

@@ -1018,6 +1018,22 @@ class CameraController {
     }
 
     /** Ingresso de 2 min para o <img>/<video> desta câmera (ver autenticarMidia) */
+    // Vídeo pela internet: garante a publicação do sub-stream no PC do evento e devolve o endereço WHEP
+    async videoRemoto(req, res) {
+        try {
+            const cam = await cameraDoEvento(req, req.params.id, 'id, evento_id');
+            if (!cam) return res.status(404).json({ success: false, error: 'Câmera não encontrada neste evento' });
+            const agentId = agentService.findAgentForEvent(cam.evento_id);
+            const sessao = require('../../services/videoRemotoSessao');
+            const r = await sessao.abrir({ eventoId: cam.evento_id, cameraId: cam.id, agentId });
+            res.json({ success: true, ...r });
+        } catch (error) {
+            const status = error.status || 500;
+            if (status >= 500) logger.warn(`[VideoRemoto] ${error.message}`);
+            res.status(status).json({ success: false, error: error.status ? error.message : 'Erro ao abrir o vídeo pela internet' });
+        }
+    }
+
     async ingresso(req, res) {
         try {
             const cam = await cameraDoEvento(req, req.params.id, 'id, evento_id, status, ia_ativa, protocolo, stream_url');

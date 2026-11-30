@@ -175,6 +175,7 @@ class AgentService {
                     this.agents.delete(agentId);
                     require('./videoRelay').agenteDesconectou(agentId);
                     require('./mp4Relay').agenteDesconectou(agentId);
+                    require('./videoRemotoSessao').agenteDesconectou(agentId);
                     // Fora por mais de 2 min → avisa os admins (painel + e-mail)
                     require('./alertaAgente').agenteDesconectou(socket.agentInfo, () => this.agents.has(agentId));
                 }

@@ -20,6 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const { io } = require('socket.io-client');
 const video = require('./video');
+const { PublicadorRemoto } = require('./videoRemoto');
 const gravador = require('./gravador');
 
 const VPS_URL = (process.env.VPS_URL || '').replace(/\/+$/, '');
@@ -229,6 +230,22 @@ const handlers = {
             for (const [id, t] of mp4Cancelados) if (Date.now() - t > 30000) mp4Cancelados.delete(id);
         }
         return { ativo: false };
+    },
+
+    /**
+     * Publicação remota (internet): sobe o sub-stream da câmera para o servidor de mídia da VPS enquanto
+     * a API renova o pedido (ttl_ms). Sem renovação, para sozinho. Limite: VIDEO_REMOTO_MAX (padrão 16).
+     */
+    async video_remoto_publicar({ camera_id, url_destino, ttl_ms }) {
+        return publicadorRemoto.publicar({ camera_id, url_destino, ttlMs: ttl_ms });
+    },
+
+    async video_remoto_parar({ camera_id }) {
+        return publicadorRemoto.parar(camera_id);
+    },
+
+    async video_remoto_status() {
+        return { publicacoes: publicadorRemoto.status(), max: publicadorRemoto.max };
     },
 
     /** Imagem da câmera pelo retransmissor (sem motor de IA) */
@@ -1058,7 +1075,15 @@ async function atenderComando(canal, { requestId, command, payload } = {}) {
     }
 }
 
-const encerrar = () => { salvarEstado(); salvarFila(); gravador.pararTudo(); video.parar(); socket.disconnect(); socketVideo.disconnect(); process.exit(0); };
+// Publicação remota: ffmpeg de cada câmera é uma instância do PC; sem o agente, ninguém a derruba
+const publicadorRemoto = new PublicadorRemoto({
+    ffmpeg: () => (video.disponivel() ? video.caminhoFfmpeg() : null),
+    origem: (cameraId) => video.urlRtspLocal(cameraId, 'mini'),
+    max: Number(process.env.VIDEO_REMOTO_MAX) || undefined,
+    log
+});
+
+const encerrar = () => { salvarEstado(); salvarFila(); gravador.pararTudo(); video.parar(); publicadorRemoto.pararTodas(); socket.disconnect(); socketVideo.disconnect(); process.exit(0); };
 process.on('SIGINT', encerrar);
 process.on('SIGTERM', encerrar);
 

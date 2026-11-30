@@ -110,6 +110,42 @@ services:
         reservations:
           memory: 256M
 
+  # Vídeo pela internet (servidor de mídia). Gera a configuração do MediaMTX a partir do modelo,
+  # trocando as variáveis VIDEO_REMOTO_* do backend/api-nodejs/.env. Falha (e derruba o servidor de
+  # mídia, que não sobe) se faltar variável ou o formato estiver errado.
+  video-remoto-config:
+    logging: *logging
+    image: node:24-alpine
+    container_name: a2_eventos_video_remoto_config
+    restart: "no"
+    command: ["node", "/modelo/gerar-config.js", "/modelo/mediamtx.yml", "/config/mediamtx.yml"]
+    env_file:
+      - ./backend/api-nodejs/.env
+    volumes:
+      - ./infra/video-remoto:/modelo:ro
+      - video_remoto_cfg:/config
+
+  video-remoto:
+    logging: *logging
+    image: bluenviron/mediamtx:1.21.4
+    container_name: a2_eventos_video_remoto
+    restart: unless-stopped
+    depends_on:
+      video-remoto-config:
+        condition: service_completed_successfully
+    command: ["/config/mediamtx.yml"]
+    volumes:
+      - video_remoto_cfg:/config:ro
+    ports:
+      - "8554:8554"  # ingestão RTSP/TCP do PC do evento (cada publicação é autorizada pela API)
+      - "8189:8189"  # mídia WebRTC (UDP e TCP) até o navegador de quem assiste
+    networks:
+      - a2_net
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
   gateway:
     logging: *logging
     build:
@@ -246,3 +282,4 @@ networks:
 
 volumes:
   redis_data:
+  video_remoto_cfg:

@@ -114,6 +114,34 @@ jobs:
                 fi
             fi
 
+            # Vídeo pela internet (servidor de mídia, docs/video-remoto.md): grava cada variável em
+            # backend/api-nodejs/.env a partir do segredo do GitHub, só se a linha estiver ausente ou vazia.
+            # Sem o segredo, o vídeo pela internet fica desligado (a API responde 503) e o resto segue normal.
+            VIDEO_SEGREDO='${{ secrets.VIDEO_REMOTO_SEGREDO }}'
+            VIDEO_API_SENHA='${{ secrets.VIDEO_REMOTO_API_SENHA }}'
+            VIDEO_IP='${{ secrets.VIDEO_REMOTO_VPS_IP }}'
+            VIDEO_INGEST='${{ secrets.VIDEO_REMOTO_INGEST }}'
+            VIDEO_WHEP='${{ secrets.VIDEO_REMOTO_WHEP_BASE }}'
+            gravar_video_se_ausente() {
+                if ! grep -q "^$1=." "$API_ENV"; then
+                    if [ -z "$2" ]; then
+                        echo "::warning::$1 ausente no GitHub: vídeo pela internet fica desligado"
+                        return
+                    fi
+                    sed -i "/^$1=/d" "$API_ENV"
+                    [ -n "$(tail -c1 "$API_ENV")" ] && echo "" >> "$API_ENV"
+                    echo "$1=$2" >> "$API_ENV"
+                    echo "$1 gravado em $API_ENV"
+                fi
+            }
+            gravar_video_se_ausente VIDEO_REMOTO_SEGREDO "$VIDEO_SEGREDO"
+            gravar_video_se_ausente VIDEO_REMOTO_API_SENHA "$VIDEO_API_SENHA"
+            gravar_video_se_ausente VIDEO_REMOTO_VPS_IP "$VIDEO_IP"
+            gravar_video_se_ausente VIDEO_REMOTO_INGEST "$VIDEO_INGEST"
+            gravar_video_se_ausente VIDEO_REMOTO_WHEP_BASE "$VIDEO_WHEP"
+            gravar_video_se_ausente VIDEO_REMOTO_API "http://video-remoto:9997"
+            gravar_video_se_ausente VIDEO_REMOTO_API_USUARIO "api"
+
             # Garante que o script tem permissão de execução
             chmod +x deploy.sh
             
