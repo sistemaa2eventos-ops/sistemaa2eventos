@@ -745,6 +745,17 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-11-30 - Deploy f54daae (watchlist: ficha completa do alvo nos alertas; fotos como arquivo)
+├─ Mudanças: watchlistFicha.js monta a ficha pelo cadastro (câmera e leitor mandavam "Não informada"): onde foi visto
+│            (dispositivo, IP, semelhança), cadastro (telefone, empresa/CNPJ, tipo), situação de hoje (dentro, entrada,
+│            pulseira, pendente, áreas), watchlist (quem cadastrou e quando); Telegram: álbum cena + foto do cadastro
+│            enviado como arquivo (sem link público do bucket snapshots) + ficha em 2ª mensagem; e-mail com as mesmas
+│            seções e fotos dentro da mensagem; WhatsApp com a ficha em texto
+├─ Status: ✅ OK (GitHub Actions run 46376986816: nginx, testes e deploy); painel 200, /api/ready ok, /api/watchlist 401 sem login
+├─ Testes: backend 831 ✅ (15 novos); envio real ao Telegram/e-mail/WhatsApp NÃO testado (só simulado)
+├─ Pendente: bucket snapshots ainda público (o painel do admin master usa o link); WHATSAPP_API_URL/KEY na VPS não conferidos
+└─ Rollback: tag antes-deploy-20261130-watchlist-ficha (866b619)
+
 2026-11-30 - Deploy 7649f90 (vídeo pela internet: ingestão criptografada SRT + RTSPS, credencial por sessão)
 ├─ Mudanças: PC do evento publica por SRT (8890/udp, AES-256, latência fixa); se a rede bloquear UDP, cai para
 │            RTSPS (8322/tcp) conferindo o certificado do servidor; RTSP sem criptografia desligado (8554 fechada);
