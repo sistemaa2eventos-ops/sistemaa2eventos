@@ -22,6 +22,33 @@
         if (txt !== undefined) e.textContent = txt;
         return e;
     };
+    // Ícones (traço, cor do texto). Só strings fixas deste arquivo: nada vindo da rede entra no innerHTML.
+    const svg = (corpo) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${corpo}</svg>`;
+    const ICONES = {
+        som: svg('<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>'),
+        microfone: svg('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/>'),
+        giro: svg('<path d="M12 2v20M2 12h20"/><path d="m9 5 3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>'),
+        telaCheia: svg('<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>'),
+        fechar: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+        voltar: svg('<path d="m15 18-6-6 6-6"/>'),
+        setaCima: svg('<path d="m6 15 6-6 6 6"/>'),
+        setaBaixo: svg('<path d="m6 9 6 6 6-6"/>'),
+        setaEsq: svg('<path d="m15 6-6 6 6 6"/>'),
+        setaDir: svg('<path d="m9 6 6 6-6 6"/>'),
+        parar: svg('<rect x="7" y="7" width="10" height="10" rx="1"/>'),
+        mais: svg('<path d="M12 5v14M5 12h14"/>'),
+        menos: svg('<path d="M5 12h14"/>')
+    };
+    /** Botão com ícone e nome (o nome some em CSS onde só cabe o ícone; continua como nome acessível) */
+    const botaoIcone = (cls, icone, rotulo) => {
+        const b = el('button', `${cls} com-icone`);
+        b.type = 'button';
+        b.innerHTML = `${ICONES[icone]}<span class="rot"></span>`;
+        b.querySelector('.rot').textContent = rotulo;
+        b.setAttribute('aria-label', rotulo);
+        return b;
+    };
+    const rotular = (b, texto) => { b.querySelector('.rot').textContent = texto; b.setAttribute('aria-label', texto); };
     const imagem = (b64) => (!b64 ? '' : (String(b64).startsWith('data:') ? b64 : `data:image/jpeg;base64,${b64}`));
     const hora = (ts) => new Date(ts * 1000).toLocaleTimeString('pt-BR');
     const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento */ } };
@@ -136,19 +163,25 @@
             this.comAudioConectado = false;
             this.posicoesCarregadas = false;
             this.controles = this.montarControles(cam);
-            // Celular deitado: os controles ficam numa gaveta que abre com este botão (ver central.css)
-            this.botaoControles = el('button', 'alternar-controles', 'Controles');
-            this.botaoControles.type = 'button';
-            this.botaoControles.setAttribute('aria-expanded', 'false');
-            this.botaoControles.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const aberto = this.raiz.classList.toggle('controles-abertos');
-                this.botaoControles.setAttribute('aria-expanded', String(aberto));
-                this.botaoControles.textContent = aberto ? 'Fechar controles' : 'Controles';
-            });
-            this.raiz.append(this.video, this.canvas, rotulo, this.aviso, this.botaoControles, this.controles);
+            // Celular e tablet: Voltar e Tela cheia por cima do vídeo; no modo imersivo, o botão de sair
+            this.sobreVideo = el('div', 'sobre-video');
+            const voltar = botaoIcone('sobre-voltar', 'voltar', 'Todas as câmeras');
+            voltar.addEventListener('click', (e) => { e.stopPropagation(); fecharCamera(); });
+            const tela = botaoIcone('sobre-tela', 'telaCheia', 'Tela cheia');
+            tela.addEventListener('click', (e) => { e.stopPropagation(); alternarImersivo(); });
+            this.sobreVideo.append(voltar, tela);
+            const sair = botaoIcone('sair-imersivo', 'fechar', 'Sair da tela cheia');
+            sair.addEventListener('click', (e) => { e.stopPropagation(); alternarImersivo(); });
+            this.raiz.append(this.video, this.canvas, rotulo, this.aviso, this.sobreVideo, sair, this.controles);
+            if (this.pad) this.raiz.append(this.pad);
 
-            this.raiz.addEventListener('click', () => alternarFoco(cam.id));
+            // Toque no vídeo: na grade abre a câmera. Aberta no celular, não fecha por engano (há o Voltar).
+            // No modo imersivo, mostra ou esconde os controles.
+            this.raiz.addEventListener('click', () => {
+                if (document.body.classList.contains('imersivo')) { alternarControlesImersivo(this); return; }
+                if (document.body.classList.contains('compacto') && st.foco === cam.id) return;
+                alternarFoco(cam.id);
+            });
             this.raiz.addEventListener('keydown', (e) => { if (e.key === 'Enter') alternarFoco(cam.id); });
             this.video.addEventListener('loadedmetadata', () => this.desenhar());
             new ResizeObserver(() => this.desenhar()).observe(this.raiz);
@@ -254,23 +287,46 @@
             }
         }
 
-        /** Barra da câmera em tela grande: som e, se a câmera gira, as setas e as posições */
+        /**
+         * Controles da câmera em tela grande, em linhas: ações (ouvir, falar, giro, tela cheia), volume,
+         * avisos, posições salvas e gravar posição. No monitor as linhas se juntam numa faixa (CSS
+         * display: contents). O giro (setas e zoom) é um painel à parte: no monitor fica na faixa; no
+         * celular e no tablet abre por cima do vídeo pelo botão Giro (ver montarGrade).
+         */
         montarControles(cam) {
             const caixa = el('div', 'controles-camera');
-            // Clique e teclado aqui não podem trocar o foco nem mudar de página
-            for (const ev of ['click', 'pointerdown', 'keydown']) caixa.addEventListener(ev, (e) => e.stopPropagation());
-            this.botaoSom = el('button', 'botao-som', 'Ouvir');
-            this.botaoSom.type = 'button';
+            // Clique e teclado aqui não trocam o foco nem a página; mexer nos controles os mantém à vista
+            for (const ev of ['click', 'pointerdown', 'keydown']) {
+                caixa.addEventListener(ev, (e) => {
+                    e.stopPropagation();
+                    if (ev === 'pointerdown') manterControlesImersivo(this);
+                });
+            }
+            const linha = (cls, ...filhos) => {
+                const l = el('div', `ctl-linha ${cls}`);
+                l.append(...filhos.filter(Boolean));
+                return l;
+            };
+            this.botaoSom = botaoIcone('botao-som', 'som', 'Ouvir');
             this.botaoSom.title = 'Ouvir o som desta câmera';
             this.botaoSom.addEventListener('click', () => this.alterarSom(!this.somLigado));
-            this.botaoFalar = el('button', 'botao-falar', 'Falar');
-            this.botaoFalar.type = 'button';
-            this.botaoFalar.title = 'Falar pelo microfone deste computador (sai pelo alto-falante da câmera, se ela tiver)';
+            this.botaoFalar = botaoIcone('botao-falar', 'microfone', 'Falar');
+            this.botaoFalar.title = 'Falar pelo microfone deste aparelho (sai pelo alto-falante da câmera, se ela tiver)';
             this.botaoFalar.addEventListener('click', () => this.alterarFalar(!this.falando));
+            this.botaoGiro = null;
+            if (cam.ptz) {
+                this.botaoGiro = botaoIcone('botao-giro', 'giro', 'Giro');
+                this.botaoGiro.title = 'Abrir as setas e o zoom por cima do vídeo';
+                this.botaoGiro.setAttribute('aria-expanded', 'false');
+                this.botaoGiro.addEventListener('click', () => this.alternarGiro());
+            }
+            this.botaoTela = botaoIcone('botao-tela', 'telaCheia', 'Tela cheia');
+            this.botaoTela.addEventListener('click', () => alternarImersivo());
+            const botaoTela = this.botaoTela;
             this.avisoSom = el('span', 'ptz-aviso', '');
             this.avisoFalar = el('span', 'ptz-aviso', '');
-            // Volume desta câmera (só o áudio dela, não o volume do Windows) e o medidor do som que chega
-            this.volume = el('input');
+            // Volume desta câmera (só o áudio dela, não o volume do aparelho) e o medidor do som que chega
+            this.volume = el('input', 'ctl-volume-faixa');
             this.volume.type = 'range';
             this.volume.min = '0';
             this.volume.max = '1';
@@ -278,15 +334,12 @@
             this.volume.value = '1';
             this.volume.title = 'Volume desta câmera';
             this.volume.setAttribute('aria-label', 'Volume desta câmera');
-            this.volume.style.cssText = 'width:80px;accent-color:#22D3EE';
             this.volume.addEventListener('input', () => { this.video.volume = Number(this.volume.value); });
-            this.medidor = el('span');
+            this.medidor = el('span', 'ctl-medidor');
             this.medidor.title = 'Mostra se o som da câmera chega ao navegador';
-            this.medidor.style.cssText = 'display:inline-block;width:70px;height:8px;background:#1B2C47;border-radius:4px;overflow:hidden;vertical-align:middle';
             this.medidor.append(el('i'));
-            this.medidor.firstChild.style.cssText = 'display:block;height:100%;width:0%;background:#22D3EE';
             // Senha da conta do app: só aparece quando a câmera recusa a voz
-            this.formTapo = el('span');
+            this.formTapo = el('span', 'ctl-tapo');
             this.formTapo.hidden = true;
             const senhaTapo = el('input');
             senhaTapo.type = 'password';
@@ -308,7 +361,7 @@
                     if (!r.ok) { this.dizerFalar(j.erro || 'Não deu para salvar a senha.'); return; }
                     senhaTapo.value = '';
                     this.formTapo.hidden = true;
-                    this.dizerFalar('Senha salva neste PC. O vídeo volta em alguns segundos; depois clique em Falar de novo.');
+                    this.dizerFalar('Senha salva neste PC. O vídeo volta em alguns segundos; depois toque em Falar de novo.');
                 } catch {
                     this.dizerFalar('O agente não respondeu. Tente de novo.');
                 } finally {
@@ -316,9 +369,36 @@
                 }
             });
             this.formTapo.append(senhaTapo, salvarTapo);
-            caixa.append(this.botaoSom, this.botaoFalar, this.volume, this.medidor, this.avisoSom, this.avisoFalar, this.formTapo);
-            if (cam.ptz) caixa.append(this.montarPtz(cam));
+            // Sem o controle desta tela, giro e fala ficam travados: o atalho assume sem abrir o menu
+            this.botaoAssumir = el('button', 'botao ctl-assumir', 'Assumir o controle para girar e falar');
+            this.botaoAssumir.type = 'button';
+            this.botaoAssumir.hidden = true;
+            this.botaoAssumir.addEventListener('click', () => $('controle').click());
+            caixa.append(
+                linha('ctl-acoes', this.botaoSom, this.botaoFalar, this.botaoGiro, botaoTela),
+                linha('ctl-volume', this.volume, this.medidor),
+                this.botaoAssumir,
+                this.avisoSom, this.avisoFalar, this.formTapo
+            );
+            this.pad = null;
+            this.linhaPosicoes = null;
+            if (cam.ptz) {
+                const p = this.montarPtz(cam);
+                this.pad = p.pad;
+                this.linhaPosicoes = linha('ctl-posicoes', ...p.posicoes);
+                caixa.append(this.linhaPosicoes, linha('ctl-gravar', ...p.gravar), p.aviso);
+            }
             return caixa;
+        }
+
+        /** Abre ou fecha as setas e o zoom por cima do vídeo (celular e tablet) */
+        alternarGiro(abrir = !this.raiz.classList.contains('giro-aberto')) {
+            this.raiz.classList.toggle('giro-aberto', abrir);
+            if (this.botaoGiro) {
+                this.botaoGiro.classList.toggle('ligado', abrir);
+                this.botaoGiro.setAttribute('aria-expanded', String(abrir));
+            }
+            manterControlesImersivo(this);
         }
 
         /** Liga ou desliga o som da câmera (Ouvir) */
@@ -337,9 +417,10 @@
         /** Áudio precisa de faixa própria na conexão: refaz a conexão com (ou sem) áudio */
         recarregarAudio() {
             this.comAudio = this.somLigado || this.falando;
-            this.botaoSom.textContent = this.somLigado ? 'Silenciar' : 'Ouvir';
+            rotular(this.botaoSom, this.somLigado ? 'Silenciar' : 'Ouvir');
             this.botaoSom.classList.toggle('ligado', this.somLigado);
-            this.botaoFalar.textContent = this.falando ? 'Parar de falar' : 'Falar';
+            this.controles.classList.toggle('som-ligado', this.somLigado);
+            rotular(this.botaoFalar, this.falando ? 'Parar de falar' : 'Falar');
             this.botaoFalar.classList.toggle('ligado', this.falando);
             if (!this.comAudio) this.dizerSom('');
             const q = this.qualidade || 'foco';
@@ -352,7 +433,7 @@
             this.falando = false;
             if (this.micStream) { this.micStream.getTracks().forEach(tr => tr.stop()); this.micStream = null; }
             this.comAudio = this.somLigado;
-            this.botaoFalar.textContent = 'Falar';
+            rotular(this.botaoFalar, 'Falar');
             this.botaoFalar.classList.remove('ligado');
             this.dizerFalar(msg);
         }
@@ -446,9 +527,14 @@
             } catch { /* sem diagnóstico: a negociação já foi confirmada */ }
         }
 
+        /**
+         * Giro da câmera. Devolve { pad, posicoes, gravar, aviso }:
+         *  - pad: setas com parar no meio, zoom e fechar (no celular, por cima do vídeo);
+         *  - posicoes (lista, Ir, velocidade) e gravar (nome, Gravar aqui): linhas dos controles.
+         */
         montarPtz(cam) {
-            const caixa = el('div', 'ptz');
-            let velocidade = 0.5;
+            const velocidades = [{ v: 0.3, t: 'lenta' }, { v: 0.6, t: 'média' }, { v: 1, t: 'rápida' }];
+            let iVel = 1;
             let timer = null;
             let ocupado = false;
             const aviso = el('span', 'ptz-aviso', '');
@@ -471,7 +557,8 @@
             const mover = (pan, tilt, zoom) => {
                 if (ocupado) return; // um comando por vez: sem fila de comandos atrasados
                 ocupado = true;
-                enviar({ acao: 'mover', pan: pan * velocidade, tilt: tilt * velocidade, zoom: zoom * velocidade }).finally(() => { ocupado = false; });
+                const v = velocidades[iVel].v;
+                enviar({ acao: 'mover', pan: pan * v, tilt: tilt * v, zoom: zoom * v }).finally(() => { ocupado = false; });
             };
             const parar = () => {
                 if (!timer) return;
@@ -480,11 +567,12 @@
                 enviar({ acao: 'parar' });
             };
             // Enquanto o botão está apertado, a câmera recebe o comando a cada 0,7 s; cada comando dura 1 s na câmera
-            const seta = (rotulo, titulo, pan, tilt, zoom = 0) => {
-                const b = el('button', 'ptz-botao', rotulo);
+            const seta = (cls, icone, titulo, pan, tilt, zoom = 0) => {
+                const b = el('button', `ptz-botao ${cls}`);
                 b.type = 'button';
                 b.title = titulo;
                 b.setAttribute('aria-label', titulo);
+                b.innerHTML = ICONES[icone];
                 const apertar = (e) => {
                     e.preventDefault();
                     if (timer) return;
@@ -493,29 +581,45 @@
                 };
                 b.addEventListener('pointerdown', apertar);
                 for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, parar);
+                b.addEventListener('contextmenu', (e) => e.preventDefault()); // segurar o dedo não abre menu
                 return b;
             };
+            const botaoParar = el('button', 'ptz-botao parar');
+            botaoParar.type = 'button';
+            botaoParar.title = 'Parar a câmera';
+            botaoParar.setAttribute('aria-label', 'Parar a câmera');
+            botaoParar.innerHTML = ICONES.parar;
+            botaoParar.addEventListener('click', () => { parar(); enviar({ acao: 'parar' }); });
             const setas = el('div', 'ptz-setas');
             setas.append(
-                el('span', 'vazio'),
-                seta('▲', 'Girar para cima', 0, 1),
-                seta('+', 'Zoom mais', 0, 0, 1),
-                seta('◀', 'Girar para a esquerda', -1, 0),
-                (() => { const b = el('button', 'ptz-botao parar', '■'); b.type = 'button'; b.title = 'Parar a câmera'; b.addEventListener('click', () => { parar(); enviar({ acao: 'parar' }); }); return b; })(),
-                seta('▶', 'Girar para a direita', 1, 0),
-                el('span', 'vazio'),
-                seta('▼', 'Girar para baixo', 0, -1),
-                seta('−', 'Zoom menos', 0, 0, -1)
+                el('span', 'vazio'), seta('cima', 'setaCima', 'Girar para cima', 0, 1), el('span', 'vazio'),
+                seta('esq', 'setaEsq', 'Girar para a esquerda', -1, 0), botaoParar, seta('dir', 'setaDir', 'Girar para a direita', 1, 0),
+                el('span', 'vazio'), seta('baixo', 'setaBaixo', 'Girar para baixo', 0, -1), el('span', 'vazio')
             );
-            const vel = el('input', 'ptz-velocidade');
-            vel.type = 'range'; vel.min = '0.2'; vel.max = '1'; vel.step = '0.1'; vel.value = String(velocidade);
-            vel.title = 'Velocidade do giro';
-            vel.setAttribute('aria-label', 'Velocidade do giro');
-            vel.addEventListener('input', () => { velocidade = Number(vel.value); });
+            const fechar = botaoIcone('ptz-fechar', 'fechar', 'Fechar o giro');
+            fechar.addEventListener('click', (e) => { e.stopPropagation(); this.alternarGiro(false); });
+            const zoom = el('div', 'ptz-zoom');
+            zoom.append(seta('zoom-mais', 'mais', 'Aproximar (zoom +)', 0, 0, 1), seta('zoom-menos', 'menos', 'Afastar (zoom −)', 0, 0, -1), fechar);
+            this.avisoGiro = el('span', 'ptz-aviso-giro', '');
+            const pad = el('div', 'ptz-pad');
+            pad.append(zoom, this.avisoGiro, setas);
+            for (const ev of ['click', 'pointerdown', 'keydown']) {
+                pad.addEventListener(ev, (e) => {
+                    e.stopPropagation();
+                    if (ev === 'pointerdown') manterControlesImersivo(this);
+                });
+            }
 
+            const vel = el('button', 'ptz-vel', `Vel. ${velocidades[iVel].t}`);
+            vel.type = 'button';
+            vel.title = 'Velocidade do giro (toque para trocar)';
+            vel.addEventListener('click', () => {
+                iVel = (iVel + 1) % velocidades.length;
+                vel.textContent = `Vel. ${velocidades[iVel].t}`;
+            });
             this.posicoes = el('select', 'ptz-posicoes');
             this.posicoes.setAttribute('aria-label', 'Posições salvas na câmera');
-            this.posicoes.append(el('option', '', 'Posições…'));
+            this.posicoes.append(el('option', '', 'Posições salvas…'));
             const ir = el('button', 'ptz-ir', 'Ir'); ir.type = 'button';
             ir.addEventListener('click', () => { if (this.posicoes.value) enviar({ acao: 'ir', token: this.posicoes.value }); });
             const nome = el('input', 'ptz-nome');
@@ -526,9 +630,8 @@
                 const r = await enviar({ acao: 'gravar', nome: nome.value.trim() || `Posição ${this.posicoes.options.length}` });
                 if (r) { nome.value = ''; dizer('Posição gravada.'); await this.carregarPosicoes(cam); }
             });
-            caixa.append(setas, vel, this.posicoes, ir, nome, gravar, aviso);
             this.enviarPtz = enviar;
-            return caixa;
+            return { pad, posicoes: [this.posicoes, ir, vel], gravar: [nome, gravar], aviso };
         }
 
         /** Lista as posições salvas na câmera (ao abrir a câmera em tela grande) */
@@ -537,7 +640,7 @@
                 const r = await api(`/camera/${encodeURIComponent(cam.id)}/ptz/posicoes`, { signal: AbortSignal.timeout(9000) });
                 const j = await r.json().catch(() => ({}));
                 if (!r.ok) return;
-                this.posicoes.replaceChildren(el('option', '', 'Posições…'));
+                this.posicoes.replaceChildren(el('option', '', 'Posições salvas…'));
                 for (const p of j.presets || []) {
                     const o = el('option', '', p.nome);
                     o.value = p.token;
@@ -663,21 +766,32 @@
         return { lista: st.cameras.slice(st.pagina * por, st.pagina * por + por), paginas };
     }
 
-    // Arranjo da tela: monitor, compacto (tela estreita ou celular deitado) e retrato (compacto e em pé)
+    // Arranjo da tela:
+    //   monitor          sem mudança
+    //   compacto         até 1200 px de largura ou até 560 px de altura (celular e tablet)
+    //   retrato          compacto e em pé: câmera aberta com os controles embaixo do vídeo
+    //   celular deitado  compacto, deitado e baixo: câmera aberta vira tela inteira (imersivo)
+    //   tablet deitado   compacto, deitado e alto: vídeo à esquerda, controles e outras câmeras à direita
     const mqCompacto = window.matchMedia('(max-width: 1200px), (max-height: 560px)');
     let arranjoAtual = '';
     function arranjo() {
         const compacto = mqCompacto.matches;
-        return { compacto, retrato: compacto && window.innerHeight > window.innerWidth };
+        const retrato = compacto && window.innerHeight > window.innerWidth;
+        const celularDeitado = compacto && !retrato && window.innerHeight <= 560;
+        const imersivo = compacto && !!st.foco && (celularDeitado || !!st.imersivoManual);
+        return { compacto, retrato, celularDeitado, imersivo };
     }
+    const chaveArranjo = (a) => `${a.compacto}|${a.retrato}|${a.celularDeitado}|${a.imersivo}`;
     function aplicarArranjo() {
         const a = arranjo();
-        document.body.classList.toggle('compacto', a.compacto);
-        document.body.classList.toggle('retrato', a.retrato);
-        if (!a.compacto) fecharPaineis();
-        arranjoAtual = `${a.compacto}|${a.retrato}`;
-        const barra = document.querySelector('.barra');
-        if (barra) document.body.style.setProperty('--altura-barra', `${barra.offsetHeight + 8}px`);
+        const b = document.body.classList;
+        b.toggle('compacto', a.compacto);
+        b.toggle('retrato', a.retrato);
+        b.toggle('imersivo', a.imersivo);
+        if (!a.compacto || a.imersivo) fecharPaineis();
+        arranjoAtual = chaveArranjo(a);
+        const abas = $('abas');
+        if (abas) document.body.style.setProperty('--altura-abas', `${abas.offsetHeight || 64}px`);
         return a;
     }
     // Girou o aparelho ou mudou o tamanho da janela: remonta só se o arranjo mudou (a conexão de vídeo segue)
@@ -685,49 +799,49 @@
     window.addEventListener('resize', () => {
         clearTimeout(timerArranjo);
         timerArranjo = setTimeout(() => {
-            const a = arranjo();
-            if (`${a.compacto}|${a.retrato}` !== arranjoAtual) montarGrade();
+            if (chaveArranjo(arranjo()) !== arranjoAtual) montarGrade();
             else aplicarArranjo();
         }, 150);
     });
 
     function montarGrade() {
+        if (!st.foco) st.imersivoManual = false;
         const grade = $('grade');
-        const { compacto, retrato } = aplicarArranjo();
+        const { compacto, retrato, imersivo } = aplicarArranjo();
         grade.replaceChildren();
-        grade.classList.toggle('foco', !!st.foco && !retrato);
-        grade.classList.toggle('empilhado', !!st.foco && retrato);
-        grade.classList.toggle('rolavel', !st.foco && retrato);
+        const modo = !st.foco ? (compacto ? 'rolavel' : 'grade')
+            : imersivo ? 'imersivo' : !compacto ? 'foco' : retrato ? 'empilhado' : 'lado';
+        for (const m of ['foco', 'empilhado', 'lado', 'imersivo', 'rolavel']) grade.classList.toggle(m, modo === m);
         grade.style.gridTemplateColumns = '';
         grade.style.gridTemplateRows = '';
         let visiveis;
-        let painelFoco = null;  // em pé: controles da câmera aberta, abaixo do vídeo
-        let faixa = null;       // em pé: as outras câmeras numa faixa que rola de lado
+        let coluna = null;  // celular em pé e tablet deitado: controles da câmera aberta e as outras câmeras
+        let faixa = null;
         if (st.foco) {
+            const principal = st.cameras.find(c => c.id === st.foco);
             const resto = st.cameras.filter(c => c.id !== st.foco).slice(0, 8);
-            visiveis = [st.cameras.find(c => c.id === st.foco), ...resto].filter(Boolean);
-            if (retrato) {
-                painelFoco = el('div', 'controles-foco');
-                const voltar = el('button', 'botao voltar-grade', '‹ Todas as câmeras');
-                voltar.type = 'button';
-                voltar.addEventListener('click', () => { st.foco = null; montarGrade(); });
-                painelFoco.append(voltar);
-                if (resto.length) faixa = el('div', 'faixa-miniaturas');
-            } else {
-                grade.style.gridTemplateColumns = resto.length ? `minmax(0, 1fr) ${compacto ? 180 : 240}px` : 'minmax(0, 1fr)';
+            // Imersivo: só a câmera aberta (as outras fecham a conexão: nada trafega à toa)
+            visiveis = [principal, ...(modo === 'imersivo' ? [] : resto)].filter(Boolean);
+            if (modo === 'foco') {
+                grade.style.gridTemplateColumns = resto.length ? 'minmax(0, 1fr) 240px' : 'minmax(0, 1fr)';
                 // Coluna lateral com no mínimo 4 linhas: as miniaturas ficam no formato da imagem (não esticadas)
                 const linhasFoco = resto.length ? Math.max(4, resto.length) : 1;
                 grade.style.gridTemplateRows = `repeat(${linhasFoco}, minmax(0, 1fr))`;
                 grade.style.setProperty('--linhas-foco', String(linhasFoco));
+            } else if (modo === 'empilhado' || modo === 'lado') {
+                coluna = el('div', 'coluna-foco');
+                if (resto.length) faixa = el('div', 'faixa-miniaturas');
             }
         } else {
             const { lista } = camerasDaPagina();
             visiveis = lista;
             const slots = Math.max(lista.length, st.layout === 'auto' ? lista.length : slotsDoLayout());
-            if (retrato) {
-                // Em pé: colunas estreitas e a grade rola (cada câmera no formato 16:9, sem espremer)
+            if (compacto) {
+                // Celular e tablet: a grade rola e cada câmera fica no formato 16:9 (sem espremer)
                 const largura = grade.clientWidth || window.innerWidth;
-                const colunas = slots <= 2 ? 1 : (largura >= 700 && slots >= 5 ? 3 : 2);
+                const colunas = retrato
+                    ? (slots <= 2 ? 1 : (largura >= 700 && slots >= 5 ? 3 : 2))
+                    : (slots <= 1 ? 1 : slots <= 4 ? 2 : 3);
                 grade.style.gridTemplateColumns = `repeat(${colunas}, minmax(0, 1fr))`;
             } else {
                 const colunas = Math.ceil(Math.sqrt(slots || 1));
@@ -744,45 +858,98 @@
             if (!t) { t = new Tile(cam); st.tiles.set(cam.id, t); }
             const focoAqui = st.foco === cam.id;
             t.raiz.classList.toggle('principal', focoAqui);
+            if (!focoAqui) {
+                t.raiz.classList.remove('mostrar-controles');
+                if (t.raiz.classList.contains('giro-aberto')) t.alternarGiro(false);
+            }
             // Saiu da tela grande: o som desliga (não fica tocando na grade)
             if (!focoAqui && (t.somLigado || t.falando || t.comAudio)) {
                 t.somLigado = false;
                 t.comAudio = false;
                 if (t.falando) { t.falando = false; if (t.micStream) t.micStream.getTracks().forEach(tr => tr.stop()); t.micStream = null; }
-                t.botaoSom.textContent = 'Ouvir';
+                rotular(t.botaoSom, 'Ouvir');
                 t.botaoSom.classList.remove('ligado');
-                t.botaoFalar.textContent = 'Falar';
+                t.controles.classList.remove('som-ligado');
+                rotular(t.botaoFalar, 'Falar');
                 t.botaoFalar.classList.remove('ligado');
                 t.dizerSom('');
                 t.dizerFalar('');
             }
             if (focoAqui && t.posicoes && !t.posicoesCarregadas) t.carregarPosicoes(cam);
-            if (!focoAqui && t.raiz.classList.contains('controles-abertos')) {
-                t.raiz.classList.remove('controles-abertos');
-                t.botaoControles.textContent = 'Controles';
-                t.botaoControles.setAttribute('aria-expanded', 'false');
+            // Na tela inteira o mesmo botão serve para sair
+            rotular(t.botaoTela, focoAqui && modo === 'imersivo' ? 'Sair da tela cheia' : 'Tela cheia');
+            // Onde ficam os controles: na coluna (em pé / tablet deitado) ou dentro do quadro (monitor e imersivo)
+            if (coluna && focoAqui) coluna.append(t.controles);
+            else if (t.controles.parentNode !== t.raiz) t.raiz.append(t.controles);
+            // Giro: no monitor, na faixa de controles; no celular e no tablet, por cima do vídeo
+            if (t.pad) {
+                if (compacto) { if (t.pad.parentNode !== t.raiz) t.raiz.append(t.pad); }
+                else if (t.pad.parentNode !== t.controles) t.controles.insertBefore(t.pad, t.linhaPosicoes);
             }
-            if (painelFoco) {
-                // Em pé: o vídeo fica livre e os controles descem para baixo dele
-                if (focoAqui) {
-                    grade.append(t.raiz);
-                    painelFoco.append(t.controles);
-                    grade.append(painelFoco);
-                } else faixa.append(t.raiz);
-            } else {
-                if (t.controles.parentNode !== t.raiz) t.raiz.append(t.controles);
-                grade.append(t.raiz);
-            }
+            if (faixa && !focoAqui) faixa.append(t.raiz);
+            else grade.append(t.raiz);
             t.conectar(focoAqui ? 'foco' : 'mini');
         }
-        if (faixa) grade.append(faixa);
+        if (coluna) {
+            if (faixa) coluna.append(faixa);
+            grade.append(coluna);
+        }
+        if (modo === 'imersivo') {
+            const t = st.tiles.get(st.foco);
+            if (t) mostrarControlesImersivo(t);
+        }
         if (!visiveis.length) grade.append(el('p', 'vazio', 'Nenhuma câmera configurada neste evento.'));
         atualizarBotoesLayout();
+        aplicarControle();
     }
 
     function alternarFoco(id) {
         st.foco = st.foco === id ? null : id;
+        if (!st.foco) sairTelaCheiaReal();
         montarGrade();
+    }
+    function fecharCamera() {
+        st.foco = null;
+        st.imersivoManual = false;
+        sairTelaCheiaReal();
+        montarGrade();
+    }
+
+    // ------------------------------------------------------------------ modo imersivo (câmera na tela inteira)
+    // Celular deitado: entra sozinho ao girar. Em pé e no tablet: pelo botão Tela cheia. No iPad e no Android
+    // também pede a tela cheia do navegador; no iPhone o Safari não deixa (a barra só some pela tela de início).
+    function alternarImersivo() {
+        const a = arranjo();
+        if (!a.compacto) { alternarTelaCheia(); return; } // monitor: tela cheia do navegador
+        if (a.imersivo) {
+            if (st.imersivoManual) { st.imersivoManual = false; sairTelaCheiaReal(); montarGrade(); }
+            else fecharCamera(); // celular deitado: sair = voltar para as câmeras
+            return;
+        }
+        st.imersivoManual = true;
+        entrarTelaCheiaReal();
+        montarGrade();
+    }
+    let timerControles = null;
+    function mostrarControlesImersivo(t) {
+        t.raiz.classList.add('mostrar-controles');
+        manterControlesImersivo(t);
+    }
+    /** Mantém os controles à vista por mais 4 s (a cada toque neles); depois somem sozinhos */
+    function manterControlesImersivo(t) {
+        clearTimeout(timerControles);
+        if (!document.body.classList.contains('imersivo')) return;
+        timerControles = setTimeout(() => {
+            const ativo = document.activeElement;
+            if (ativo && t.raiz.contains(ativo) && ativo.matches('input, select')) { manterControlesImersivo(t); return; }
+            t.raiz.classList.remove('mostrar-controles');
+        }, 4000);
+    }
+    function alternarControlesImersivo(t) {
+        if (t.raiz.classList.contains('mostrar-controles')) {
+            clearTimeout(timerControles);
+            t.raiz.classList.remove('mostrar-controles');
+        } else mostrarControlesImersivo(t);
     }
 
     function atualizarBotoesLayout() {
@@ -819,14 +986,29 @@
     });
 
     $('telaCheia').addEventListener('click', alternarTelaCheia);
-    function alternarTelaCheia() {
+    const telaCheiaAtiva = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const podeTelaCheia = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+    const chamar = (fn, alvo) => { try { const r = fn?.call(alvo); r?.catch?.(() => {}); } catch { /* sem suporte */ } };
+    function entrarTelaCheiaReal() {
+        if (!podeTelaCheia || telaCheiaAtiva()) return;
         const raiz = document.documentElement;
-        const tentar = (fn, alvo) => { try { const r = fn?.call(alvo); r?.catch?.(() => {}); } catch { /* sem suporte */ } };
-        if (document.fullscreenElement || document.webkitFullscreenElement) tentar(document.exitFullscreen || document.webkitExitFullscreen, document);
-        else tentar(raiz.requestFullscreen || raiz.webkitRequestFullscreen, raiz);
+        chamar(raiz.requestFullscreen || raiz.webkitRequestFullscreen, raiz);
+    }
+    function sairTelaCheiaReal() {
+        if (telaCheiaAtiva()) chamar(document.exitFullscreen || document.webkitExitFullscreen, document);
+    }
+    function alternarTelaCheia() {
+        if (telaCheiaAtiva()) sairTelaCheiaReal();
+        else entrarTelaCheiaReal();
+    }
+    // Saiu da tela cheia pelo aparelho (gesto, Esc): sai também do modo imersivo pedido pelo botão
+    for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) {
+        document.addEventListener(ev, () => {
+            if (!telaCheiaAtiva() && st.imersivoManual && podeTelaCheia) { st.imersivoManual = false; montarGrade(); }
+        });
     }
     // iPhone: o Safari não põe a página em tela cheia. O caminho é adicioná-la à tela de início.
-    if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+    if (!podeTelaCheia) {
         $('telaCheia').hidden = true;
         const instalada = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
         $('dicaTelaInicio').hidden = instalada;
@@ -848,6 +1030,7 @@
         $('veu').hidden = false;
     }
     $('abrirMenu').addEventListener('click', () => abrirPainel('menu-aberto', $('abrirMenu')));
+    $('abaCameras').addEventListener('click', () => { fecharPaineis(); if (st.foco) fecharCamera(); });
     $('abrirAlertas').addEventListener('click', () => abrirPainel('lateral-aberta', $('abrirAlertas')));
     $('fecharLateral').addEventListener('click', fecharPaineis);
     $('veu').addEventListener('click', fecharPaineis);
@@ -861,6 +1044,7 @@
         if (e.key === 'Escape') {
             if (document.body.classList.contains('menu-aberto') || document.body.classList.contains('lateral-aberta')) fecharPaineis();
             else if (!$('modal').hidden) fecharModal();
+            else if (document.body.classList.contains('imersivo')) alternarImersivo();
             else if (st.foco) { st.foco = null; montarGrade(); }
         } else if (e.key === 'f' || e.key === 'F') alternarTelaCheia();
         else if (e.key === 'a' || e.key === 'A') { st.layout = 'auto'; st.foco = null; montarGrade(); }
@@ -1054,11 +1238,22 @@
             : c.ocupado ? `${quem} está com o controle e precisa liberar.`
                 : 'Assuma para girar a câmera e falar com ela.';
         $('operador').textContent = st.operador ? st.operador.nome : 'Acesso pela chave';
+        $('operadorTopo').textContent = $('operador').textContent;
         for (const t of st.tiles.values()) {
             const bloqueado = !c.meu;
-            t.raiz.querySelectorAll('.botao-falar, .ptz button, .ptz select, .ptz input, .ptz-ir, .ptz-gravar').forEach((x) => {
-                x.disabled = bloqueado;
-            });
+            // Os controles podem estar no quadro, na coluna do celular ou por cima do vídeo: trava em todos
+            for (const area of [t.raiz, t.controles, t.pad]) {
+                area?.querySelectorAll('.botao-falar, .ptz-botao, .ptz-vel, .ptz-posicoes, .ptz-ir, .ptz-nome, .ptz-gravar').forEach((x) => {
+                    x.disabled = bloqueado;
+                });
+            }
+            if (t.avisoGiro) t.avisoGiro.textContent = bloqueado ? 'Assuma o controle para girar' : '';
+            if (t.botaoAssumir) {
+                t.botaoAssumir.hidden = c.meu;
+                t.botaoAssumir.disabled = c.ocupado && !c.meu;
+                t.botaoAssumir.textContent = c.ocupado && !c.meu ? `Controle com ${quem}: giro e fala travados`
+                    : 'Assumir o controle para girar e falar';
+            }
             if (bloqueado && t.falando) t.alterarFalar(false); // perdeu o controle: para de falar
         }
     }
@@ -1295,11 +1490,14 @@
         const agora = performance.now();
         for (const t of st.tiles.values()) if (t.pc || t.qualidade) t.vigiar(agora);
         $('relogio').textContent = new Date().toLocaleTimeString('pt-BR');
+        $('relogioTopo').textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     }, 1000);
     setInterval(atualizarEstados, 2000);
 
     // ------------------------------------------------------------------ início
     async function iniciar() {
+        aplicarArranjo(); // já no formato do aparelho antes de carregar as câmeras
+        setTimeout(() => document.body.classList.add('pronto'), 400);
         atualizarBotaoSom();
         try {
             const e = await (await api('/estado')).json();

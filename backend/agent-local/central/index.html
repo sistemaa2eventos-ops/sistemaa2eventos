@@ -18,12 +18,12 @@
             <span class="logo">NZT</span>
             <span class="titulo">Central de Monitoramento</span>
         </div>
+        <!-- Celular e tablet: operador e hora na primeira linha; os indicadores ficam inteiros na segunda -->
+        <div class="topo-info">
+            <span id="operadorTopo"></span>
+            <span id="relogioTopo" class="relogio">--:--</span>
+        </div>
         <div class="estados" id="estados"></div>
-        <!-- Celular e tablet: alertas e o resto dos botões ficam a um toque (menu e painel lateral) -->
-        <button id="abrirAlertas" class="botao so-compacto" type="button" aria-controls="lateral" aria-expanded="false">
-            Alertas <span class="contador" id="contAlertasBarra">0</span>
-        </button>
-        <button id="abrirMenu" class="botao so-compacto" type="button" aria-controls="acoes" aria-expanded="false" aria-label="Mais opções">Menu</button>
         <div class="acoes" id="acoes">
             <div class="grupo" id="layouts" role="group" aria-label="Layout da grade">
                 <button data-layout="auto" class="ativo" title="Automático (tecla A)">Auto</button>
@@ -62,6 +62,23 @@
             <div class="lista" id="reconhecimentos"><p class="vazio">Aguardando reconhecimentos…</p></div>
         </aside>
     </main>
+
+    <!-- Celular e tablet: abas na zona do polegar -->
+    <nav class="abas" id="abas" aria-label="Navegação da Central">
+        <button id="abaCameras" class="aba" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Câmeras</span>
+        </button>
+        <button id="abrirAlertas" class="aba" type="button" aria-controls="lateral" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span>Alertas</span>
+            <span class="contador" id="contAlertasBarra">0</span>
+        </button>
+        <button id="abrirMenu" class="aba" type="button" aria-controls="acoes" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <span>Menu</span>
+        </button>
+    </nav>
 
     <div class="veu" id="veu" hidden></div>
 
