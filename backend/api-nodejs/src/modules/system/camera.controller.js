@@ -1035,6 +1035,38 @@ class CameraController {
         }
     }
 
+    /**
+     * Vídeo direto do PC do evento para quem está na mesma rede (celular no Wi-Fi do evento). A página do
+     * painel é https e não pode chamar http://IP-do-PC; então a oferta WebRTC vem para cá, segue ao agente
+     * pelo canal que ele já mantém com a VPS e a resposta do retransmissor volta com os endereços do PC na
+     * rede. Só a combinação passa pela VPS: o vídeo vai direto pela rede. Se o aparelho não alcançar o PC,
+     * a conexão não abre e o painel usa o vídeo pela internet.
+     */
+    async webrtcRede(req, res) {
+        try {
+            const sdp = typeof req.body?.sdp === 'string' ? req.body.sdp : '';
+            if (!sdp.startsWith('v=0') || sdp.length > 64 * 1024) {
+                return res.status(400).json({ success: false, error: 'Oferta de vídeo inválida' });
+            }
+            const qualidade = req.body?.qualidade === 'foco' ? 'foco' : 'mini';
+            const cam = await cameraDoEvento(req, req.params.id, 'id, evento_id, status');
+            if (!cam) return res.status(404).json({ success: false, error: 'Câmera não encontrada neste evento' });
+            if (desativada(cam)) return res.status(423).json({ success: false, error: 'Câmera desativada' });
+            const agentId = agentService.findAgentForEvent(cam.evento_id);
+            if (!agentId) return res.status(409).json({ success: false, error: 'PC do evento desconectado', motivo: 'sem_agente' });
+            if (!agentService.recursos(agentId).webrtc_rede) {
+                return res.status(409).json({ success: false, error: 'O PC do evento precisa do agente novo (ligar-ia-facial.bat)', motivo: 'agente_antigo' });
+            }
+            const r = await agentService.sendCommand(agentId, 'webrtc_rede', { camera_id: cam.id, qualidade, sdp }, 15000, { canal: 'video' });
+            if (typeof r?.sdp !== 'string' || !r.sdp.startsWith('v=0')) throw new Error('resposta do agente sem SDP');
+            res.set('Cache-Control', 'no-store');
+            res.json({ success: true, sdp: r.sdp });
+        } catch (error) {
+            logger.warn(`[WebRTC rede] ${error.message}`);
+            res.status(502).json({ success: false, error: 'O PC do evento não abriu o vídeo desta câmera' });
+        }
+    }
+
     async ingresso(req, res) {
         try {
             const cam = await cameraDoEvento(req, req.params.id, 'id, evento_id, status, ia_ativa, protocolo, stream_url');

@@ -27,7 +27,7 @@ const VPS_URL = (process.env.VPS_URL || '').replace(/\/+$/, '');
 const AGENT_TOKEN = process.env.AGENT_TOKEN;
 const AGENT_NAME = process.env.AGENT_NAME || 'Agente Local';
 const IA_URL = (process.env.IA_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
-const VERSAO = '3.3.0';
+const VERSAO = '3.4.0';
 const RAIZ_PROJETO = path.resolve(__dirname, '..', '..', '..');
 // Motor de IA desligado pelo painel: o vigia (ligar-ia-facial.ps1) não o religa enquanto existir
 const ARQ_MOTOR_DESLIGADO = path.join(__dirname, '..', '.motor-desligado');
@@ -247,6 +247,16 @@ const handlers = {
 
     async video_remoto_status() {
         return { publicacoes: publicadorRemoto.status(), max: publicadorRemoto.max };
+    },
+
+    /**
+     * Vídeo direto pela rede do evento (celular no Wi-Fi): a oferta WebRTC chega pela API e a resposta do
+     * retransmissor volta com os endereços deste PC na rede; o vídeo vai direto, sem passar pela VPS.
+     */
+    async webrtc_rede({ camera_id, qualidade, sdp }) {
+        if (typeof sdp !== 'string' || !sdp.startsWith('v=0') || sdp.length > 64 * 1024) throw new Error('Oferta de vídeo inválida');
+        if (!video.conhece(camera_id)) throw new Error('Câmera não está no retransmissor local');
+        return { sdp: await video.abrirWebrtc(camera_id, qualidade === 'foco' ? 'foco' : 'mini', sdp) };
     },
 
     /** Imagem da câmera pelo retransmissor (sem motor de IA) */
@@ -1039,7 +1049,7 @@ socket.on('connect', () => {
     socket.emit('agent:ready', {
         name: AGENT_NAME, version: VERSAO, ts: new Date().toISOString(),
         // O que este PC sabe fazer: o painel escolhe o caminho do vídeo e mostra o que falta instalar
-        recursos: { video_local: video.disponivel(), ffmpeg: video.temFfmpeg(), gravacao: video.temFfmpeg(), rostos_pelo_agente: true, rede_testar: true, central_acesso: true, central_chave: true, http_post: true }
+        recursos: { video_local: video.disponivel(), ffmpeg: video.temFfmpeg(), gravacao: video.temFfmpeg(), rostos_pelo_agente: true, rede_testar: true, central_acesso: true, central_chave: true, http_post: true, webrtc_rede: video.disponivel() }
     });
     setTimeout(() => { sincronizarRostos(); }, 5000);
     // Voltou a internet: operadores atualizados e o registro que ficou no PC segue para a VPS

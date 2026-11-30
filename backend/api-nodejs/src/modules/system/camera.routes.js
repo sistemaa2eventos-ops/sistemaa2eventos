@@ -29,6 +29,8 @@ router.put('/evento-config', authorize('admin', 'supervisor'), cameraController.
 router.post('/:id/ingresso', checkPermission('monitor', 'leitura'), cameraController.ingresso);
 // Vídeo pela internet (servidor de mídia da VPS): devolve o endereço WHEP com token curto
 router.get('/:id/video-remoto', checkPermission('monitor', 'leitura'), cameraController.videoRemoto);
+// Mesma rede do PC do evento (ex.: celular no Wi-Fi): a combinação passa pela API, o vídeo vai direto pela rede
+router.post('/:id/webrtc-rede', checkPermission('monitor', 'leitura'), cameraController.webrtcRede);
 router.get('/:id/deteccoes', checkPermission('monitor', 'leitura'), cameraController.deteccoes);
 router.get('/:id/track', checkPermission('monitor', 'leitura'), cameraController.trackFace);
 router.post('/:id/track', checkPermission('monitor', 'leitura'), cameraController.trackFace);

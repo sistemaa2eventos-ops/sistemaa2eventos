@@ -5,6 +5,7 @@ import api from '../../services/api';
 import { pedirIngressoCamera, urlComIngresso } from '../../utils/cameraMedia';
 import { visorDisponivel, tokenVisor, urlVisorMp4, urlVisorDeteccoes, esquecerToken, abrirWebrtcVisor } from '../../utils/visorLocal';
 import { pedirVideoRemoto, abrirWhep } from '../../utils/videoRemoto';
+import { tentarRede, marcarRede, abrirWebrtcRede, PRAZO_REDE_MS } from '../../utils/videoRede';
 import { cores, tom } from '../../styles/tokens';
 
 const IMAGEM_VAZIA = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
@@ -116,12 +117,21 @@ const CameraVideo = ({
     // um canal TCP com detecções e comandos, parava e pulava ("foto parada"). Agora: imagem a 1 quadro/s na
     // tela grande e 1 a cada 2 s nas miniaturas, avisado na tela. Tempo real é na Central do PC do evento.
     const remoto = modo === 'stream' && visorDecidido && !visorToken;
-    const modoImagem = modo === 'snapshot' || remoto;
+
+    // Mesma rede do PC do evento (celular no Wi-Fi, pelo PWA): vídeo direto pela rede, combinado pela API.
+    // Tenta primeiro; se não abrir (aparelho fora da rede, Wi-Fi que isola os aparelhos, agente antigo),
+    // segue o caminho da internet abaixo. Câmera sem retransmissor local (mp4 false) nem tenta.
+    const [redeFalhou, setRedeFalhou] = useState(false);
+    useEffect(() => { setRedeFalhou(false); }, [camId]);
+    const redeEmUso = remoto && !redeFalhou && acesso?.mp4 !== false && tentarRede();
+    const viaRede = ativo && !erro && redeEmUso && !!acesso?.mp4;
+
+    const modoImagem = modo === 'snapshot' || (remoto && !redeEmUso);
     const intervaloImagem = remoto ? (qualidade === 'foco' ? 1000 : 2000) : intervaloSnapshotMs;
 
     // Ao vivo pela internet (servidor de mídia da VPS): só a tela grande. Cada câmera ao vivo sobe do PC do
     // evento para a VPS, então a grade de miniaturas continua em imagem (evita 16 envios de uma vez).
-    const aoVivoRemoto = ativo && remoto && modo === 'stream' && qualidade === 'foco';
+    const aoVivoRemoto = ativo && remoto && !redeEmUso && modo === 'stream' && qualidade === 'foco';
     const [whep, setWhep] = useState(null);       // resposta da API: { url, expira_em }
     const whepRef = useRef(null);
     const [whepFalhou, setWhepFalhou] = useState(false);
@@ -196,8 +206,8 @@ const CameraVideo = ({
     const usarMp4 = modo === 'stream' && !!acesso?.mp4 && !!visorToken;
 
     // Com vídeo do PC do evento, a IA é desenhada aqui; pela internet (imagem), vem desenhada pelo servidor
-    const caixasNoNavegador = !!acesso?.ia && !!acesso?.mp4 && !remoto;
-    const anotarNoServidor = !!acesso?.ia && (!acesso?.mp4 || remoto);
+    const caixasNoNavegador = !!acesso?.ia && !!acesso?.mp4 && (!remoto || viaRede);
+    const anotarNoServidor = !!acesso?.ia && (!acesso?.mp4 || (remoto && !viaRede));
 
     // WebRTC pelo visor local (sem atraso). Se não abrir (agente antigo, navegador sem WebRTC), cai para o MP4
     // local e fica nele até trocar de câmera.
@@ -206,7 +216,7 @@ const CameraVideo = ({
     const viaRtc = ativo && !erro && !!acesso?.ingresso && usarMp4 && visorDecidido && !!visorToken && !rtcFalhou;
 
     // Sair da tela/pausar/trocar de câmera: fecha a conexão na hora (cada conexão é um elemento próprio)
-    const chave = `${camId}:${qualidade}:${modo}:${viaRtc ? 'rtc' : viaWhep ? 'whep' : usarMp4 ? 'mp4' : 'img'}:${reconexao}`;
+    const chave = `${camId}:${qualidade}:${modo}:${viaRtc ? 'rtc' : viaRede ? 'rede' : viaWhep ? 'whep' : usarMp4 ? 'mp4' : 'img'}:${reconexao}`;
 
     useEffect(() => {
         if (!viaRtc) return undefined;
@@ -244,6 +254,65 @@ const CameraVideo = ({
             if (el) el.srcObject = null;
         };
     }, [viaRtc, chave, camId, visorToken, qualidade]);
+    // Vídeo pela rede do evento: sem quadro no prazo, o aparelho não alcança o PC (guarda isso para as
+    // outras câmeras não esperarem também) e esta câmera vai pelo caminho da internet
+    useEffect(() => {
+        if (!viaRede) return undefined;
+        let pc = null;
+        let encerrado = false;
+        let recebeu = false;
+        const el = midiaRef.current;
+        const aoQuadro = () => { recebeu = true; marcarRede(true); };
+        el?.addEventListener('loadeddata', aoQuadro);
+        const desistir = (global) => {
+            if (encerrado) return;
+            if (global) marcarRede(false);
+            setRedeFalhou(true);
+        };
+        // Combinação feita e a conexão não abriu: o aparelho não alcança o PC (vale para todas as câmeras).
+        // Conectou mas a câmera demora o primeiro quadro (retransmissor ligando a câmera): espera até 15 s
+        // e, se não vier, só esta câmera vai pela internet.
+        let prazoConexao = null;
+        const prazoQuadro = setTimeout(() => { if (!recebeu) desistir(false); }, 15000);
+        const vigiarConexao = () => {
+            prazoConexao = setTimeout(() => {
+                if (!recebeu && pc && pc.connectionState !== 'connected') desistir(true);
+            }, PRAZO_REDE_MS);
+        };
+        abrirWebrtcRede(camId, qualidade, (stream) => {
+            if (encerrado || !el) return;
+            el.srcObject = stream;
+            el.play?.().catch(() => { /* autoplay mudo: segue */ });
+        }).then((conexao) => {
+            if (encerrado) { conexao.close(); return; }
+            pc = conexao;
+            vigiarConexao();
+            pc.addEventListener('connectionstatechange', () => {
+                if (encerrado) return;
+                const s = pc.connectionState;
+                if (s === 'connected') marcarRede(true);
+                if (s === 'failed' || s === 'closed') {
+                    if (recebeu) { setFalhas(n => n + 1); setErro(true); } else desistir(true);
+                } else if (s === 'disconnected') {
+                    setTimeout(() => {
+                        if (!encerrado && pc.connectionState === 'disconnected') { setFalhas(n => n + 1); setErro(true); }
+                    }, 3000);
+                }
+            });
+        }).catch((err) => {
+            // 409: PC desconectado ou agente antigo, vale para todas as câmeras; outro erro é desta câmera
+            desistir(err?.response?.status === 409);
+        });
+        return () => {
+            encerrado = true;
+            clearTimeout(prazoQuadro);
+            clearTimeout(prazoConexao);
+            el?.removeEventListener('loadeddata', aoQuadro);
+            if (pc) pc.close();
+            if (el) el.srcObject = null;
+        };
+    }, [viaRede, chave, camId, qualidade]);
+
     useEffect(() => {
         const el = midiaRef.current;
         return () => {
@@ -310,6 +379,7 @@ const CameraVideo = ({
     if (ativo && !erro && acesso?.ingresso) {
         if (modo === 'stream' && !visorDecidido) src = null; // aguardando saber se o visor local responde (até 1,5 s)
         else if (viaRtc) src = null; // vídeo chega por srcObject (WebRTC)
+        else if (viaRede) src = null; // rede do evento: também por srcObject
         else if (viaWhep) src = null; // ao vivo pela internet: também por srcObject
         else if (usarMp4) src = urlVisorMp4(camId, visorToken, qualidade); // reserva local quando o WebRTC não abre
         // Pela internet (ou modo imagem): uma imagem por vez, com a IA desenhada no servidor
@@ -326,11 +396,11 @@ const CameraVideo = ({
             sx={{ position: 'relative', width: '100%', height: '100%', bgcolor: '#000000', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
         >
             <Box sx={{ position: 'absolute', inset: 0, transform, transformOrigin }}>
-                {(viaRtc || viaWhep || (src && usarMp4)) && (
+                {(viaRtc || viaRede || viaWhep || (src && usarMp4)) && (
                     <video
                         key={chave}
                         ref={midiaRef}
-                        src={viaRtc || viaWhep ? undefined : src}
+                        src={viaRtc || viaRede || viaWhep ? undefined : src}
                         autoPlay
                         muted
                         playsInline
@@ -380,9 +450,9 @@ const CameraVideo = ({
             {carregou && remoto && qualidade === 'foco' && (
                 <Typography variant="caption" sx={{
                     position: 'absolute', left: 8, bottom: 8, px: 1, py: 0.25, borderRadius: 1, pointerEvents: 'none',
-                    bgcolor: 'rgba(0,0,0,0.65)', color: viaWhep ? '#7CFF9B' : '#FFD400', fontWeight: 600, fontSize: '0.75rem'
+                    bgcolor: 'rgba(0,0,0,0.65)', color: viaRede || viaWhep ? '#7CFF9B' : '#FFD400', fontWeight: 600, fontSize: '0.75rem'
                 }}>
-                    {viaWhep ? 'Ao vivo pela internet' : 'Pela internet: 1 imagem por segundo • tempo real na Central do PC do evento'}
+                    {viaRede ? 'Ao vivo pela rede local' : viaWhep ? 'Ao vivo pela internet' : 'Pela internet: 1 imagem por segundo • tempo real na Central do PC do evento'}
                 </Typography>
             )}
             {ativo && !erro && !carregou && (
