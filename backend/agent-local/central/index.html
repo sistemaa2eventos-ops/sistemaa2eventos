@@ -2,7 +2,13 @@
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <!-- Adicionada à tela de início (iPhone/iPad): abre sem a barra do navegador -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Central NZT">
+    <meta name="theme-color" content="#0b1119">
     <title>Central de Monitoramento</title>
     <link rel="stylesheet" href="/central/central.css">
 </head>
@@ -13,7 +19,12 @@
             <span class="titulo">Central de Monitoramento</span>
         </div>
         <div class="estados" id="estados"></div>
-        <div class="acoes">
+        <!-- Celular e tablet: alertas e o resto dos botões ficam a um toque (menu e painel lateral) -->
+        <button id="abrirAlertas" class="botao so-compacto" type="button" aria-controls="lateral" aria-expanded="false">
+            Alertas <span class="contador" id="contAlertasBarra">0</span>
+        </button>
+        <button id="abrirMenu" class="botao so-compacto" type="button" aria-controls="acoes" aria-expanded="false" aria-label="Mais opções">Menu</button>
+        <div class="acoes" id="acoes">
             <div class="grupo" id="layouts" role="group" aria-label="Layout da grade">
                 <button data-layout="auto" class="ativo" title="Automático (tecla A)">Auto</button>
                 <button data-layout="1" title="1 câmera">1</button>
@@ -27,13 +38,18 @@
             <button id="controle" class="botao" title="Quem pode girar a câmera e falar com ela. Só uma tela por vez.">Assumir controle</button>
             <button id="som" class="botao" title="Som dos alertas">Ativar som</button>
             <button id="telaCheia" class="botao" title="Tela cheia (tecla F)">Tela cheia</button>
+            <p id="dicaTelaInicio" class="dica" hidden>Tela cheia no iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”. A Central passa a abrir sem a barra do navegador.</p>
             <span class="relogio" id="relogio">--:--:--</span>
         </div>
     </header>
 
     <main class="corpo">
         <section class="grade" id="grade" aria-label="Câmeras"></section>
-        <aside class="lateral">
+        <aside class="lateral" id="lateral">
+            <div class="lateral-topo">
+                <span>Alertas e reconhecimentos</span>
+                <button id="fecharLateral" class="botao" type="button">Fechar</button>
+            </div>
             <div class="lateral-titulo">
                 <span>Alertas da watchlist</span>
                 <span class="contador" id="contAlertas">0</span>
@@ -46,6 +62,8 @@
             <div class="lista" id="reconhecimentos"><p class="vazio">Aguardando reconhecimentos…</p></div>
         </aside>
     </main>
+
+    <div class="veu" id="veu" hidden></div>
 
     <div class="modal" id="modal" hidden>
         <div class="modal-caixa" role="alertdialog" aria-labelledby="modalTitulo">

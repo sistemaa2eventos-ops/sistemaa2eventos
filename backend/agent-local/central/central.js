@@ -136,7 +136,17 @@
             this.comAudioConectado = false;
             this.posicoesCarregadas = false;
             this.controles = this.montarControles(cam);
-            this.raiz.append(this.video, this.canvas, rotulo, this.aviso, this.controles);
+            // Celular deitado: os controles ficam numa gaveta que abre com este botão (ver central.css)
+            this.botaoControles = el('button', 'alternar-controles', 'Controles');
+            this.botaoControles.type = 'button';
+            this.botaoControles.setAttribute('aria-expanded', 'false');
+            this.botaoControles.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const aberto = this.raiz.classList.toggle('controles-abertos');
+                this.botaoControles.setAttribute('aria-expanded', String(aberto));
+                this.botaoControles.textContent = aberto ? 'Fechar controles' : 'Controles';
+            });
+            this.raiz.append(this.video, this.canvas, rotulo, this.aviso, this.botaoControles, this.controles);
 
             this.raiz.addEventListener('click', () => alternarFoco(cam.id));
             this.raiz.addEventListener('keydown', (e) => { if (e.key === 'Enter') alternarFoco(cam.id); });
@@ -653,27 +663,78 @@
         return { lista: st.cameras.slice(st.pagina * por, st.pagina * por + por), paginas };
     }
 
+    // Arranjo da tela: monitor, compacto (tela estreita ou celular deitado) e retrato (compacto e em pé)
+    const mqCompacto = window.matchMedia('(max-width: 1200px), (max-height: 560px)');
+    let arranjoAtual = '';
+    function arranjo() {
+        const compacto = mqCompacto.matches;
+        return { compacto, retrato: compacto && window.innerHeight > window.innerWidth };
+    }
+    function aplicarArranjo() {
+        const a = arranjo();
+        document.body.classList.toggle('compacto', a.compacto);
+        document.body.classList.toggle('retrato', a.retrato);
+        if (!a.compacto) fecharPaineis();
+        arranjoAtual = `${a.compacto}|${a.retrato}`;
+        const barra = document.querySelector('.barra');
+        if (barra) document.body.style.setProperty('--altura-barra', `${barra.offsetHeight + 8}px`);
+        return a;
+    }
+    // Girou o aparelho ou mudou o tamanho da janela: remonta só se o arranjo mudou (a conexão de vídeo segue)
+    let timerArranjo = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(timerArranjo);
+        timerArranjo = setTimeout(() => {
+            const a = arranjo();
+            if (`${a.compacto}|${a.retrato}` !== arranjoAtual) montarGrade();
+            else aplicarArranjo();
+        }, 150);
+    });
+
     function montarGrade() {
         const grade = $('grade');
+        const { compacto, retrato } = aplicarArranjo();
         grade.replaceChildren();
-        grade.classList.toggle('foco', !!st.foco);
+        grade.classList.toggle('foco', !!st.foco && !retrato);
+        grade.classList.toggle('empilhado', !!st.foco && retrato);
+        grade.classList.toggle('rolavel', !st.foco && retrato);
+        grade.style.gridTemplateColumns = '';
+        grade.style.gridTemplateRows = '';
         let visiveis;
+        let painelFoco = null;  // em pé: controles da câmera aberta, abaixo do vídeo
+        let faixa = null;       // em pé: as outras câmeras numa faixa que rola de lado
         if (st.foco) {
             const resto = st.cameras.filter(c => c.id !== st.foco).slice(0, 8);
             visiveis = [st.cameras.find(c => c.id === st.foco), ...resto].filter(Boolean);
-            grade.style.gridTemplateColumns = resto.length ? 'minmax(0, 1fr) 240px' : 'minmax(0, 1fr)';
-            // Coluna lateral com no mínimo 4 linhas: as miniaturas ficam no formato da imagem (não esticadas)
-            const linhasFoco = resto.length ? Math.max(4, resto.length) : 1;
-            grade.style.gridTemplateRows = `repeat(${linhasFoco}, minmax(0, 1fr))`;
-            grade.style.setProperty('--linhas-foco', String(linhasFoco));
+            if (retrato) {
+                painelFoco = el('div', 'controles-foco');
+                const voltar = el('button', 'botao voltar-grade', '‹ Todas as câmeras');
+                voltar.type = 'button';
+                voltar.addEventListener('click', () => { st.foco = null; montarGrade(); });
+                painelFoco.append(voltar);
+                if (resto.length) faixa = el('div', 'faixa-miniaturas');
+            } else {
+                grade.style.gridTemplateColumns = resto.length ? `minmax(0, 1fr) ${compacto ? 180 : 240}px` : 'minmax(0, 1fr)';
+                // Coluna lateral com no mínimo 4 linhas: as miniaturas ficam no formato da imagem (não esticadas)
+                const linhasFoco = resto.length ? Math.max(4, resto.length) : 1;
+                grade.style.gridTemplateRows = `repeat(${linhasFoco}, minmax(0, 1fr))`;
+                grade.style.setProperty('--linhas-foco', String(linhasFoco));
+            }
         } else {
             const { lista } = camerasDaPagina();
             visiveis = lista;
             const slots = Math.max(lista.length, st.layout === 'auto' ? lista.length : slotsDoLayout());
-            const colunas = Math.ceil(Math.sqrt(slots || 1));
-            const linhas = Math.ceil((slots || 1) / colunas);
-            grade.style.gridTemplateColumns = `repeat(${colunas}, minmax(0, 1fr))`;
-            grade.style.gridTemplateRows = `repeat(${linhas}, minmax(0, 1fr))`;
+            if (retrato) {
+                // Em pé: colunas estreitas e a grade rola (cada câmera no formato 16:9, sem espremer)
+                const largura = grade.clientWidth || window.innerWidth;
+                const colunas = slots <= 2 ? 1 : (largura >= 700 && slots >= 5 ? 3 : 2);
+                grade.style.gridTemplateColumns = `repeat(${colunas}, minmax(0, 1fr))`;
+            } else {
+                const colunas = Math.ceil(Math.sqrt(slots || 1));
+                const linhas = Math.ceil((slots || 1) / colunas);
+                grade.style.gridTemplateColumns = `repeat(${colunas}, minmax(0, 1fr))`;
+                grade.style.gridTemplateRows = `repeat(${linhas}, minmax(0, 1fr))`;
+            }
         }
         const ids = new Set(visiveis.map(c => c.id));
         // Fora da tela: conexão fechada (nada trafega nem decodifica à toa)
@@ -696,9 +757,25 @@
                 t.dizerFalar('');
             }
             if (focoAqui && t.posicoes && !t.posicoesCarregadas) t.carregarPosicoes(cam);
-            grade.append(t.raiz);
+            if (!focoAqui && t.raiz.classList.contains('controles-abertos')) {
+                t.raiz.classList.remove('controles-abertos');
+                t.botaoControles.textContent = 'Controles';
+                t.botaoControles.setAttribute('aria-expanded', 'false');
+            }
+            if (painelFoco) {
+                // Em pé: o vídeo fica livre e os controles descem para baixo dele
+                if (focoAqui) {
+                    grade.append(t.raiz);
+                    painelFoco.append(t.controles);
+                    grade.append(painelFoco);
+                } else faixa.append(t.raiz);
+            } else {
+                if (t.controles.parentNode !== t.raiz) t.raiz.append(t.controles);
+                grade.append(t.raiz);
+            }
             t.conectar(focoAqui ? 'foco' : 'mini');
         }
+        if (faixa) grade.append(faixa);
         if (!visiveis.length) grade.append(el('p', 'vazio', 'Nenhuma câmera configurada neste evento.'));
         atualizarBotoesLayout();
     }
@@ -743,14 +820,47 @@
 
     $('telaCheia').addEventListener('click', alternarTelaCheia);
     function alternarTelaCheia() {
-        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-        else document.documentElement.requestFullscreen().catch(() => {});
+        const raiz = document.documentElement;
+        const tentar = (fn, alvo) => { try { const r = fn?.call(alvo); r?.catch?.(() => {}); } catch { /* sem suporte */ } };
+        if (document.fullscreenElement || document.webkitFullscreenElement) tentar(document.exitFullscreen || document.webkitExitFullscreen, document);
+        else tentar(raiz.requestFullscreen || raiz.webkitRequestFullscreen, raiz);
     }
+    // iPhone: o Safari não põe a página em tela cheia. O caminho é adicioná-la à tela de início.
+    if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+        $('telaCheia').hidden = true;
+        const instalada = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+        $('dicaTelaInicio').hidden = instalada;
+    }
+
+    // ------------------------------------------------------------------ menu e painel de alertas (celular)
+    function fecharPaineis() {
+        document.body.classList.remove('menu-aberto', 'lateral-aberta');
+        $('abrirMenu').setAttribute('aria-expanded', 'false');
+        $('abrirAlertas').setAttribute('aria-expanded', 'false');
+        $('veu').hidden = true;
+    }
+    function abrirPainel(classe, botao) {
+        const jaAberto = document.body.classList.contains(classe);
+        fecharPaineis();
+        if (jaAberto) return;
+        document.body.classList.add(classe);
+        botao.setAttribute('aria-expanded', 'true');
+        $('veu').hidden = false;
+    }
+    $('abrirMenu').addEventListener('click', () => abrirPainel('menu-aberto', $('abrirMenu')));
+    $('abrirAlertas').addEventListener('click', () => abrirPainel('lateral-aberta', $('abrirAlertas')));
+    $('fecharLateral').addEventListener('click', fecharPaineis);
+    $('veu').addEventListener('click', fecharPaineis);
+    // Escolheu algo no menu: fecha (o controle de volume e afins não estão no menu)
+    $('acoes').addEventListener('click', (e) => {
+        if (document.body.classList.contains('compacto') && e.target.closest('button')) fecharPaineis();
+    });
 
     document.addEventListener('keydown', (e) => {
         if (e.target instanceof HTMLInputElement) return;
         if (e.key === 'Escape') {
-            if (!$('modal').hidden) fecharModal();
+            if (document.body.classList.contains('menu-aberto') || document.body.classList.contains('lateral-aberta')) fecharPaineis();
+            else if (!$('modal').hidden) fecharModal();
             else if (st.foco) { st.foco = null; montarGrade(); }
         } else if (e.key === 'f' || e.key === 'F') alternarTelaCheia();
         else if (e.key === 'a' || e.key === 'A') { st.layout = 'auto'; st.foco = null; montarGrade(); }
@@ -843,6 +953,7 @@
             );
             item.append(img, txt);
             item.addEventListener('click', () => {
+                fecharPaineis();
                 if (alvo) abrirAlerta({ pessoa: p, camera_id: it.camera_id, camera: it.camera, ts: it.ts, quadro: it.quadro, rosto: p.rosto });
                 else if (st.tiles.has(it.camera_id) || st.cameras.some(c => c.id === it.camera_id)) { st.foco = it.camera_id; montarGrade(); }
             });
@@ -850,7 +961,12 @@
             lista.querySelector('.vazio')?.remove();
             lista.prepend(item);
             while (lista.children.length > MAX_ITENS) lista.lastChild.remove();
-            if (alvo) { st.nAlertas++; $('contAlertas').textContent = String(st.nAlertas); }
+            if (alvo) {
+                st.nAlertas++;
+                $('contAlertas').textContent = String(st.nAlertas);
+                $('contAlertasBarra').textContent = String(st.nAlertas);
+                $('abrirAlertas').classList.add('tem-alvo');
+            }
             else { st.nRec++; $('contRec').textContent = String(st.nRec); }
 
             // Alerta com a cena: só para reconhecimentos novos (não os de antes de abrir a Central)

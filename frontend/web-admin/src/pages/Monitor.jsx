@@ -265,6 +265,40 @@ const Monitor = () => {
   // Modo Player YouTube para a Câmera Ao Vivo (Tela Cheia Total + Overlays Flutuantes)
   const [showPlayerControls, setShowPlayerControls] = useState(true);
   const playerControlsTimerRef = React.useRef(null);
+
+  // Tela cheia de verdade no celular/tablet (some a barra do navegador). iPad e Android: a janela inteira
+  // (vídeo, caixas da IA e botões). iPhone: o Safari só deixa o próprio vídeo ir para tela cheia (player do iOS).
+  const playerRef = React.useRef(null);
+  const [emTelaCheia, setEmTelaCheia] = useState(false);
+  useEffect(() => {
+    const aoMudar = () => setEmTelaCheia(!!(document.fullscreenElement || document.webkitFullscreenElement));
+    document.addEventListener('fullscreenchange', aoMudar);
+    document.addEventListener('webkitfullscreenchange', aoMudar);
+    return () => {
+      document.removeEventListener('fullscreenchange', aoMudar);
+      document.removeEventListener('webkitfullscreenchange', aoMudar);
+    };
+  }, []);
+  const sairTelaCheia = () => {
+    if (!(document.fullscreenElement || document.webkitFullscreenElement)) return;
+    try { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {}); } catch { /* sem suporte */ }
+  };
+  const alternarTelaCheiaPlayer = () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement) { sairTelaCheia(); return; }
+    const alvo = playerRef.current;
+    const pedir = alvo?.requestFullscreen || alvo?.webkitRequestFullscreen;
+    if (pedir) {
+      try { pedir.call(alvo)?.catch?.(() => {}); } catch { /* sem suporte */ }
+      return;
+    }
+    const video = alvo?.querySelector('video');
+    if (video?.webkitEnterFullscreen) {
+      try { video.webkitEnterFullscreen(); return; } catch { /* vídeo ainda carregando */ }
+    }
+    enqueueSnackbar('Este aparelho não abre a imagem em tela cheia. Para tirar a barra do navegador, adicione o painel à tela de início (Compartilhar > Adicionar à Tela de Início).', { variant: 'info' });
+  };
+  // Fechou a câmera: sai da tela cheia junto
+  useEffect(() => { if (!activeStreamCam) sairTelaCheia(); }, [activeStreamCam]);
   // "Voltar" do celular fecha o player em vez de sair do Monitor
   useFecharComVoltar(!!activeStreamCam, () => { setActiveStreamCam(null); setStreamZoom(100); });
 
@@ -2281,6 +2315,7 @@ const Monitor = () => {
         fullWidth
         fullScreen={isMobileOrTablet || streamModalSize === 'fullscreen'}
         PaperProps={{
+            ref: playerRef,
             sx: {
                 bgcolor: '#000000',
                 backgroundImage: 'none',
@@ -2459,6 +2494,31 @@ const Monitor = () => {
                                     <ZoomInIcon sx={{ fontSize: 16 }} />
                                 </IconButton>
                             </ButtonGroup>
+
+                            {/* Celular e tablet: tela cheia de verdade (sem a barra do navegador) */}
+                            {isMobileOrTablet && (
+                                <Tooltip title={emTelaCheia ? 'Sair da tela cheia' : 'Tela cheia'}>
+                                    <IconButton
+                                        aria-label={emTelaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            resetPlayerControlsTimer();
+                                            alternarTelaCheiaPlayer();
+                                        }}
+                                        sx={{
+                                            color: emTelaCheia ? cores.primaria : cores.texto,
+                                            bgcolor: 'rgba(0, 0, 0, 0.55)',
+                                            border: '1px solid rgba(255,255,255,0.18)',
+                                            width: 44,
+                                            height: 44,
+                                            borderRadius: 1,
+                                            '&:hover': { bgcolor: tom(cores.primaria, 0.2), borderColor: cores.primaria }
+                                        }}
+                                    >
+                                        {emTelaCheia ? <FullscreenExitIcon /> : <FullscreenIcon />}
+                                    </IconButton>
+                                </Tooltip>
+                            )}
 
                             {/* Alternador Tela Cheia / Janela (apenas Desktop Grande) */}
                             {!isMobileOrTablet && (

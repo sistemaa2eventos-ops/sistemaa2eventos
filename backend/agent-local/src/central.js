@@ -416,7 +416,10 @@ function servirArquivo(res, nome) {
  * Os textos de erro são só os deste arquivo (nada que o usuário digitou volta para a página).
  */
 const PAGINA_ENTRADA = (erro, { comChave = false } = {}) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Central de Monitoramento</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Central NZT">
+<title>Central de Monitoramento</title>
 <link rel="stylesheet" href="/central/central.css"></head><body class="entrada">
 <form method="post" action="/central/entrar" class="cartao-entrada">
 <h1>Central de Monitoramento</h1>

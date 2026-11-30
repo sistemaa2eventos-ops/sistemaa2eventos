@@ -9,12 +9,15 @@
     --verde: #00e08a;
     --amarelo: #ffd400;
     --vermelho: #ff3366;
-    --raio: 6px;
+    --raio: 8px;
     color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
+/* Celular: a altura visível muda com a barra do navegador; dvh acompanha */
+@supports (height: 100dvh) { html, body { height: 100dvh; } }
 body {
     background: var(--fundo);
     color: var(--texto);
@@ -42,7 +45,15 @@ button { font: inherit; color: inherit; }
 .chip.ok { color: var(--verde); border-color: rgba(0, 224, 138, .35); }
 .chip.alerta { color: var(--amarelo); border-color: rgba(255, 212, 0, .35); }
 .chip.erro { color: var(--vermelho); border-color: rgba(255, 51, 102, .4); }
-.acoes { display: flex; align-items: center; gap: 8px; }
+.acoes { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+/* Botões da barra não encolhem nem quebram linha (antes o "16" sumia e "Trocar operador" partia em dois) */
+.acoes .grupo, .acoes .botao { flex: 0 0 auto; white-space: nowrap; }
+/* Monitor menor (ex.: 1280 px): sem espaço, os botões descem para uma segunda linha em vez de espremer os indicadores */
+.barra { flex-wrap: wrap; row-gap: 8px; }
+.estados { min-width: 0; flex-basis: 320px; }
+.acoes { margin-left: auto; }
+body.compacto .barra { flex-wrap: nowrap; }
+body.compacto .estados { flex-basis: auto; }
 .grupo { display: flex; border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; }
 .grupo button { background: transparent; border: 0; padding: 5px 10px; cursor: pointer; color: var(--apagado); }
 .grupo button + button { border-left: 1px solid var(--borda); }
@@ -146,14 +157,10 @@ body.entrada { align-items: center; justify-content: center; }
 .cartao-entrada input:focus-visible, .cartao-entrada button:focus-visible { outline: 2px solid var(--ciano); outline-offset: 2px; }
 .cartao-entrada input {
     background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--raio); color: var(--texto);
-    padding: 10px; font: inherit;
+    padding: 10px; font: inherit; font-size: 16px; /* 16 px: o iPhone não dá zoom ao tocar no campo */
 }
 .cartao-entrada button { background: var(--ciano); color: #031018; border: 0; border-radius: var(--raio); padding: 10px; font-weight: 700; cursor: pointer; }
 
-@media (max-width: 900px) {
-    .lateral { display: none; }
-    .titulo { display: none; }
-}
 
 /* Som e giro da câmera em tela grande (aparecem só no quadro principal) */
 .tile .controles-camera { display: none; }
@@ -213,3 +220,114 @@ body.entrada { align-items: center; justify-content: center; }
 .bloqueio-acoes { display: flex; gap: 8px; justify-content: center; }
 .bloqueio-acoes button { flex: 1; padding: 10px 14px; }
 
+
+/* =====================================================================================================
+   Celular e tablet. O JS marca o <body>:
+     .compacto  tela estreita (até 1200 px: celular e tablet) ou baixa (até 560 px: celular deitado)
+     .retrato   compacto e em pé: câmeras empilhadas, a grade rola, controles abaixo do vídeo
+   Sem essas classes (monitor), nada muda.
+   ===================================================================================================== */
+.so-compacto, .lateral-topo, .alternar-controles, .dica { display: none; }
+
+body.compacto .so-compacto { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+body.compacto .titulo { display: none; }
+body.compacto .barra {
+    gap: 8px;
+    padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+}
+/* Indicadores numa linha que rola de lado (não empurram os botões para fora da tela) */
+body.compacto .estados { flex-wrap: nowrap; overflow-x: auto; min-width: 0; scrollbar-width: none; }
+body.compacto .estados::-webkit-scrollbar { display: none; }
+body.compacto #abrirAlertas.tem-alvo { border-color: var(--vermelho); color: var(--vermelho); }
+
+/* Menu: o resto da barra vira uma lista que abre com o botão Menu */
+body.compacto .acoes { display: none; }
+body.compacto.menu-aberto .acoes {
+    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+    position: fixed; z-index: 20; top: var(--altura-barra, 56px); right: max(8px, env(safe-area-inset-right));
+    width: min(320px, calc(100vw - 16px)); max-height: calc(100% - var(--altura-barra, 56px) - 16px); overflow-y: auto;
+    padding: 12px; background: var(--painel); border: 1px solid var(--borda); border-radius: 12px;
+}
+body.compacto .acoes .grupo button { flex: 1 1 0; }
+body.compacto .acoes .relogio { text-align: left; min-width: 0; }
+body.compacto .acoes .dica { display: block; margin: 0; font-size: 13px; color: var(--apagado); }
+
+/* Alertas e reconhecimentos: painel que entra pela direita (antes sumia abaixo de 900 px) */
+body.compacto .lateral {
+    position: fixed; z-index: 30; top: 0; right: 0; bottom: 0; width: min(380px, 100vw);
+    padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+    transform: translateX(100%); visibility: hidden;
+    transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 200ms;
+}
+body.compacto.lateral-aberta .lateral {
+    transform: none; visibility: visible;
+    transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
+}
+body.compacto .lateral-topo {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 12px; border-bottom: 1px solid var(--borda); font-weight: 700;
+}
+.veu { position: fixed; inset: 0; z-index: 15; background: rgba(0, 0, 0, .55); }
+
+body.compacto .corpo { padding-bottom: env(safe-area-inset-bottom); }
+
+/* ---- em pé: grade que rola, cada câmera no formato do vídeo */
+.grade.rolavel { grid-auto-rows: auto; align-content: start; overflow-y: auto; }
+.grade.rolavel .tile { aspect-ratio: 16 / 9; }
+
+/* ---- em pé com uma câmera aberta: vídeo na largura toda, controles embaixo, as outras numa faixa */
+.grade.empilhado { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.grade.empilhado .tile.principal { flex: 0 0 auto; width: 100%; aspect-ratio: 16 / 9; }
+.controles-foco { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.controles-foco .voltar-grade { align-self: flex-start; }
+.controles-foco .controles-camera {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; position: static; max-height: none; overflow: visible;
+    padding: 12px; background: var(--painel); border: 1px solid var(--borda); border-radius: 12px; cursor: default;
+}
+.controles-foco .ptz { width: 100%; gap: 8px; }
+/* Avisos vazios não ocupam linha (no monitor eles reservam altura para a barra não pular) */
+.controles-foco .ptz-aviso:empty,
+body.compacto .tile.principal .ptz-aviso:empty { display: none; }
+.faixa-miniaturas { display: flex; gap: 4px; overflow-x: auto; flex: 0 0 auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
+.faixa-miniaturas .tile { flex: 0 0 min(45%, 240px); aspect-ratio: 16 / 9; scroll-snap-align: start; }
+
+/* ---- deitado (celular) com uma câmera aberta: vídeo ocupa a área; controles numa gaveta que abre e fecha */
+body.compacto:not(.retrato) .tile.principal .alternar-controles {
+    display: inline-flex; align-items: center; position: absolute; z-index: 4; top: 28px; right: 8px;
+    min-height: 44px; padding: 0 14px; color: #fff; cursor: pointer;
+    background: rgba(0, 0, 0, .62); border: 1px solid rgba(255, 255, 255, .2); border-radius: 8px;
+}
+body.compacto:not(.retrato) .tile.principal .controles-camera { display: none; }
+body.compacto:not(.retrato) .tile.principal.controles-abertos .controles-camera {
+    display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch;
+    left: auto; top: 80px; right: 8px; bottom: 8px; width: min(320px, 70%); max-height: none; overflow-y: auto;
+}
+
+/* ---- janelas: alerta da watchlist ocupa a tela; troca de operador continua uma caixa */
+body.compacto #modal { padding: 0; align-items: stretch; }
+body.compacto #modal .modal-caixa {
+    width: 100%; max-height: 100%; overflow-y: auto; border-radius: 0;
+    padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+}
+body.compacto .modal-corpo { padding: 12px; gap: 12px; }
+body.compacto #modalQuadro { flex: 1 1 100%; min-height: 0; max-height: 45vh; }
+body.compacto .modal-acoes { padding: 0 12px 12px; }
+body.compacto .modal-acoes .botao { flex: 1 1 0; }
+body.compacto .modal-caixa-pequena { max-height: calc(100% - 24px); overflow-y: auto; }
+
+/* ---- toque: alvos de pelo menos 44 px (dedo, em pé, com pressa) */
+@media (pointer: coarse) {
+    .botao, .grupo button { min-height: 44px; min-width: 44px; }
+    .item { min-height: 56px; }
+    .ptz-setas { grid-template-columns: repeat(3, 44px); grid-auto-rows: 44px; gap: 6px; }
+    .ptz-botao { width: 44px; height: 44px; font-size: 16px; }
+    .controles-camera button, .controles-camera select { min-height: 44px; padding: 0 14px; font-size: 14px; }
+    .controles-camera input:not([type=range]) { min-height: 44px; font-size: 16px; }
+    .controles-camera input[type=range] { min-height: 44px; }
+    .ptz-posicoes, .ptz-nome { max-width: none; flex: 1 1 140px; }
+    .campo-pin input, .campo-login-senha input, .bloqueio-form input { font-size: 16px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.compacto .lateral, body.compacto.lateral-aberta .lateral { transition: none; }
+    .tile.em-alerta { animation: none; box-shadow: inset 0 0 0 4px var(--vermelho); }
+}
