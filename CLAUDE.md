@@ -752,7 +752,8 @@ docker system prune -af
 │            sempre em uma linha (rola na horizontal quando não cabe); títulos Empresas/Participantes curtos
 ├─ Status: ✅ OK (GitHub Actions run 46534785143); painel 200, /api/ready 200, chunk Dashboard com a faixa
 ├─ Testes: build e lint do painel ✅; navegador com API simulada em 11 larguras (360 a 2560, menu aberto e
-│          recolhido): uma linha, números alinhados, nenhum título cortado; celular/tablet reais NÃO testados
+│          recolhido): uma linha, números alinhados, nenhum título cortado; conferido pela usuária em produção
+│          (30/11); celular/tablet reais NÃO testados
 └─ Rollback: tag antes-deploy-20261130-menu-dashboard (5e6100d)
 
 2026-11-30 - Deploy 9e1b062 (Manual do PC do evento no painel)
