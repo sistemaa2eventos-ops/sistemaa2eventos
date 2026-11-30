@@ -74,21 +74,7 @@ const app = express();
 app.set('trust proxy', 1);
 
 // --- MIDDLEWARE DE FORÇAR HTTPS (Proxy Aware) ---
-app.use((req, res, next) => {
-    const isHealthcheck = req.path === '/health' || req.path === '/health/' || req.path === '/ready';
-    const isHardwareCallback = req.path.startsWith('/api/intelbras/') || req.path.startsWith('/api/hikvision/');
-    const isSmtpVerification = req.path === '/api/settings/verify-smtp';
-    const isLocalhost = req.get('host').includes('localhost') || req.get('host').includes('127.0.0.1');
-
-    // Nao redirecionar healthcheck, callbacks de hardware, testes de SMTP ou localhost
-    if (isHealthcheck || isHardwareCallback || isSmtpVerification || isLocalhost) {
-        return next();
-    }
-    if (process.env.NODE_ENV === 'production' && !req.secure && req.get('X-Forwarded-Proto') !== 'https') {
-        return res.redirect('https://' + req.get('host') + req.url);
-    }
-    next();
-});
+app.use(require('./middleware/forcarHttps'));
 
 // 🌍 INTERNACIONALIZAÇÃO (i18n)
 const { i18next, middleware } = require('./config/i18n');

@@ -1057,7 +1057,8 @@ class CameraController {
             if (!agentService.recursos(agentId).webrtc_rede) {
                 return res.status(409).json({ success: false, error: 'O PC do evento precisa do agente novo (ligar-ia-facial.bat)', motivo: 'agente_antigo' });
             }
-            const r = await agentService.sendCommand(agentId, 'webrtc_rede', { camera_id: cam.id, qualidade, sdp }, 15000, { canal: 'video' });
+            // Canal principal: o canal de vídeo do agente só aceita pedaços de gravação (gravacao_ler)
+            const r = await agentService.sendCommand(agentId, 'webrtc_rede', { camera_id: cam.id, qualidade, sdp }, 15000);
             if (typeof r?.sdp !== 'string' || !r.sdp.startsWith('v=0')) throw new Error('resposta do agente sem SDP');
             res.set('Cache-Control', 'no-store');
             res.json({ success: true, sdp: r.sdp });

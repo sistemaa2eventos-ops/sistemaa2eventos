@@ -62,7 +62,8 @@ describe('POST /cameras/:id/webrtc-rede', () => {
         expect(res.statusCode).toBe(200);
         expect(res.corpo).toEqual({ success: true, sdp: 'v=0\r\nresposta' });
         expect(mockFind).toHaveBeenCalledWith('E1');
-        expect(mockSend).toHaveBeenCalledWith('AG1', 'webrtc_rede', { camera_id: 'cam1', qualidade: 'foco', sdp: OFERTA }, 15000, { canal: 'video' });
+        // Canal principal: o canal de vídeo do agente recusa tudo que não seja gravacao_ler
+        expect(mockSend).toHaveBeenCalledWith('AG1', 'webrtc_rede', { camera_id: 'cam1', qualidade: 'foco', sdp: OFERTA }, 15000);
         expect(mockFiltros).toContainEqual(['evento_id', 'E1']);
     });
 
