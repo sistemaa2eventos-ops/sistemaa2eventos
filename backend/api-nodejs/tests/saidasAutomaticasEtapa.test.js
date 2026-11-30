@@ -117,7 +117,10 @@ describe('fechamento de turno do cron', () => {
         .flatMap(i => i.linhas);
 
     it('a saída forçada leva etapa da pessoa e dia civil do instante da saída', async () => {
-        await cron.resetTurnos('e1', { arquivar: false });
+        // Instante fixo no meio do dia: com o relógio real, antes do horario_reset (06:00) o turno encerrado
+        // é o do dia anterior e o teste falhava de madrugada.
+        const meioDia = new Date(`${getHojeLocal()}T12:00:00-03:00`);
+        await cron.resetTurnos('e1', { arquivar: false, instante: meioDia });
 
         const saidas = saidasForcadas();
         const p1 = saidas.find(s => s.pessoa_id === 'p1');
