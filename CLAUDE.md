@@ -752,8 +752,8 @@ docker system prune -af
 │            POST /api/agentes/:id/reiniciar e /:id/pausa (só admin, auditados); agente 3.5.0
 ├─ Status: ✅ OK (GitHub Actions run 46515997150); painel 200, /api/ready ok (API reiniciada)
 ├─ Testes: backend 853 ✅ (6 novos das rotas); agente 45 ✅; contagem de vigias testada neste PC (1);
-│          pausar/retomar/reiniciar com o agente real NÃO testados (agente deste PC ainda 3.4.0)
-├─ Pendente: rodar ligar-ia-facial.bat uma vez no PC (o classificador negou encerrar o agente daqui)
+│          Reiniciar conferido pela usuária (30/11): pedido 18:32:25, agente de volta 18:32:45; pausar/retomar
+│          não aparecem nos logs (não confirmados por log)
 └─ Rollback: tag antes-deploy-20261130-controle-pc (aec0b8b)
 
 2026-11-30 - Deploy dd536d9 (botão "Central em tempo real" abre o endereço certo)
