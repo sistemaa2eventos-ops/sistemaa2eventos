@@ -63,7 +63,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@mui/material/styles';
 import api from '../../services/api';
 import OperatorSection from './OperatorSection';
-import { ChevronLeft as RecolherIcon, ChevronRight as ExpandirIcon, ExpandMore as RecolherCartaoIcon } from '@mui/icons-material';
+import { ChevronLeft as RecolherIcon, ChevronRight as ExpandirIcon } from '@mui/icons-material';
 import nztEmblem from '../../assets/images/nzt-emblem.png';
 
 // Largura do menu: 280px aberto (padrão da skill), 76px só com ícones
@@ -109,20 +109,9 @@ const LogoContainer = styled(Box)(() => ({
     position: 'relative',
     cursor: 'pointer',
     userSelect: 'none',
-    transition: 'background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-    '&::after': {
-        content: '""',
-        position: 'absolute',
-        bottom: 0,
-        left: '10%',
-        width: '80%',
-        height: '1px',
-        background: 'linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.35), transparent)',
-    },
-    '&:hover img': {
-        filter: 'brightness(1.08) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.7))',
-        transform: 'scale(1.02)',
-    }
+    borderRadius: 8,
+    '&:hover img': { opacity: 0.85 },
+    '&:focus-visible': { outline: `2px solid ${cores.primaria}`, outlineOffset: 2 },
 }));
 
 const NavItem = styled(ListItemButton, {
@@ -162,7 +151,7 @@ const NavItem = styled(ListItemButton, {
     }
 }));
 
-const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu, usuarioRecolhido = false, onRecolherUsuario, onRestaurarUsuario }) => {
+const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu }) => {
     const { user, hasMenuAccess, changeActiveEvento } = useAuth();
     const { system_name: systemName, logo_url: customLogoUrl, emblem_url: customEmblemUrl } = useSystemBranding();
     const navigate = useNavigate();
@@ -538,7 +527,7 @@ const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu, usuarioReco
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: 1,
-                px: !isMobile && recolhido ? 1 : 2,
+                px: !isMobile && recolhido ? 1 : 3, // 24 px: mesma margem do evento em foco
                 pt: 2,
                 pb: 1.5,
                 minHeight: 64,
@@ -557,13 +546,14 @@ const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu, usuarioReco
                     src={recolhido && !isMobile ? (customEmblemUrl || nztEmblem) : (customLogoUrl || nztLogoClean)}
                     alt={systemName || 'NZT Intelligent Control Systems'}
                     sx={{
-                        width: recolhido && !isMobile ? 36 : 'auto',
-                        maxWidth: recolhido && !isMobile ? 36 : 112,
-                        height: recolhido && !isMobile ? 36 : 'auto',
-                        maxHeight: recolhido && !isMobile ? 36 : 30,
+                        // Logo 811x321 (2,5:1): 104 px de largura (cerca de 41 px de altura), na altura do botão de recolher
+                        width: recolhido && !isMobile ? 40 : 104,
+                        maxWidth: '100%',
+                        height: recolhido && !isMobile ? 40 : 'auto',
+                        maxHeight: recolhido && !isMobile ? 40 : 72,
                         objectFit: 'contain',
-                        filter: 'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5))',
-                        transition: 'background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                        display: 'block',
+                        transition: 'opacity 150ms cubic-bezier(0.4, 0, 0.2, 1)',
                         userSelect: 'none'
                     }}
                 />
@@ -706,59 +696,11 @@ const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu, usuarioReco
                 </List>
             </Box>
 
-            {/* Cartão grande do operador: recolhível. Recolhido, vira um cartão pequeno no topo da tela. */}
-            {!recolhido && !usuarioRecolhido && (
+            {/* Cartão do operador: sempre visível com o menu aberto. Com o menu recolhido, ele aparece
+                como um chip no canto superior direito da tela (MainLayout) */}
+            {(!recolhido || isMobile) && (
                 <Box sx={{ borderTop: `1px solid ${cores.borda}`, flexShrink: 0 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 2, pt: 1.25 }}>
-                        <Typography variant="caption" sx={{ color: cores.textoSecundario, fontWeight: 600 }}>Operador</Typography>
-                        <IconButton
-                            size="small"
-                            onClick={onRecolherUsuario}
-                            aria-label="Recolher cartão do operador"
-                            aria-expanded
-                            sx={{ color: cores.textoSecundario, minWidth: 44, minHeight: 44, '&:focus-visible': { outline: `2px solid ${cores.primaria}`, outlineOffset: 2 } }}
-                        >
-                            <RecolherCartaoIcon sx={{ fontSize: 20 }} />
-                        </IconButton>
-                    </Box>
                     <OperatorSection />
-                </Box>
-            )}
-
-            {!recolhido && usuarioRecolhido && (
-                <Box sx={{
-                    borderTop: `1px solid ${cores.borda}`,
-                    p: 1.25,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    bgcolor: 'rgba(255,255,255,0.02)',
-                    flexShrink: 0
-                }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-                        <Avatar
-                            src={user?.avatar_url || user?.foto_url}
-                            sx={{ width: 28, height: 28, fontSize: '0.75rem', bgcolor: cores.superficieElevada, color: cores.textoForte, fontWeight: 700 }}
-                        >
-                            {(user?.nome_completo || user?.nome || 'O').charAt(0).toUpperCase()}
-                        </Avatar>
-                        <Box sx={{ minWidth: 0 }}>
-                            <Typography variant="caption" noWrap sx={{ color: cores.textoForte, fontWeight: 600, display: 'block', lineHeight: 1.2 }}>
-                                {user?.nome_completo || user?.nome || 'Operador'}
-                            </Typography>
-                            <Typography variant="caption" sx={{ color: cores.textoSecundario, fontSize: '0.6875rem', display: 'block', lineHeight: 1.2 }}>
-                                Cartão recolhido
-                            </Typography>
-                        </Box>
-                    </Box>
-                    <IconButton
-                        size="small"
-                        onClick={onRestaurarUsuario}
-                        aria-label="Expandir cartão do operador"
-                        sx={{ color: cores.primaria, minWidth: 36, minHeight: 36, '&:focus-visible': { outline: `2px solid ${cores.primaria}`, outlineOffset: 2 } }}
-                    >
-                        <ExpandirIcon sx={{ fontSize: 20, transform: 'rotate(-90deg)' }} />
-                    </IconButton>
                 </Box>
             )}
         </StyledDrawer>

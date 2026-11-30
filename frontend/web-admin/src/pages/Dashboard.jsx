@@ -12,7 +12,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 import GlassCard from '../components/common/GlassCard';
-import KpiCard from '../components/common/KpiCard';
+import FaixaIndicadores from '../components/dashboard/FaixaIndicadores';
 import { cores, direcao, fontes, funcao, tom } from '../styles/tokens';
 import PageHeader from '../components/common/PageHeader';
 import RecentAdditions from '../components/dashboard/RecentAdditions';
@@ -112,7 +112,7 @@ const Dashboard = () => {
 
                 <Stack 
                     direction="row" 
-                    spacing={1.2} 
+                    spacing={1.5} 
                     alignItems="center" 
                     flexWrap="wrap" 
                     sx={{ 
@@ -149,7 +149,9 @@ const Dashboard = () => {
                     {/* Refresh */}
                     <IconButton
                         onClick={refresh}
+                        disabled={refreshing}
                         title={t('dashboard.refresh_data', { defaultValue: 'Atualizar dados' })}
+                        aria-label={t('dashboard.refresh_data', { defaultValue: 'Atualizar dados' })}
                         sx={{
                             color: cores.primaria,
                             bgcolor: tom(cores.primaria, 0.08),
@@ -157,12 +159,16 @@ const Dashboard = () => {
                             borderRadius: '8px',
                             height: 38,
                             width: 38,
-                            transition: 'background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease',
+                            transition: 'background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1)',
                             '&:hover': {
                                 bgcolor: tom(cores.primaria, 0.18),
                                 borderColor: cores.primaria
                             },
+                            '&:focus-visible': { outline: `2px solid ${cores.primaria}`, outlineOffset: 2 },
+                            '&.Mui-disabled': { color: cores.primaria, opacity: 0.7 },
+                            // Gira só enquanto atualiza (estado ao vivo); sem giro para quem pede menos movimento
                             animation: refreshing ? 'spin 1.5s linear infinite' : 'none',
+                            '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
                             '@keyframes spin': {
                                 '0%': { transform: 'rotate(0deg)' },
                                 '100%': { transform: 'rotate(360deg)' }
@@ -182,41 +188,41 @@ const Dashboard = () => {
                     empresasAtivas={empresasMetricas.length}
                 />
             ) : (
-            <Grid container spacing={2} sx={{ mb: 3 }}>
-                <Grid item xs={6} sm={4} md={2.4}>
-                    <KpiCard
-                        titulo={t('dashboard.present_now', { defaultValue: 'Presentes agora' })}
-                        valor={stats.presentes || 0}
-                        icone={<GroupsIcon />}
-                        cor={cores.primaria}
-                        progresso={stats.capacidade ? ((stats.presentes || 0) / stats.capacidade) * 100 : undefined}
-                        rodape={stats.capacidade ? `${Math.round(((stats.presentes || 0) / stats.capacidade) * 100)}% de ${stats.capacidade}` : t('dashboard.capacity_undefined', { defaultValue: 'Capacidade não definida' })}
-                    />
-                </Grid>
-                <Grid item xs={6} sm={4} md={2.4}>
-                    <KpiCard titulo={t('dashboard.entries_today', { defaultValue: 'Entradas hoje' })} valor={stats.checkins_hoje || 0} icone={<LoginIcon />} cor={cores.sucesso} />
-                </Grid>
-                <Grid item xs={6} sm={4} md={2.4}>
-                    <KpiCard titulo={t('dashboard.exits_today', { defaultValue: 'Saídas hoje' })} valor={stats.checkouts_hoje || 0} icone={<LogoutIcon />} cor={cores.saida} />
-                </Grid>
-                <Grid item xs={6} sm={6} md={2.4}>
-                    <KpiCard titulo={t('dashboard.negados_today', { defaultValue: 'Negados hoje' })} valor={stats.negados_hoje || 0} icone={<BlockIcon />} cor={cores.erro} />
-                </Grid>
-                <Grid item xs={12} sm={6} md={2.4}>
-                    <KpiCard titulo={t('dashboard.inspections_today', { defaultValue: 'Fiscalizações hoje' })} valor={stats.fiscalizacoes_hoje || 0} icone={<SecurityIcon />} cor={cores.secundariaClara} />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                    <KpiCard
-                        titulo={t('dashboard.accredited_companies', { defaultValue: 'Empresas credenciadas' })}
-                        valor={stats.total_empresas || 0}
-                        icone={<BusinessIcon />}
-                        rodape={`${empresasMetricas.length} ${t('dashboard.active_in_event', { defaultValue: 'ativas no evento' })}`}
-                    />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                    <KpiCard titulo={t('dashboard.registered_participants', { defaultValue: 'Participantes cadastrados' })} valor={stats.total_pessoas || 0} icone={<PeopleIcon />} />
-                </Grid>
-            </Grid>
+            /* 7 indicadores numa faixa única, sempre em uma linha (rola na horizontal quando não cabe) */
+            <FaixaIndicadores
+                rotulo={t('dashboard.indicadores', { defaultValue: 'Indicadores do evento' })}
+                itens={[
+                    {
+                        chave: 'presentes',
+                        titulo: t('dashboard.present_now', { defaultValue: 'Presentes agora' }),
+                        valor: stats.presentes || 0,
+                        icone: <GroupsIcon />,
+                        cor: cores.primaria,
+                        progresso: stats.capacidade ? ((stats.presentes || 0) / stats.capacidade) * 100 : undefined,
+                        rodape: stats.capacidade
+                            ? `${Math.round(((stats.presentes || 0) / stats.capacidade) * 100)}% de ${stats.capacidade}`
+                            : t('dashboard.capacity_undefined', { defaultValue: 'Capacidade não definida' })
+                    },
+                    { chave: 'entradas', titulo: t('dashboard.entries_today', { defaultValue: 'Entradas hoje' }), valor: stats.checkins_hoje || 0, icone: <LoginIcon />, cor: cores.sucesso },
+                    { chave: 'saidas', titulo: t('dashboard.exits_today', { defaultValue: 'Saídas hoje' }), valor: stats.checkouts_hoje || 0, icone: <LogoutIcon />, cor: cores.saida },
+                    { chave: 'negados', titulo: t('dashboard.negados_today', { defaultValue: 'Negados hoje' }), valor: stats.negados_hoje || 0, icone: <BlockIcon />, cor: cores.erro },
+                    { chave: 'fiscalizacoes', titulo: t('dashboard.inspections_today', { defaultValue: 'Fiscalizações hoje' }), valor: stats.fiscalizacoes_hoje || 0, icone: <SecurityIcon />, cor: cores.secundariaClara },
+                    {
+                        chave: 'empresas',
+                        titulo: t('dashboard.kpi_empresas', { defaultValue: 'Empresas' }),
+                        valor: stats.total_empresas || 0,
+                        icone: <BusinessIcon />,
+                        rodape: t('dashboard.kpi_empresas_rodape', { defaultValue: 'credenciadas · {{ativas}} ativas', ativas: empresasMetricas.length })
+                    },
+                    {
+                        chave: 'participantes',
+                        titulo: t('dashboard.kpi_participantes', { defaultValue: 'Participantes' }),
+                        valor: stats.total_pessoas || 0,
+                        icone: <PeopleIcon />,
+                        rodape: t('dashboard.kpi_participantes_rodape', { defaultValue: 'cadastrados no evento' })
+                    }
+                ]}
+            />
             )}
 
             {/* 2–4 na direção editorial (A, B, C): seções abertas com divisória, mesma anatomia em todas */}
@@ -274,19 +280,19 @@ const Dashboard = () => {
             </Grid>
 
             {/* 4. BLOCO INFERIOR: ÚLTIMOS PARTICIPANTES CADASTRADOS */}
-            <Grid container spacing={3}>
+            <Grid container spacing={{ xs: 2, md: 3 }}>
                 <Grid item xs={12}>
                     <GlassCard sx={{ p: { xs: 2, sm: 3 } }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                             <Box>
-                                <Typography variant="h6" sx={{
+                                <Typography variant="h6" component="h2" sx={{
                                     fontWeight: 700,
                                     color: cores.textoForte,
                                     fontFamily: fontes.titulo
                                 }}>
                                     {t('dashboard.recent_participants', { defaultValue: 'Últimos participantes cadastrados' })}
                                 </Typography>
-                                <Typography variant="caption" sx={{ color: direcao.editorial ? cores.textoSecundario : 'rgba(255,255,255,0.5)' }}>
+                                <Typography variant="caption" sx={{ color: cores.textoSecundario }}>
                                     {t('dashboard.recent_participants_sub', { defaultValue: 'Conferência imediata dos colaboradores recém-adicionados com foto e empresa' })}
                                 </Typography>
                             </Box>

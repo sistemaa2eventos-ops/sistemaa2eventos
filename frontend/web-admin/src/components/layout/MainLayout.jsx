@@ -1,28 +1,25 @@
 import { cores, tom } from '../../styles/tokens';
 import React, { useState, useEffect } from 'react';
-import { Box, AppBar, Toolbar, IconButton, useTheme, useMediaQuery, Avatar, Typography, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, Alert, CircularProgress, Stack } from '@mui/material';
+import { Box, AppBar, Toolbar, IconButton, useTheme, useMediaQuery, Typography, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, Alert, CircularProgress, Stack } from '@mui/material';
 import { Menu as MenuIcon, Event as EventIcon, LockOpen as LockOpenIcon, Logout as LogoutIcon, Lock as LockIcon } from '@mui/icons-material';
 import Sidebar, { LARGURA_MENU, LARGURA_MENU_RECOLHIDO } from './Sidebar';
-import UsuarioChip from './UsuarioChip';
 import NotificationBell from './NotificationBell';
+import UsuarioChip from './UsuarioChip';
 import AjudaContextual from '../ajuda/AjudaContextual';
-import nztEmblem from '../../assets/images/nzt-emblem.png';
 import { useSystemBranding } from '../../hooks/useSystemBranding';
 import { useAuth } from '../../contexts/AuthContext';
 import api from '../../services/api';
 
 const MainLayout = ({ children }) => {
     const { user, logout } = useAuth();
-    const { system_name: systemName, logo_url: customLogoUrl, emblem_url: customEmblemUrl } = useSystemBranding();
+    const { system_name: systemName } = useSystemBranding();
     const [mobileOpen, setMobileOpen] = useState(false);
-    // Menu e cartão do operador: recolher é a escolha de quem opera, então fica salva neste navegador
+    // Menu recolhido é a escolha de quem opera, então fica salva neste navegador.
+    // O cartão do operador fica no rodapé do menu (não há mais cartão no topo da tela).
     const [menuRecolhido, setMenuRecolhido] = useState(() => localStorage.getItem('nzt_menu_recolhido') === '1');
-    const [usuarioRecolhido, setUsuarioRecolhido] = useState(() => localStorage.getItem('nzt_usuario_recolhido') === '1');
     useEffect(() => { localStorage.setItem('nzt_menu_recolhido', menuRecolhido ? '1' : '0'); }, [menuRecolhido]);
-    useEffect(() => { localStorage.setItem('nzt_usuario_recolhido', usuarioRecolhido ? '1' : '0'); }, [usuarioRecolhido]);
+    useEffect(() => { localStorage.removeItem('nzt_usuario_recolhido'); }, []);
     const larguraMenu = menuRecolhido ? LARGURA_MENU_RECOLHIDO : LARGURA_MENU;
-    // Cartão grande só aparece com o menu aberto e não recolhido; senão o pequeno fica no topo
-    const cartaoGrandeVisivel = !menuRecolhido && !usuarioRecolhido;
     const [eventoNome, setEventoNome] = useState(() => localStorage.getItem('active_evento_nome') || '');
     const [eventoId, setEventoId] = useState(() => localStorage.getItem('active_evento_id') || 'sem-evento');
     const theme = useTheme();
@@ -135,34 +132,8 @@ const MainLayout = ({ children }) => {
                         <Box sx={{ flexShrink: 0 }}>
                             <NotificationBell />
                         </Box>
-                        {/* No canto superior direito: sempre visualmente na tela com os dados do operador e pequeno avatar quando recolhido no menu */}
-                        {usuarioRecolhido ? (
-                            <UsuarioChip onExpandir={() => {
-                                setUsuarioRecolhido(false);
-                                setMobileOpen(true);
-                            }} />
-                        ) : (
-                            <Tooltip title={`${user?.nome_completo || user?.nome || 'Operador'} (toque para abrir menu)`}>
-                                <Avatar
-                                    src={user?.avatar_url || user?.foto_url || customEmblemUrl || nztEmblem}
-                                    variant="circular"
-                                    onClick={() => setMobileOpen(true)}
-                                    sx={{
-                                        width: 32,
-                                        height: 32,
-                                        border: `1px solid ${cores.bordaDestaque}`,
-                                        bgcolor: cores.superficieElevada,
-                                        color: cores.textoForte,
-                                        fontSize: '0.8125rem',
-                                        fontWeight: 700,
-                                        flexShrink: 0,
-                                        cursor: 'pointer'
-                                    }}
-                                >
-                                    {(user?.nome_completo || user?.nome || 'O').charAt(0).toUpperCase()}
-                                </Avatar>
-                            </Tooltip>
-                        )}
+                        {/* Operador no canto superior direito: toque abre o menu com o cartão completo */}
+                        <UsuarioChip soFoto onExpandir={() => setMobileOpen(true)} />
                     </Toolbar>
                 </AppBar>
             )}
@@ -174,9 +145,6 @@ const MainLayout = ({ children }) => {
                     onClose={() => setMobileOpen(false)}
                     recolhido={menuRecolhido}
                     onAlternarMenu={() => setMenuRecolhido(v => !v)}
-                    usuarioRecolhido={usuarioRecolhido}
-                    onRecolherUsuario={() => setUsuarioRecolhido(true)}
-                    onRestaurarUsuario={() => setUsuarioRecolhido(false)}
                 />
             </Box>
 
@@ -193,8 +161,8 @@ const MainLayout = ({ children }) => {
                     overflowX: 'hidden'
                 }}
             >
-                {/* Barra superior (desktop): evento em foco à esquerda e o cartão pequeno do operador à direita */}
-                {!isMobile && (menuRecolhido || !cartaoGrandeVisivel) && (
+                {/* Barra superior (desktop), só com o menu recolhido: evento em foco à esquerda e operador à direita */}
+                {!isMobile && menuRecolhido && (
                     <Box
                         component="header"
                         className="app-barra"
@@ -212,18 +180,12 @@ const MainLayout = ({ children }) => {
                             borderBottom: `1px solid ${cores.borda}`
                         }}
                     >
-                        {/* Evento em foco aparece aqui só com o menu recolhido (com o menu aberto, ele já está na lateral) */}
-                        {menuRecolhido ? (
-                            <Typography noWrap sx={{ fontSize: '0.8125rem', color: cores.textoSecundario, minWidth: 0 }}>
-                                <Box component="span" sx={{ color: cores.textoFraco }}>Evento em foco: </Box>
-                                <Box component="span" sx={{ color: cores.textoForte, fontWeight: 600 }}>{eventoNome || 'nenhum'}</Box>
-                            </Typography>
-                        ) : <Box />}
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0, ml: 'auto' }}>
-                            {!cartaoGrandeVisivel && (
-                                <UsuarioChip onExpandir={() => setUsuarioRecolhido(false)} />
-                            )}
-                        </Box>
+                        <Typography noWrap sx={{ fontSize: '0.8125rem', color: cores.textoSecundario, minWidth: 0 }}>
+                            <Box component="span" sx={{ color: cores.textoFraco }}>Evento em foco: </Box>
+                            <Box component="span" sx={{ color: cores.textoForte, fontWeight: 600 }}>{eventoNome || 'nenhum'}</Box>
+                        </Typography>
+                        {/* Operador no canto superior direito: clique abre o menu com o cartão completo */}
+                        <UsuarioChip onExpandir={() => setMenuRecolhido(false)} />
                     </Box>
                 )}
 
