@@ -36,6 +36,7 @@ const GRUPOS = [
             { nome: 'Câmeras e IA facial', texto: 'Câmeras IP e motor de reconhecimento', rota: '/config/cameras', icone: CameraIcon },
             { nome: 'Modelos de câmera', texto: 'Endereço RTSP de cada fabricante (câmera nova sem código)', rota: '/config/modelos-camera', icone: CameraIcon },
             { nome: 'Manual de equipamentos', texto: 'Guia de bancada, montagem e correção de rede e CFTV', rota: '/manual-equipamentos', icone: DocsIcon },
+            { nome: 'Manual do PC do evento', texto: 'Instalar, ligar sozinho com o Windows e controlar pelo painel', rota: '/manual-pc-evento', icone: DocsIcon },
             { nome: 'Veículos', texto: 'Leitura de placas', rota: '/config/veiculos', icone: CarIcon }
         ]
     },

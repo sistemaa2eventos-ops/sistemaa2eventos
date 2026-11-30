@@ -308,6 +308,11 @@ const AJUDAS = {
         objetivo: 'Passo a passo de rede, PC do evento, leitores faciais e câmeras: montagem, testes e correções.',
         passos: ['Use a busca para achar um assunto (ex.: "relógio", "Config Online").', 'Clique numa seção no índice para ir até ela.', '"Imprimir" gera uma versão em papel ou PDF para levar ao evento.']
     },
+    '/manual-pc-evento': {
+        titulo: 'Manual do PC do evento',
+        objetivo: 'Instalar o PC do evento, deixá-lo ligando tudo sozinho com o Windows e controlá-lo pelo painel.',
+        passos: ['Primeira vez num PC: seções 2 e 3 (agente, tarefa automática e entrada no Windows).', 'No dia a dia: seção 4 (Reiniciar, Pausar e Retomar pelo painel).', '"Imprimir" gera uma versão em papel ou PDF para levar ao evento.']
+    },
     '/config/dispositivos': {
         titulo: 'Leitores e dispositivos',
         objetivo: 'Cadastrar e operar os leitores faciais, câmeras, catracas e impressoras.',

@@ -57,6 +57,8 @@ O agente do PC do evento precisa estar atualizado (versão 3.3, rode `ligar-ia-f
 
 ## 3. PC do evento
 
+> Passo a passo completo (instalar o agente, ligar sozinho com o Windows, reiniciar e pausar pelo painel, Tailscale): **Configurações > Manual do PC do evento**.
+
 ### 3.1 Ligar
 Dê dois cliques em `C:\Projetos\Projeto_A2_Eventos\ligar-ia-facial.bat`. Ele:
 - liga o motor de IA, o agente e o retransmissor de vídeo;

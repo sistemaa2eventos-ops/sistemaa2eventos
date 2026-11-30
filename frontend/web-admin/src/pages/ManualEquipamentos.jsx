@@ -19,7 +19,7 @@ import KpiCard from '../components/common/KpiCard';
 import { Bloco, lerBlocos, textoDoBloco, ancora } from '../components/ajuda/markdownSimples';
 import { botaoSecundario, cores, fontes, tamanhos, tom, raios } from '../styles/tokens';
 // O mesmo arquivo é o manual do repositório: editar ali muda esta tela no próximo deploy
-import manual from '../conteudo/MANUAL_EQUIPAMENTOS.md?raw';
+import manualEquipamentos from '../conteudo/MANUAL_EQUIPAMENTOS.md?raw';
 
 const semAcento = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -36,13 +36,24 @@ function secoes(blocos) {
         .filter(s => s.blocos.length);
 }
 
+// Indicadores do topo do manual de equipamentos (outros manuais passam os seus)
+const INDICADORES_EQUIPAMENTOS = [
+    { titulo: 'Equipamentos Cobertos', valor: 'CFTV & IA', icone: <CameraIcon />, cor: cores.secundariaClara, rodape: 'Câmeras IP, NVRs e Catracas' },
+    { titulo: 'Leitores e Terminais', valor: 'Facial & QR', icone: <FaceIcon />, cor: cores.sucesso, rodape: 'Terminais Intelbras, Hikvision e Webcams' }
+];
+
 /**
- * Manual de equipamentos dentro do painel: índice, busca e impressão.
- * Aberto a qualquer usuário logado (a equipe de campo usa na montagem do evento).
+ * Manual dentro do painel: índice, busca e impressão. Aberto a qualquer usuário logado (a equipe de campo
+ * usa na montagem do evento). O mesmo componente mostra outros manuais (ex.: Manual do PC do evento).
+ * @param {{ manual?: string, subtitulo?: string, indicadores?: Array }} props
  */
-const ManualEquipamentos = () => {
+const ManualEquipamentos = ({
+    manual = manualEquipamentos,
+    subtitulo = 'Guia prático de montagem, testes de bancada e resolução de problemas em campo.',
+    indicadores = INDICADORES_EQUIPAMENTOS
+}) => {
     const [busca, setBusca] = useState('');
-    const blocos = useMemo(() => lerBlocos(manual), []);
+    const blocos = useMemo(() => lerBlocos(manual), [manual]);
     const titulo = blocos.find(b => b.tipo === 'titulo' && b.nivel === 1)?.texto || 'Manual de equipamentos';
     const todas = useMemo(() => secoes(blocos), [blocos]);
 
@@ -102,7 +113,7 @@ const ManualEquipamentos = () => {
             <Box className="manual-sem-impressao">
                 <PageHeader
                     title={titulo}
-                    subtitle="Guia prático de montagem, testes de bancada e resolução de problemas em campo."
+                    subtitle={subtitulo}
                     action={
                         <Button
                             variant="outlined"
@@ -126,26 +137,11 @@ const ManualEquipamentos = () => {
                             rodape="Capítulos disponíveis no manual"
                         />
                     </Grid>
-                    <Grid item xs={12} sm={6} lg={3}>
-                        <KpiCard
-                            titulo="Equipamentos Cobertos"
-                            valor="CFTV & IA"
-                            valorCompacto
-                            icone={<CameraIcon />}
-                            cor={cores.secundariaClara}
-                            rodape="Câmeras IP, NVRs e Catracas"
-                        />
-                    </Grid>
-                    <Grid item xs={12} sm={6} lg={3}>
-                        <KpiCard
-                            titulo="Leitores e Terminais"
-                            valor="Facial & QR"
-                            valorCompacto
-                            icone={<FaceIcon />}
-                            cor={cores.sucesso}
-                            rodape="Terminais Intelbras, Hikvision e Webcams"
-                        />
-                    </Grid>
+                    {indicadores.map((ind) => (
+                        <Grid item xs={12} sm={6} lg={3} key={ind.titulo}>
+                            <KpiCard titulo={ind.titulo} valor={ind.valor} valorCompacto icone={ind.icone} cor={ind.cor} rodape={ind.rodape} />
+                        </Grid>
+                    ))}
                     <Grid item xs={12} sm={6} lg={3}>
                         <KpiCard
                             titulo="Modo de Operação"

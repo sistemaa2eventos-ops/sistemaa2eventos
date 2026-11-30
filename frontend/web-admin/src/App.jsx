@@ -57,6 +57,7 @@ const ConfigCheckin = lazy(() => import('./pages/config/ConfigCheckin'));
 const ConfigVeiculos = lazy(() => import('./pages/config/ConfigVeiculos'));
 const ConfigModelosCamera = lazy(() => import('./pages/config/ConfigModelosCamera'));
 const ManualEquipamentos = lazy(() => import('./pages/ManualEquipamentos'));
+const ManualPcEvento = lazy(() => import('./pages/ManualPcEvento'));
 const ConfigSeguranca = lazy(() => import('./pages/config/ConfigSeguranca'));
 const ConfigComunicacao = lazy(() => import('./pages/config/ConfigComunicacao'));
 const ConfigWebhooks = lazy(() => import('./pages/config/ConfigWebhooks'));
@@ -197,6 +198,7 @@ const AppContent = () => {
           <Route path="/config/modelos-camera" element={<ProtectedRoute role="admin_master"><ConfigModelosCamera /></ProtectedRoute>} />
           {/* Manual de campo: qualquer usuário logado (equipe técnica na montagem) */}
           <Route path="/manual-equipamentos" element={<ProtectedRoute><ManualEquipamentos /></ProtectedRoute>} />
+          <Route path="/manual-pc-evento" element={<ProtectedRoute><ManualPcEvento /></ProtectedRoute>} />
           <Route path="/config/seguranca" element={<ProtectedRoute role="admin_master"><ConfigSeguranca /></ProtectedRoute>} />
           <Route path="/config/logs" element={<ProtectedRoute role="admin_master"><AuditoriaELogs aba="tecnicos" /></ProtectedRoute>} />
           <Route path="/config/comunicacao" element={<ProtectedRoute role="admin_master"><ConfigComunicacao /></ProtectedRoute>} />

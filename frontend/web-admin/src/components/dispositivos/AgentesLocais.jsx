@@ -5,10 +5,11 @@ import {
 } from '@mui/material';
 import {
     Add as AddIcon, ContentCopy as CopyIcon, Delete as DeleteIcon, Hub as AgentIcon, Monitor as CentralIcon,
-    RestartAlt as ReiniciarIcon, PauseCircleOutline as PausarIcon, PlayCircleOutline as RetomarIcon
+    RestartAlt as ReiniciarIcon, PauseCircleOutline as PausarIcon, PlayCircleOutline as RetomarIcon, MenuBook as ManualIcon
 } from '@mui/icons-material';
 import CentralAcesso from './CentralAcesso';
 import { useSnackbar } from 'notistack';
+import { Link as RouterLink } from 'react-router-dom';
 import api from '../../services/api';
 import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 
@@ -119,7 +120,10 @@ const AgentesLocais = ({ agentes = [], onChange }) => {
                         </Typography>
                     </Box>
                 </Stack>
-                <Button size="small" startIcon={<AddIcon />} onClick={() => setNovoAberto(true)} sx={{ color: CYAN, alignSelf: { xs: 'flex-end', sm: 'center' }, flexShrink: 0 }}>Novo agente</Button>
+                <Stack direction="row" spacing={1} sx={{ alignSelf: { xs: 'flex-end', sm: 'center' }, flexShrink: 0 }}>
+                    <Button size="small" startIcon={<ManualIcon />} component={RouterLink} to="/manual-pc-evento" sx={{ color: CYAN }}>Manual do PC</Button>
+                    <Button size="small" startIcon={<AddIcon />} onClick={() => setNovoAberto(true)} sx={{ color: CYAN }}>Novo agente</Button>
+                </Stack>
             </Stack>
 
             <Stack spacing={1}>
