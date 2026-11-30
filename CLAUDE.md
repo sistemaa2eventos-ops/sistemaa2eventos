@@ -745,6 +745,17 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-11-30 - Deploy abb2f6d (reiniciar e pausar o PC do evento pelo painel)
+├─ Mudanças: Agentes locais ganha Reiniciar (agente encerra motor e sai; vigia religa em até 15 s com o código
+│            do disco; sem vigia, o agente liga um) e Pausar/Retomar (desliga câmeras, go2rtc, gravação,
+│            publicação, motor e Central; leitores seguem; .pausado no PC sobrevive a reinício); selo EM PAUSA;
+│            POST /api/agentes/:id/reiniciar e /:id/pausa (só admin, auditados); agente 3.5.0
+├─ Status: ✅ OK (GitHub Actions run 46515997150); painel 200, /api/ready ok (API reiniciada)
+├─ Testes: backend 853 ✅ (6 novos das rotas); agente 45 ✅; contagem de vigias testada neste PC (1);
+│          pausar/retomar/reiniciar com o agente real NÃO testados (agente deste PC ainda 3.4.0)
+├─ Pendente: rodar ligar-ia-facial.bat uma vez no PC (o classificador negou encerrar o agente daqui)
+└─ Rollback: tag antes-deploy-20261130-controle-pc (aec0b8b)
+
 2026-11-30 - Deploy dd536d9 (botão "Central em tempo real" abre o endereço certo)
 ├─ Mudanças: o botão do Monitor tinha localhost fixo; agora GET /api/cameras/central-endereco pergunta ao agente
 │            o modo e os endereços, e o painel abre localhost (no PC do evento), Tailscale ou IP da rede local;
