@@ -745,6 +745,15 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-11-30 - Deploy dd536d9 (botão "Central em tempo real" abre o endereço certo)
+├─ Mudanças: o botão do Monitor tinha localhost fixo; agora GET /api/cameras/central-endereco pergunta ao agente
+│            o modo e os endereços, e o painel abre localhost (no PC do evento), Tailscale ou IP da rede local;
+│            em "só este PC" explica onde mudar; agente tira placas virtuais (WSL/Hyper-V) da lista
+├─ Status: ✅ OK (GitHub Actions run 46512010886); API reiniciada (uptime 38 s), painel 200, chunk Monitor novo
+├─ Testes: backend 847 ✅ (4 novos); escolha de endereço conferida com os endereços reais; agente 45 ✅;
+│          botão no iPhone real NÃO testado
+└─ Rollback: tag antes-deploy-20261130-botao-central (9c10eba)
+
 2026-11-30 - 87f7200 (Central: redesenho para celular e tablet) [skip ci, só agente local]
 ├─ Mudanças: abas embaixo (Câmeras/Alertas/Menu), indicadores inteiros, controles em linhas, Giro sobreposto
 │            (zoom à esquerda, setas à direita), celular deitado = tela inteira automática com controles que
