@@ -745,6 +745,19 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-11-30 - Deploy 9e9f1ff (Central para celular e tablet; tela cheia no painel)
+├─ Mudanças: Central com 3 arranjos (monitor igual; compacto até 1200 px ou celular deitado; em pé com câmeras
+│            empilhadas), câmera aberta com controles abaixo (em pé) ou em gaveta (deitado), menu e painel de
+│            alertas no celular (antes sumiam), toque 44 px, áreas seguras, metas de web app (tela de início no
+│            iPhone); barra do monitor menor quebra em 2 linhas; painel: botão de tela cheia na câmera expandida
+│            no celular/tablet (iPad/Android janela inteira; iPhone vídeo nativo)
+├─ Status: ✅ OK (GitHub Actions run 46499309616); painel 200, chunk Monitor com o código novo, /api/ready ok
+│          (uma leitura "degraded" passageira do banco logo após o deploy, normal nas seguintes)
+├─ Testes: Central em navegador com API simulada (390x844, 844x390, 820x1180, 1180x820, 1280, 1440, 1920);
+│          agente 45 ✅; build do painel ✅; iPhone/iPad reais NÃO testados
+├─ Agente: Central é lida do disco (neste PC já vale ao recarregar); PC de evento precisa do ligar-ia-facial.bat
+└─ Rollback: tag antes-deploy-20261130-telas-moveis (2dc0ba2)
+
 2026-11-30 - Deploy 89b7e24 (correções do vídeo: rede local e vídeo pela internet)
 ├─ Mudanças: webrtc_rede ia pelo canal de vídeo do agente (só aceita gravacao_ler) e era sempre recusado → canal
 │            principal; middleware de forçar HTTPS redirecionava http://api:3001/api/video-remoto/auth e o MediaMTX
