@@ -745,6 +745,16 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-11-30 - Deploy dfc93d7 (menu sem botão "Operador", logo menor, indicadores do dashboard em uma linha)
+├─ Mudanças: sai o botão que recolhia o cartão do operador (modo recolhido usava Avatar sem importar);
+│            com o menu recolhido o operador fica no canto superior direito (chip abre o menu), no celular
+│            só a foto; logo 104 px alinhada ao menu; FaixaIndicadores: 7 indicadores numa faixa única,
+│            sempre em uma linha (rola na horizontal quando não cabe); títulos Empresas/Participantes curtos
+├─ Status: ✅ OK (GitHub Actions run 46534785143); painel 200, /api/ready 200, chunk Dashboard com a faixa
+├─ Testes: build e lint do painel ✅; navegador com API simulada em 11 larguras (360 a 2560, menu aberto e
+│          recolhido): uma linha, números alinhados, nenhum título cortado; celular/tablet reais NÃO testados
+└─ Rollback: tag antes-deploy-20261130-menu-dashboard (5e6100d)
+
 2026-11-30 - Deploy 9e1b062 (Manual do PC do evento no painel)
 ├─ Mudanças: /manual-pc-evento (Configurações > Equipamentos e botão "Manual do PC" em Agentes locais) com
 │            agente/.env, tarefa automática (+ correção do limite de 72 h), entrada automática no Windows,
