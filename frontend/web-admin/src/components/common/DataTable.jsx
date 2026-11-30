@@ -41,7 +41,8 @@ const DataTable = ({
   sx = {}
 }) => {
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  // No celular e no tablet (< 900px) usa os cards empilhados para toque confortável; acima disso usa a tabela
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   // Paginação inteligente: se totalCount for informado, usa servidor; caso contrário, pagina no cliente
   const isServerPagination = totalCount > 0;
@@ -299,28 +300,34 @@ const DataTable = ({
                   />
                 </TableCell>
               )}
-              {columns.map((column) => (
-                <TableCell
-                  key={column.id}
-                  align={column.align || 'left'}
-                  sx={{
-                    bgcolor: '#0A1628 !important',
-                    color: '#94A3B8 !important',
-                    fontWeight: 600,
-                    fontSize: '0.75rem',
-                    letterSpacing: '0.06em',
-                    whiteSpace: 'nowrap',
-                    zIndex: 10,
-                    borderBottom: '1px solid rgba(148, 163, 184, 0.16)',
-                    minWidth: column.width || column.minWidth || 130,
-                    width: column.width,
-                    py: 1.5,
-                    px: 2
-                  }}
-                >
-                  {column.label}
-                </TableCell>
-              ))}
+              {columns.map((column) => {
+                const ehAcoes = column.id === 'acoes' || column.id === 'actions';
+                return (
+                  <TableCell
+                    key={column.id}
+                    align={column.align || 'left'}
+                    sx={{
+                      bgcolor: '#0A1628 !important',
+                      color: '#94A3B8 !important',
+                      fontWeight: 600,
+                      fontSize: '0.75rem',
+                      letterSpacing: '0.06em',
+                      whiteSpace: 'nowrap',
+                      zIndex: ehAcoes ? 12 : 10,
+                      position: ehAcoes ? 'sticky' : 'static',
+                      right: ehAcoes ? 0 : 'auto',
+                      boxShadow: ehAcoes ? '-4px 0 8px rgba(0,0,0,0.3)' : 'none',
+                      borderBottom: '1px solid rgba(148, 163, 184, 0.16)',
+                      minWidth: column.width || column.minWidth || 130,
+                      width: column.width,
+                      py: 1.5,
+                      px: 2
+                    }}
+                  >
+                    {column.label}
+                  </TableCell>
+                );
+              })}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -362,24 +369,32 @@ const DataTable = ({
                         />
                       </TableCell>
                     )}
-                    {columns.map((column) => (
-                      <TableCell 
-                        key={column.id} 
-                        align={column.align || 'left'}
-                        sx={{
-                          minWidth: column.width || column.minWidth || 130,
-                          width: column.width,
-                          whiteSpace: column.noWrap !== false ? 'nowrap' : 'normal',
-                          py: 1.4,
-                          px: 2,
-                          borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
-                          color: cores.textoSuave,
-                          fontSize: '0.8125rem'
-                        }}
-                      >
-                        {column.format ? column.format(row[column.id], row) : row[column.id]}
-                      </TableCell>
-                    ))}
+                    {columns.map((column) => {
+                      const ehAcoes = column.id === 'acoes' || column.id === 'actions';
+                      return (
+                        <TableCell 
+                          key={column.id} 
+                          align={column.align || 'left'}
+                          sx={{
+                            minWidth: column.width || column.minWidth || 130,
+                            width: column.width,
+                            whiteSpace: column.noWrap !== false ? 'nowrap' : 'normal',
+                            py: 1.4,
+                            px: 2,
+                            position: ehAcoes ? 'sticky' : 'static',
+                            right: ehAcoes ? 0 : 'auto',
+                            bgcolor: ehAcoes ? '#0A1628' : 'inherit',
+                            zIndex: ehAcoes ? 2 : 1,
+                            boxShadow: ehAcoes ? '-4px 0 8px rgba(0,0,0,0.3)' : 'none',
+                            borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+                            color: cores.textoSuave,
+                            fontSize: '0.8125rem'
+                          }}
+                        >
+                          {column.format ? column.format(row[column.id], row) : row[column.id]}
+                        </TableCell>
+                      );
+                    })}
                   </TableRow>
                 );
               })

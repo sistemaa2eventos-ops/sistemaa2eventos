@@ -52,9 +52,45 @@ export const iniciarAtualizacaoAutomatica = () => {
 export const acompanharServiceWorker = (registro) => {
   if (!registro || !('serviceWorker' in navigator)) return;
   const tinhaControle = !!navigator.serviceWorker.controller;
+
+  // Quando um novo service worker assume o controle, recarrega para carregar a versão nova
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    // Primeira instalação não é versão nova
-    if (tinhaControle) recarregarQuandoOcioso();
+    if (tinhaControle) {
+      window.location.reload();
+    }
   });
-  setInterval(() => registro.update().catch(() => {}), VERIFICAR_VERSAO_MS);
+
+  // Checa atualização sempre que o app ganha foco ou volta à tela no PWA (celular / tablet)
+  const checarAtualizacao = () => {
+    try {
+      registro.update().catch(() => {});
+    } catch (_) {}
+  };
+
+  window.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checarAtualizacao();
+  });
+  window.addEventListener('focus', checarAtualizacao);
+  window.addEventListener('pageshow', checarAtualizacao);
+
+  // Se já há um worker esperando ativação, avisa para assumir imediatamente
+  if (registro.waiting) {
+    registro.waiting.postMessage({ type: 'SKIP_WAITING' });
+  }
+
+  // Monitora download de nova versão em segundo plano
+  registro.addEventListener('updatefound', () => {
+    const novoWorker = registro.installing;
+    if (novoWorker) {
+      novoWorker.addEventListener('statechange', () => {
+        if (novoWorker.state === 'installed' && navigator.serviceWorker.controller) {
+          // Nova versão baixada no aparelho: recarrega para aplicar de imediato
+          window.location.reload();
+        }
+      });
+    }
+  });
+
+  // Intervalo periódico reduzido para 2 minutos
+  setInterval(checarAtualizacao, 2 * 60 * 1000);
 };

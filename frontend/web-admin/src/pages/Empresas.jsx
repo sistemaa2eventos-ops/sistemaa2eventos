@@ -16,7 +16,8 @@ import {
   Step,
   StepLabel,
   MenuItem,
-  Alert
+  Alert,
+  Divider
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -363,6 +364,41 @@ const Empresas = () => {
       align: 'center',
       format: (value, row) => (
         <Stack direction="row" spacing={0.75} flexWrap="wrap" justifyContent="center" alignItems="center" sx={{ gap: 0.5 }}>
+          {!somenteLeituraEmpresas && (
+            <>
+              <IconButton
+                size="small"
+                onClick={() => handleOpenEdit(row)}
+                sx={acaoTabela}
+                title="Editar empresa"
+                aria-label="Editar empresa"
+              >
+                <EditIcon fontSize="small" />
+              </IconButton>
+              <IconButton
+                size="small"
+                onClick={() => {
+                    setEmpresaToDelete(row.id);
+                    setOpenDeleteConfirm(true);
+                }}
+                sx={acaoTabelaPerigo}
+                title="Excluir empresa"
+                aria-label="Excluir empresa"
+              >
+                <DeleteIcon fontSize="small" />
+              </IconButton>
+              <Divider orientation="vertical" flexItem sx={{ mx: 0.25, my: 0.5, borderColor: 'rgba(255,255,255,0.15)' }} />
+            </>
+          )}
+          <IconButton
+            size="small"
+            onClick={() => { setSelectedEmpresa(row); setOpenParticipantes(true); }}
+            sx={acaoTabela}
+            title="Participantes da empresa (cadastro, pulseira, movimento de hoje e pendências)"
+            aria-label={`Participantes de ${row.nome}`}
+          >
+            <GroupIcon fontSize="small" />
+          </IconButton>
           <IconButton
             size="small"
             onClick={() => handleGerarConvite(row)}
@@ -380,15 +416,6 @@ const Empresas = () => {
             aria-label="Documentos da empresa"
           >
             <FileIcon fontSize="small" />
-          </IconButton>
-          <IconButton
-            size="small"
-            onClick={() => { setSelectedEmpresa(row); setOpenParticipantes(true); }}
-            sx={acaoTabela}
-            title="Participantes da empresa (cadastro, pulseira, movimento de hoje e pendências)"
-            aria-label={`Participantes de ${row.nome}`}
-          >
-            <GroupIcon fontSize="small" />
           </IconButton>
           <IconButton
             size="small"
@@ -420,31 +447,6 @@ const Empresas = () => {
           >
             <QuotaIcon fontSize="small" />
           </IconButton>
-          {!somenteLeituraEmpresas && (
-            <>
-              <IconButton
-                size="small"
-                onClick={() => handleOpenEdit(row)}
-                sx={acaoTabela}
-                title="Editar empresa"
-                aria-label="Editar empresa"
-              >
-                <EditIcon fontSize="small" />
-              </IconButton>
-              <IconButton
-                size="small"
-                onClick={() => {
-                    setEmpresaToDelete(row.id);
-                    setOpenDeleteConfirm(true);
-                }}
-                sx={acaoTabelaPerigo}
-                title="Excluir empresa"
-                aria-label="Excluir empresa"
-              >
-                <DeleteIcon fontSize="small" />
-              </IconButton>
-            </>
-          )}
         </Stack>
       ),
     },
