@@ -101,6 +101,7 @@ class AgentService {
             socket.on('agent:ready', (info = {}) => {
                 socket.recursos = info.recursos || {};
                 socket.versaoAgente = info.version || null;
+                socket.pausado = info.pausado === true; // PC do evento em pausa pelo painel
                 const r = socket.recursos;
                 logger.info(`🤖 Agente ${nome} pronto (${info.name || nome}, v${info.version || '?'}${r.video_local ? ', vídeo local' : ''}${r.gravacao ? ', gravação' : ''})`);
                 // Perfil da IA e câmeras do evento que o motor local deve vigiar com o painel fechado

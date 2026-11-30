@@ -25,6 +25,10 @@ router.get('/', async (req, res) => {
             // O que o PC sabe fazer (agente antigo não troca o acesso da Central pelo painel)
             central_pelo_painel: !!agentService.recursos(a.id).central_acesso,
             central_chave_pelo_painel: !!agentService.recursos(a.id).central_chave,
+            // Reiniciar e pausar pelo painel (agente 3.5+)
+            controle_remoto: !!agentService.recursos(a.id).controle_remoto,
+            pausado: !!agentService.agents.get(a.id)?.pausado,
+            versao: agentService.agents.get(a.id)?.versaoAgente || null,
             dispositivos: (leitores || []).filter(l => l.agent_id === a.id).map(l => ({ id: l.id, nome: l.nome }))
         })));
     } catch (err) {
@@ -106,6 +110,36 @@ router.post('/:id/central/chave', authorize('admin'), async (req, res) => {
         await auditService.logEntity(req, nova ? 'CENTRAL_KEY_REGENERATE' : 'CENTRAL_KEY_VIEW', 'AGENTES', id, {}).catch(() => {});
         res.set('Cache-Control', 'no-store');
         return ApiResponse.success(res, { chave: r.chave, nova });
+    } catch (err) {
+        return erroAgente(res, err);
+    }
+});
+
+// Reiniciar o PC do evento (agente e motor de IA), como rodar ligar-ia-facial.bat. Só admin, auditado.
+router.post('/:id/reiniciar', authorize('admin'), async (req, res) => {
+    const id = agenteDoEvento(req);
+    if (!id) return ApiResponse.error(res, 'Agente desconectado ou de outro evento.', 404);
+    try {
+        const r = await agentService.sendCommand(id, 'agente_reiniciar', {}, 8000);
+        await auditService.logEntity(req, 'LOCAL_AGENT_RESTART', 'AGENTES', id, {}).catch(() => {});
+        return ApiResponse.success(res, r);
+    } catch (err) {
+        return erroAgente(res, err);
+    }
+});
+
+// Pausar (pausado=true) ou retomar o PC do evento: câmeras, vídeo, IA e Central. Leitores seguem. Só admin.
+router.post('/:id/pausa', authorize('admin'), async (req, res) => {
+    if (typeof req.body?.pausado !== 'boolean') return ApiResponse.error(res, 'Informe pausado: true ou false.', 400);
+    const id = agenteDoEvento(req);
+    if (!id) return ApiResponse.error(res, 'Agente desconectado ou de outro evento.', 404);
+    const pausado = req.body.pausado;
+    try {
+        const r = await agentService.sendCommand(id, 'agente_pausar', { pausado }, 30000);
+        const socket = agentService.agents.get(id);
+        if (socket) socket.pausado = r?.pausado === true;
+        await auditService.logEntity(req, pausado ? 'LOCAL_AGENT_PAUSE' : 'LOCAL_AGENT_RESUME', 'AGENTES', id, {}).catch(() => {});
+        return ApiResponse.success(res, { pausado: r?.pausado === true });
     } catch (err) {
         return erroAgente(res, err);
     }

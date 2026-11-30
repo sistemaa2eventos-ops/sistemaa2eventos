@@ -6,6 +6,7 @@ node_modules/
 bin/
 .gravacoes-reportadas.json
 .motor-desligado
+.pausado
 .config-cameras.json
 # Central de Monitoramento local: chave de acesso e alvos da watchlist (nunca no repositório)
 .central-chave

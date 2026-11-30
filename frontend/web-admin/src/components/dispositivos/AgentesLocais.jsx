@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import {
-    Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton,
+    Alert, Box, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton,
     Stack, TextField, Tooltip, Typography
 } from '@mui/material';
-import { Add as AddIcon, ContentCopy as CopyIcon, Delete as DeleteIcon, Hub as AgentIcon, Monitor as CentralIcon } from '@mui/icons-material';
+import {
+    Add as AddIcon, ContentCopy as CopyIcon, Delete as DeleteIcon, Hub as AgentIcon, Monitor as CentralIcon,
+    RestartAlt as ReiniciarIcon, PauseCircleOutline as PausarIcon, PlayCircleOutline as RetomarIcon
+} from '@mui/icons-material';
 import CentralAcesso from './CentralAcesso';
 import { useSnackbar } from 'notistack';
 import api from '../../services/api';
@@ -26,6 +29,52 @@ const AgentesLocais = ({ agentes = [], onChange }) => {
     const [criado, setCriado] = useState(null);
     const [salvando, setSalvando] = useState(false);
     const [centralDe, setCentralDe] = useState(null);
+    const [ocupado, setOcupado] = useState(null); // `${id}:reiniciar` | `${id}:pausa`
+
+    // Reiniciar o PC do evento pelo painel: o mesmo que rodar ligar-ia-facial.bat no PC
+    const reiniciar = async (agente) => {
+        const ok = await confirmar({
+            titulo: 'Reiniciar o PC do evento',
+            mensagem: `Reiniciar o agente e o motor de IA de "${agente.nome}"? Câmeras, vídeo e IA param por cerca de 30 segundos e voltam com a versão que está no PC. Os leitores podem ficar alguns segundos sem resposta.`,
+            textoConfirmar: 'Reiniciar'
+        });
+        if (!ok) return;
+        setOcupado(`${agente.id}:reiniciar`);
+        try {
+            await api.post(`/agentes/${agente.id}/reiniciar`, {}, { hideDefaultError: true });
+            enqueueSnackbar('Reiniciando o PC do evento. Ele volta a aparecer como conectado em até 30 segundos.', { variant: 'info' });
+            [5000, 20000, 40000].forEach((ms) => setTimeout(() => onChange?.(), ms));
+        } catch (err) {
+            enqueueSnackbar(err.response?.data?.error || 'Não foi possível reiniciar o PC do evento.', { variant: 'error' });
+        } finally {
+            setOcupado(null);
+        }
+    };
+
+    // Pausa: câmeras, vídeo, gravação, IA e Central desligados; leitores e a ligação com o painel continuam
+    const alternarPausa = async (agente) => {
+        const pausar = !agente.pausado;
+        const ok = await confirmar(pausar ? {
+            titulo: 'Pausar o PC do evento',
+            mensagem: `Pausar "${agente.nome}"? Câmeras, vídeo, gravação, IA e Central ficam desligados até você retomar, mesmo se o PC reiniciar. Os leitores continuam funcionando.`,
+            textoConfirmar: 'Pausar'
+        } : {
+            titulo: 'Retomar o PC do evento',
+            mensagem: `Ligar de novo câmeras, vídeo, gravação, IA e Central de "${agente.nome}"?`,
+            textoConfirmar: 'Retomar'
+        });
+        if (!ok) return;
+        setOcupado(`${agente.id}:pausa`);
+        try {
+            await api.post(`/agentes/${agente.id}/pausa`, { pausado: pausar }, { hideDefaultError: true, timeout: 40000 });
+            enqueueSnackbar(pausar ? 'PC do evento em pausa. Os leitores continuam funcionando.' : 'PC do evento retomado: câmeras e IA voltando.', { variant: 'success' });
+            onChange?.();
+        } catch (err) {
+            enqueueSnackbar(err.response?.data?.error || 'Não foi possível mudar a pausa do PC do evento.', { variant: 'error' });
+        } finally {
+            setOcupado(null);
+        }
+    };
 
     const criar = async () => {
         if (!nome.trim()) return;
@@ -90,20 +139,44 @@ const AgentesLocais = ({ agentes = [], onChange }) => {
                             gap: 1
                         }}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, flex: 1 }}>
-                                <Chip size="small" label={a.conectado ? 'CONECTADO' : 'DESCONECTADO'}
+                                <Chip size="small" label={!a.conectado ? 'DESCONECTADO' : a.pausado ? 'EM PAUSA' : 'CONECTADO'}
                                     sx={{
                                         fontWeight: 700,
-                                        fontSize: '0.6875rem',
+                                        fontSize: '0.75rem',
                                         height: 22,
-                                        bgcolor: a.conectado ? 'rgba(0,255,136,0.15)' : 'rgba(255,51,102,0.15)',
-                                        color: a.conectado ? cores.sucesso : cores.erro,
+                                        bgcolor: tom(!a.conectado ? cores.erro : a.pausado ? cores.alerta : cores.sucesso, 0.15),
+                                        color: !a.conectado ? cores.erro : a.pausado ? cores.alerta : cores.sucesso,
                                         flexShrink: 0
                                     }} />
                                 <Typography sx={{ color: cores.textoForte, fontWeight: 700, fontSize: { xs: '0.8125rem', sm: '0.875rem' } }} noWrap>
                                     {a.nome}
                                 </Typography>
                             </Box>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.5, flexShrink: 0 }}>
+                                {a.conectado && (
+                                    <>
+                                        <Tooltip title={a.controle_remoto ? 'Reinicia o agente e o motor de IA deste PC (o mesmo que rodar ligar-ia-facial.bat)' : 'Agente antigo: no PC do evento, rode ligar-ia-facial.bat uma vez para liberar este botão'}>
+                                            <span>
+                                                <Button size="small" disabled={!a.controle_remoto || !!ocupado} onClick={() => reiniciar(a)}
+                                                    startIcon={ocupado === `${a.id}:reiniciar` ? <CircularProgress size={14} color="inherit" /> : <ReiniciarIcon sx={{ fontSize: 16 }} />}
+                                                    sx={{ color: CYAN, fontSize: '0.75rem', py: 0.25, px: 1, minWidth: 0, minHeight: { xs: 44, sm: 0 } }}>
+                                                    Reiniciar
+                                                </Button>
+                                            </span>
+                                        </Tooltip>
+                                        <Tooltip title={!a.controle_remoto ? 'Agente antigo: no PC do evento, rode ligar-ia-facial.bat uma vez para liberar este botão'
+                                            : a.pausado ? 'Liga de novo câmeras, vídeo, gravação, IA e Central' : 'Desliga câmeras, vídeo, gravação, IA e Central; os leitores continuam'}>
+                                            <span>
+                                                <Button size="small" disabled={!a.controle_remoto || !!ocupado} onClick={() => alternarPausa(a)}
+                                                    startIcon={ocupado === `${a.id}:pausa` ? <CircularProgress size={14} color="inherit" />
+                                                        : a.pausado ? <RetomarIcon sx={{ fontSize: 16 }} /> : <PausarIcon sx={{ fontSize: 16 }} />}
+                                                    sx={{ color: a.pausado ? cores.sucesso : cores.alerta, fontSize: '0.75rem', py: 0.25, px: 1, minWidth: 0, minHeight: { xs: 44, sm: 0 } }}>
+                                                    {a.pausado ? 'Retomar' : 'Pausar'}
+                                                </Button>
+                                            </span>
+                                        </Tooltip>
+                                    </>
+                                )}
                                 {a.conectado && (
                                     <Tooltip title={a.central_pelo_painel ? 'Quem pode abrir a Central de Monitoramento deste PC' : 'Agente antigo: no PC do evento, rode ligar-ia-facial.bat para escolher aqui'}>
                                         <span>
@@ -123,8 +196,15 @@ const AgentesLocais = ({ agentes = [], onChange }) => {
                         </Box>
                         <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.55)', display: 'block', mt: 0.75, fontSize: '0.72rem', wordBreak: 'break-word', lineHeight: 1.4 }}>
                             {a.dispositivos?.length ? `Leitores: ${a.dispositivos.map(d => d.nome).join(', ')}` : 'Nenhum leitor vinculado'}
+                            {a.versao && ` · agente ${a.versao}`}
                             {a.last_connected_at && ` · última conexão ${new Date(a.last_connected_at).toLocaleString('pt-BR')}`}
                         </Typography>
+                        {!a.conectado && (
+                            <Typography variant="caption" sx={{ color: cores.textoSecundario, display: 'block', mt: 0.5, lineHeight: 1.4 }}>
+                                Desconectado, o painel não alcança este PC. Para ligar: no PC do evento, rode ligar-ia-facial.bat
+                                (ou instale a tarefa automática, que liga tudo sozinho quando o Windows abre).
+                            </Typography>
+                        )}
                     </Box>
                 ))}
             </Stack>

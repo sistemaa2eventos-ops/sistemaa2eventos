@@ -45,6 +45,7 @@ const estado = {
     reiniciando: null,
     falhas: 0,
     pronto: false,
+    pausado: false,          // PC do evento em pausa pelo painel: o retransmissor não sobe
     // Outro go2rtc (de outra execução, com outra senha) responde na porta: nosso retransmissor não sobe
     ocupada: false
 };
@@ -259,6 +260,7 @@ function encerrarProcesso(proc) {
 }
 
 function iniciarProcesso() {
+    if (estado.pausado) return;
     escreverConfig();
     const env = { ...process.env };
     if (estado.ffmpeg) {
@@ -494,7 +496,19 @@ function status() {
 function parar() {
     const p = estado.proc;
     estado.proc = null;
+    estado.pronto = false;
     encerrarProcesso(p);
+}
+
+/** Pausa do PC do evento (painel): desliga o retransmissor e não deixa subir de novo até retomar */
+function pausar() {
+    estado.pausado = true;
+    parar();
+}
+
+function retomar() {
+    estado.pausado = false;
+    if (estado.bin && !estado.proc) iniciarProcesso();
 }
 
 /** IP (ou nome) da câmera a partir da URL RTSP; null se a URL não for válida */
@@ -567,7 +581,7 @@ async function midiasDaCamera(cameraId) {
 
 module.exports = {
     midiasDaCamera,
-    iniciar, encerrarOrfaos, disponivel, temFfmpeg, caminhoFfmpeg, configurarCameras, conhece, streamDa, urlRtspLocal,
+    iniciar, encerrarOrfaos, pausar, retomar, disponivel, temFfmpeg, caminhoFfmpeg, configurarCameras, conhece, streamDa, urlRtspLocal,
     abrirMp4, abrirWebrtc, abrirMjpeg, snapshot, status, parar, derivarSubstream,
     _estado: estado, MSG_PORTA_OCUPADA, urlFalaTapo, definirSenhaTapo, lerContasTapo
 };

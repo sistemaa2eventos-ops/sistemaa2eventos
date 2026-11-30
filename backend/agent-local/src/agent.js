@@ -27,10 +27,14 @@ const VPS_URL = (process.env.VPS_URL || '').replace(/\/+$/, '');
 const AGENT_TOKEN = process.env.AGENT_TOKEN;
 const AGENT_NAME = process.env.AGENT_NAME || 'Agente Local';
 const IA_URL = (process.env.IA_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
-const VERSAO = '3.4.0';
+const VERSAO = '3.5.0';
 const RAIZ_PROJETO = path.resolve(__dirname, '..', '..', '..');
 // Motor de IA desligado pelo painel: o vigia (ligar-ia-facial.ps1) não o religa enquanto existir
 const ARQ_MOTOR_DESLIGADO = path.join(__dirname, '..', '.motor-desligado');
+// PC do evento em pausa pelo painel: câmeras, vídeo, IA e Central desligados; leitores e a ligação com o
+// painel continuam. Fica em disco: o PC religado continua em pausa até alguém retomar.
+const ARQ_PAUSADO = path.join(__dirname, '..', '.pausado');
+const estaPausado = () => fs.existsSync(ARQ_PAUSADO);
 const ARQ_CHAVE_IA = path.join(RAIZ_PROJETO, 'backend', 'microservice-face-python', '.chave-interna');
 const ARQUIVO_ESTADO = path.join(__dirname, '..', '.estado.json');
 // Detecções lidas do motor e ainda não entregues à nuvem (internet do evento caiu): ficam em
@@ -70,10 +74,16 @@ async function fetchIa(caminho, opcoes = {}) {
 }
 const motorDesligadoPeloPainel = () => fs.existsSync(ARQ_MOTOR_DESLIGADO);
 
+if (estaPausado()) {
+    video.pausar();
+    log('warn', 'PC do evento em PAUSA (definido no painel): câmeras, vídeo, IA e Central ficam desligados até retomar. Leitores seguem.');
+}
 video.iniciar(log);
 // Visor local (central de operação na mesma rede): o vídeo não precisa passar pela VPS. Falha aqui não derruba o agente.
 try {
-    Promise.resolve(require('./visor-local').iniciar(log, { fetchIa })).catch(err => log('warn', `visor local não iniciou: ${err.message}`));
+    Promise.resolve(require('./visor-local').iniciar(log, { fetchIa }))
+        .then(() => { if (estaPausado()) return require('./visor-local').parar(); return null; })
+        .catch(err => log('warn', `visor local não iniciou: ${err.message}`));
 } catch (err) { log('warn', `visor local não iniciou: ${err.message}`); }
 gravador.iniciar({
     logger: log,
@@ -259,6 +269,24 @@ const handlers = {
         return { sdp: await video.abrirWebrtc(camera_id, qualidade === 'foco' ? 'foco' : 'mini', sdp) };
     },
 
+    /**
+     * Reinicia o agente e o motor de IA deste PC, como rodar ligar-ia-facial.bat: o vigia religa os dois em
+     * até 15 s, já com o código que estiver no disco. Responde antes de sair (a resposta chega ao painel).
+     */
+    async agente_reiniciar() {
+        setTimeout(reiniciarPc, 500);
+        return { ok: true, versao: VERSAO };
+    },
+
+    /** Pausa (pausado=true) ou retoma o PC do evento. Leitores e a ligação com o painel seguem na pausa. */
+    async agente_pausar({ pausado }) {
+        return pausado === false ? retomarPc() : pausarPc();
+    },
+
+    async agente_estado() {
+        return { pausado: estaPausado(), versao: VERSAO };
+    },
+
     /** Imagem da câmera pelo retransmissor (sem motor de IA) */
     async snapshot_local({ camera_id, qualidade = 'mini' }) {
         const jpeg = await video.snapshot(camera_id, qualidade);
@@ -350,6 +378,12 @@ const handlers = {
      */
     async vigilancia_configurar({ cameras = [], evento = null, evento_id = null }) {
         if (evento) salvarConfigCameras({ cameras, evento });
+        // Em pausa: guarda a lista (vale ao retomar) e não liga vídeo, gravação nem IA
+        if (estaPausado()) {
+            await video.configurarCameras(cameras);
+            require('./central').configurarCameras(cameras);
+            return { cameras: cameras.length, ia: 0, video_local: video.disponivel(), pausado: true };
+        }
         await video.configurarCameras(cameras); // antes de montar a lista do motor (usa o RTSP local)
         require('./central').configurarCameras(cameras);
         vigilancia.eventoId = evento_id || null; // o motor troca só as câmeras deste evento
@@ -1049,7 +1083,8 @@ socket.on('connect', () => {
     socket.emit('agent:ready', {
         name: AGENT_NAME, version: VERSAO, ts: new Date().toISOString(),
         // O que este PC sabe fazer: o painel escolhe o caminho do vídeo e mostra o que falta instalar
-        recursos: { video_local: video.disponivel(), ffmpeg: video.temFfmpeg(), gravacao: video.temFfmpeg(), rostos_pelo_agente: true, rede_testar: true, central_acesso: true, central_chave: true, http_post: true, webrtc_rede: video.disponivel() }
+        pausado: estaPausado(),
+        recursos: { video_local: video.disponivel(), ffmpeg: video.temFfmpeg(), gravacao: video.temFfmpeg(), rostos_pelo_agente: true, rede_testar: true, central_acesso: true, central_chave: true, http_post: true, webrtc_rede: video.disponivel(), controle_remoto: true }
     });
     setTimeout(() => { sincronizarRostos(); }, 5000);
     // Voltou a internet: operadores atualizados e o registro que ficou no PC segue para a VPS
@@ -1068,10 +1103,18 @@ socketVideo.on('agent:command', (msg) => {
     atenderComando(socketVideo, msg);
 });
 
+// Em pausa, o que liga vídeo, IA ou Central é recusado com motivo claro (leitores e configuração seguem)
+const BLOQUEADOS_NA_PAUSA = new Set(['video_iniciar', 'video_mp4_iniciar', 'webrtc_rede', 'snapshot_local', 'camera_testar',
+    'video_remoto_publicar', 'motor_definir', 'ia_iniciar', 'central_configurar']);
+
 async function atenderComando(canal, { requestId, command, payload } = {}) {
     const handler = handlers[command];
     if (!handler) {
         canal.emit('agent:response', { requestId, success: false, error: `Comando desconhecido: ${command}` });
+        return;
+    }
+    if (BLOQUEADOS_NA_PAUSA.has(command) && estaPausado()) {
+        canal.emit('agent:response', { requestId, success: false, error: 'PC do evento em pausa: retome em Dispositivos > Agentes locais' });
         return;
     }
     const inicio = Date.now();
@@ -1093,6 +1136,58 @@ const publicadorRemoto = new PublicadorRemoto({
     max: Number(process.env.VIDEO_REMOTO_MAX) || undefined,
     log
 });
+
+// ------------------------------------------------------------------ controle remoto do PC (painel)
+async function pausarPc() {
+    if (estaPausado()) return { pausado: true };
+    const motorJaDesligado = motorDesligadoPeloPainel();
+    fs.writeFileSync(ARQ_PAUSADO, JSON.stringify({ em: new Date().toISOString(), motorJaDesligado }));
+    publicadorRemoto.pararTodas();
+    gravador.configurar({ ativa: false, cameras: [] });
+    video.pausar();
+    await require('./visor-local').parar().catch(() => {});
+    if (!motorJaDesligado) await definirMotor(false).catch(err => log('warn', `pausa: motor de IA: ${err.message}`));
+    log('warn', 'PC do evento em PAUSA pelo painel: câmeras, vídeo, IA e Central desligados; leitores seguem');
+    return { pausado: true };
+}
+
+async function retomarPc() {
+    if (!estaPausado()) return { pausado: false };
+    let antes = {};
+    try { antes = JSON.parse(fs.readFileSync(ARQ_PAUSADO, 'utf8')); } catch { /* arquivo vazio: retoma tudo */ }
+    fs.rmSync(ARQ_PAUSADO, { force: true });
+    video.retomar();
+    await require('./visor-local').retomar().catch(err => log('warn', `retomar a Central: ${err.message}`));
+    if (!antes.motorJaDesligado) await definirMotor(true).catch(err => log('warn', `retomar: motor de IA: ${err.message}`));
+    // Câmeras, gravação e IA voltam como o evento manda (a última configuração recebida do painel)
+    const ultima = lerConfigCameras();
+    if (ultima?.cameras) await handlers.vigilancia_configurar(ultima).catch(err => log('warn', `retomar: câmeras: ${err.message}`));
+    log('info', 'PC do evento RETOMADO pelo painel');
+    return { pausado: false };
+}
+
+/**
+ * Reiniciar pelo painel: garante um vigia (sem ele, ninguém religaria o agente), encerra o motor para ele
+ * subir com o código do disco (salvo se desligado pelo painel ou em pausa) e sai. O vigia religa em até 15 s.
+ */
+function reiniciarPc() {
+    const cp = require('child_process');
+    const ps1 = path.join(RAIZ_PROJETO, 'scripts', 'ligar-ia-facial.ps1');
+    const sair = () => { log('warn', 'Reiniciando a pedido do painel (o vigia religa em até 15 s)'); setTimeout(encerrar, 300); };
+    if (process.platform !== 'win32' || !fs.existsSync(ps1)) { sair(); return; }
+    const contar = "@(Get-CimInstance Win32_Process -Filter \"Name='powershell.exe' or Name='pwsh.exe'\" | "
+        + "Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -match 'ligar-ia-facial[.]ps1' -and $_.CommandLine -notmatch 'parar-motor' }).Count";
+    cp.execFile('powershell.exe', ['-NoProfile', '-Command', contar], { timeout: 15000, windowsHide: true }, (err, saida) => {
+        if (!err && !Number(String(saida || '').trim())) {
+            log('info', 'Sem vigia neste PC: ligando um para religar o agente');
+            cp.spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', ps1],
+                { cwd: RAIZ_PROJETO, detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, NAO_ABRIR_CENTRAL: '1' } }).unref();
+        }
+        if (motorDesligadoPeloPainel()) { sair(); return; }
+        cp.execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps1, 'parar-motor'],
+            { cwd: RAIZ_PROJETO, timeout: 30000, windowsHide: true }, () => sair());
+    });
+}
 
 const encerrar = () => { salvarEstado(); salvarFila(); gravador.pararTudo(); video.parar(); publicadorRemoto.pararTodas(); socket.disconnect(); socketVideo.disconnect(); process.exit(0); };
 process.on('SIGINT', encerrar);

@@ -346,4 +346,7 @@ async function parar() {
     vis.servidorTs = null;
 }
 
-module.exports = { iniciar, aplicarAcesso, parar, statusCentral, PORTA, ORIGENS, caixaParaPainel, interfaceTailscale, ACESSOS };
+/** Reabre a Central no modo que estava (fim da pausa do PC do evento) */
+const retomar = () => aplicarAcesso(vis.acesso);
+
+module.exports = { iniciar, aplicarAcesso, parar, retomar, statusCentral, PORTA, ORIGENS, caixaParaPainel, interfaceTailscale, ACESSOS };
