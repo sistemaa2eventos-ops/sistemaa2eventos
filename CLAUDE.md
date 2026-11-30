@@ -745,6 +745,17 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-11-30 - Deploy 769676e (câmeras ao vivo pela rede local no celular / PWA)
+├─ Mudanças: celular no Wi-Fi do evento caía no caminho da internet (visor local é 127.0.0.1; https não chama http da LAN);
+│            oferta WebRTC vai pela API (POST /api/cameras/:id/webrtc-rede → comando webrtc_rede do agente 3.4.0) e o
+│            vídeo vai direto pela rede; tela grande e miniaturas; selo "Ao vivo pela rede local"; fora da rede ou com
+│            agente antigo volta ao WHEP/imagem (falha lembrada por 10 min)
+├─ Status: ✅ OK (GitHub Actions run 46475337203: nginx, testes e deploy); painel 200, /api/ready 200, rota nova 401 sem login,
+│          chunk CameraVideo em produção com o código novo
+├─ Testes: backend 838 ✅ (7 novos); agente 45 ✅; go2rtc de teste anuncia o IP da LAN e conectou por ele; celular real NÃO testado
+├─ Agente: o PC do evento precisa do ligar-ia-facial.bat (agente 3.4.0)
+└─ Rollback: tag antes-deploy-20261130-video-rede (fa7e5df)
+
 2026-11-30 - Deploy f54daae (watchlist: ficha completa do alvo nos alertas; fotos como arquivo)
 ├─ Mudanças: watchlistFicha.js monta a ficha pelo cadastro (câmera e leitor mandavam "Não informada"): onde foi visto
 │            (dispositivo, IP, semelhança), cadastro (telefone, empresa/CNPJ, tipo), situação de hoje (dentro, entrada,
