@@ -745,6 +745,15 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-11-30 - 87f7200 (Central: redesenho para celular e tablet) [skip ci, só agente local]
+├─ Mudanças: abas embaixo (Câmeras/Alertas/Menu), indicadores inteiros, controles em linhas, Giro sobreposto
+│            (zoom à esquerda, setas à direita), celular deitado = tela inteira automática com controles que
+│            somem em 4 s, tablet deitado com coluna de controles, cores NZT; monitor sem mudança
+├─ Central pelo Tailscale (modo "tailscale" desde 30/11): http://pc-do-adorno:8766/central/ (100.70.235.77)
+├─ Testes: navegador com API simulada (390x844, 844x390, 820x1180, 1180x820, 1440x900); agente 45 ✅;
+│          iPhone/iPad reais NÃO testados
+└─ Rollback: tag antes-20261130-central-redesenho (79ae906); PC do evento pega pelo ligar-ia-facial.bat
+
 2026-11-30 - Deploy 9e9f1ff (Central para celular e tablet; tela cheia no painel)
 ├─ Mudanças: Central com 3 arranjos (monitor igual; compacto até 1200 px ou celular deitado; em pé com câmeras
 │            empilhadas), câmera aberta com controles abaixo (em pé) ou em gaveta (deitado), menu e painel de
