@@ -228,15 +228,46 @@ if ($Acao -eq 'instalar-tarefa') {
     
     try {
         $task = New-ScheduledTask -Action $acao -Trigger $gatilho -Settings $ajustes -Principal $principal -Description 'NZT: motor de IA facial e agente local do evento'
-        Register-ScheduledTask -TaskName $NomeTarefa -InputObject $task -Force | Out-Null
+        Register-ScheduledTask -TaskName $NomeTarefa -InputObject $task -Force -ErrorAction Stop | Out-Null
     }
     catch {
-        # Fallback nativo universal do Windows via schtasks.exe (evita inconsistências de tipos CIM no PowerShell)
+        # Reserva via schtasks.exe. Antes o erro ficava escondido e a tarefa nascia com o padrão do Windows:
+        # limite de 72 h (o vigia era encerrado no 3º dia de evento) e sem reiniciar se falhar.
+        Escrever "[!] O Windows recusou a tarefa completa ($($_.Exception.Message)). Usando o caminho de reserva e aplicando as regras em seguida." 'Yellow'
         $cmdTr = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
         & schtasks.exe /Create /TN $NomeTarefa /TR $cmdTr /SC ONLOGON /RL LIMITED /F | Out-Null
     }
+    # Regras garantidas pelos dois caminhos: sem limite de tempo, tenta de novo a cada 1 min se cair, uma instância só
+    try {
+        $t = Get-ScheduledTask -TaskName $NomeTarefa -ErrorAction Stop
+        $t.Settings.ExecutionTimeLimit = 'PT0S'
+        $t.Settings.RestartCount = 999
+        $t.Settings.RestartInterval = 'PT1M'
+        $t.Settings.MultipleInstances = 'IgnoreNew'
+        $t.Settings.StartWhenAvailable = $true
+        $t.Settings.DisallowStartIfOnBatteries = $false
+        $t.Settings.StopIfGoingOnBatteries = $false
+        $t | Set-ScheduledTask -ErrorAction Stop | Out-Null
+    }
+    catch {
+        Escrever "[ERRO] Não deu para aplicar as regras da tarefa: $($_.Exception.Message)" 'Red'
+    }
     # Evita dois vigias: o atalho antigo sai quando a tarefa entra
     if (Test-Path $AtalhoAntigo) { Remove-Item $AtalhoAntigo -Force }
+
+    # Conferência: mostra como a tarefa ficou de verdade
+    $t = Get-ScheduledTask -TaskName $NomeTarefa -ErrorAction SilentlyContinue
+    if (-not $t) { Escrever "[ERRO] A tarefa '$NomeTarefa' não foi criada." 'Red'; exit 1 }
+    $semLimite = [string]::IsNullOrEmpty($t.Settings.ExecutionTimeLimit) -or $t.Settings.ExecutionTimeLimit -eq 'PT0S'
+    $reinicia = [int]$t.Settings.RestartCount -ge 1
+    $semAdmin = "$($t.Principal.RunLevel)" -eq 'Limited'
+    Escrever ("Tarefa '{0}': sobe no login de {1} | sem administrador: {2} | sem limite de tempo: {3} | se cair, tenta de novo: {4}" -f `
+            $NomeTarefa, $usuario, ($(if ($semAdmin) { 'sim' } else { 'NÃO' })), ($(if ($semLimite) { 'sim' } else { "NÃO ($($t.Settings.ExecutionTimeLimit))" })),
+        ($(if ($reinicia) { "a cada $($t.Settings.RestartInterval), até $($t.Settings.RestartCount)x" } else { 'NÃO' }))) 'Cyan'
+    if (-not ($semLimite -and $reinicia -and $semAdmin)) {
+        Escrever '[!] A tarefa ficou diferente do esperado. Envie esta tela ao suporte.' 'Red'
+        exit 1
+    }
     Escrever "Tarefa '$NomeTarefa' instalada: sobe no login de $usuario e é reiniciada se falhar." 'Green'
     Escrever 'Para subir agora sem reiniciar: Start-ScheduledTask -TaskName NZT-IA-Facial (ou schtasks /run /tn NZT-IA-Facial)' 'DarkGray'
     exit 0
