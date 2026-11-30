@@ -745,6 +745,41 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-11-30 - Deploy 7649f90 (vídeo pela internet: ingestão criptografada SRT + RTSPS, credencial por sessão)
+├─ Mudanças: PC do evento publica por SRT (8890/udp, AES-256, latência fixa); se a rede bloquear UDP, cai para
+│            RTSPS (8322/tcp) conferindo o certificado do servidor; RTSP sem criptografia desligado (8554 fechada);
+│            credencial de publicação nova a cada pedido (2 min) e sem segundo publicador no mesmo caminho;
+│            agente com parada limpa, memória de falha do SRT (10 min) e máscara de streamid/passphrase;
+│            compose publica 8189/udp (antes a mídia WebRTC só saía por TCP); preparar.sh gera config e certificado
+├─ Segredos: VIDEO_REMOTO_SRT_SENHA criado no GitHub e gravado no .env pelo deploy
+├─ Firewall (Hostinger nzt-firewall): + 8890/udp, + 8322/tcp, − 8554/tcp
+├─ Status: ✅ OK (GitHub Actions run 46373778229); de fora: RTSPS com o certificado nzt-video-remoto (IP da VPS),
+│          SRT recusa passphrase errada, 8554 sem resposta, WHEP sem token 401, auth interna 404, /api/ready 200
+├─ Testes: agente 45 ✅; backend 816 ✅; integração local com MediaMTX, API, agente e ffmpeg reais (SRT, queda para
+│          RTSPS com UDP bloqueado, certificado falso recusado) e Chromium; conferido pela usuária fora da rede (30/11)
+├─ Agente: o PC do evento precisa do ligar-ia-facial.bat (agente antigo não entende o pedido novo)
+├─ Pendente: medir atraso e banda de envio em evento real; ver no log se o transporte foi srt ou rtsps
+└─ Rollback: tag antes-deploy-20261130-video-srt (c35fa85)
+
+2026-11-30 - Deploys 85821c6, b742bfe, d80a67a (vídeo ao vivo pela internet, primeira versão)
+├─ Mudanças: MediaMTX 1.21.4 na VPS (video-remoto + video-remoto-config); video.nzt.app.br (só WHEP) no gateway;
+│            /api/video-remoto/auth bloqueado no painel; câmera em tela grande fora do PC do evento toca por WebRTC;
+│            agente publica o sub-stream sob demanda (limite 16); workflow grava VIDEO_REMOTO_* no .env a partir dos
+│            segredos do GitHub; deploy.sh sobe o servidor de mídia (o quick só subia SERVICOS_APP: dava 502)
+├─ Infra: DNS video.nzt.app.br (Cloudflare, proxied); firewall + 8554/tcp, + 8189/tcp e udp; 5 segredos no GitHub
+├─ Junto: 960e9e2 (empresas: editar e excluir como primeiras ações), aprovado pela usuária
+├─ Status: ✅ OK (GitHub Actions run 46369888105, depois de b742bfe corrigir a regex do nginx que barrou o run anterior)
+├─ Documentação: docs/video-remoto.md
+└─ Rollback: tag antes-deploy-20261130-video-remoto (3b9c5e7)
+
+2026-11-30 - Deploy c35fa85 (Central: tela de bloqueio não aparece mais ao abrir)
+├─ Mudanças: central.css ganha .bloqueio-inatividade[hidden] { display: none; } (o display:flex vencia o hidden;
+│            a tela "Central Bloqueada" abria com "Operador ativo: --" e o PIN não a fechava)
+├─ Status: ✅ OK (GitHub Actions run 46372548432: testes, nginx e deploy); painel 200, /api/ready ok
+├─ Agente: Central é lida do disco; o PC do evento precisa do código novo (ligar-ia-facial.bat) e recarregar a página
+├─ Testes: conferido pela usuária na Central (30/11): tela de bloqueio não aparece mais ao abrir
+└─ Rollback: tag antes-deploy-20261130-central-bloqueio (76af782)
+
 2026-11-26 - Deploy 4a63c8f (uma linha de Cache-Control nas páginas dos front-ends)
 ├─ Mudanças: "expires -1" saiu do nginx do painel, do portal do produtor e do portal da empresa (gerava um
 │            segundo "Cache-Control: no-cache" ao lado do no-store); comportamento de cache igual (no-store)
@@ -1268,5 +1303,5 @@ docker system prune -af
 
 ---
 
-**Última verificação:** 2026-11-26  
+**Última verificação:** 2026-11-30  
 **Próxima revisão:** Quando adicionar novos serviços externos
