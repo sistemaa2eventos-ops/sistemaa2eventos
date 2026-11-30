@@ -745,6 +745,17 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-11-30 - Deploy 89b7e24 (correções do vídeo: rede local e vídeo pela internet)
+├─ Mudanças: webrtc_rede ia pelo canal de vídeo do agente (só aceita gravacao_ler) e era sempre recusado → canal
+│            principal; middleware de forçar HTTPS redirecionava http://api:3001/api/video-remoto/auth e o MediaMTX
+│            negava TODA publicação/leitura desde 07:28 (vídeo pela internet nunca funcionou após 7649f90) →
+│            middleware/forcarHttps.js com o caminho interno isento
+├─ Status: ✅ OK (GitHub Actions run 46490483798); auth interna 401 sem redirect, outras rotas internas 302,
+│          /api/video-remoto/auth de fora 404, painel 200, /api/ready ok
+├─ Testes: backend 843 ✅ (5 novos do forcarHttps)
+├─ Achado: iPhone com Chrome precisa da permissão "Rede Local" para abrir a Central (Safari abre)
+└─ Rollback: tag antes-deploy-20261130-video-correcoes (ff24c19)
+
 2026-11-30 - Deploy 769676e (câmeras ao vivo pela rede local no celular / PWA)
 ├─ Mudanças: celular no Wi-Fi do evento caía no caminho da internet (visor local é 127.0.0.1; https não chama http da LAN);
 │            oferta WebRTC vai pela API (POST /api/cameras/:id/webrtc-rede → comando webrtc_rede do agente 3.4.0) e o
