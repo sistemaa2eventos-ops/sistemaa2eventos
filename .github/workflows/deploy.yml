@@ -98,12 +98,18 @@ jobs:
                 swapon /swapfile || true
             fi
             
-            # Segredo próprio do portal da empresa: grava no .env da VPS só se ainda não existir
-            # (não sobrescreve um valor já configurado no servidor)
-            if ! grep -q "^PORTAL_EMPRESA_SEGREDO=" .env; then
-                [ -n "$(tail -c1 .env)" ] && echo "" >> .env
-                echo "PORTAL_EMPRESA_SEGREDO=${{ secrets.PORTAL_EMPRESA_SEGREDO }}" >> .env
-                echo "PORTAL_EMPRESA_SEGREDO gravado no .env"
+            # Segredo próprio do portal da empresa: grava no .env da VPS se a linha não existir ou estiver
+            # vazia/curta (menos de 32 caracteres, o portal responde 500 nesse caso). Um valor válido não é trocado.
+            PORTAL_SEGREDO='${{ secrets.PORTAL_EMPRESA_SEGREDO }}'
+            if ! grep -q "^PORTAL_EMPRESA_SEGREDO=.\{32,\}" .env; then
+                if [ ${#PORTAL_SEGREDO} -lt 32 ]; then
+                    echo "::warning::PORTAL_EMPRESA_SEGREDO do GitHub ausente ou curto: portal da empresa fica indisponível"
+                else
+                    sed -i '/^PORTAL_EMPRESA_SEGREDO=/d' .env
+                    [ -n "$(tail -c1 .env)" ] && echo "" >> .env
+                    echo "PORTAL_EMPRESA_SEGREDO=${PORTAL_SEGREDO}" >> .env
+                    echo "PORTAL_EMPRESA_SEGREDO gravado no .env (linha ausente ou curta)"
+                fi
             fi
 
             # Garante que o script tem permissão de execução
