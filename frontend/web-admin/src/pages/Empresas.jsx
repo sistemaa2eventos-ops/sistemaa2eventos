@@ -16,8 +16,7 @@ import {
   Step,
   StepLabel,
   MenuItem,
-  Alert,
-  Divider
+  Alert
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -363,33 +362,7 @@ const Empresas = () => {
       minWidth: 260,
       align: 'center',
       format: (value, row) => (
-        <Stack direction="row" spacing={0.75} flexWrap="wrap" justifyContent="center" alignItems="center" sx={{ gap: 0.5 }}>
-          {!somenteLeituraEmpresas && (
-            <>
-              <IconButton
-                size="small"
-                onClick={() => handleOpenEdit(row)}
-                sx={acaoTabela}
-                title="Editar empresa"
-                aria-label="Editar empresa"
-              >
-                <EditIcon fontSize="small" />
-              </IconButton>
-              <IconButton
-                size="small"
-                onClick={() => {
-                    setEmpresaToDelete(row.id);
-                    setOpenDeleteConfirm(true);
-                }}
-                sx={acaoTabelaPerigo}
-                title="Excluir empresa"
-                aria-label="Excluir empresa"
-              >
-                <DeleteIcon fontSize="small" />
-              </IconButton>
-              <Divider orientation="vertical" flexItem sx={{ mx: 0.25, my: 0.5, borderColor: 'rgba(255,255,255,0.15)' }} />
-            </>
-          )}
+        <Stack direction="row" spacing={0.5} flexWrap="wrap" justifyContent="center" alignItems="center" sx={{ gap: 0.5 }}>
           <IconButton
             size="small"
             onClick={() => { setSelectedEmpresa(row); setOpenParticipantes(true); }}
@@ -447,6 +420,31 @@ const Empresas = () => {
           >
             <QuotaIcon fontSize="small" />
           </IconButton>
+          {!somenteLeituraEmpresas && (
+            <>
+              <IconButton
+                size="small"
+                onClick={() => handleOpenEdit(row)}
+                sx={acaoTabela}
+                title="Editar empresa"
+                aria-label="Editar empresa"
+              >
+                <EditIcon fontSize="small" />
+              </IconButton>
+              <IconButton
+                size="small"
+                onClick={() => {
+                    setEmpresaToDelete(row.id);
+                    setOpenDeleteConfirm(true);
+                }}
+                sx={acaoTabelaPerigo}
+                title="Excluir empresa"
+                aria-label="Excluir empresa"
+              >
+                <DeleteIcon fontSize="small" />
+              </IconButton>
+            </>
+          )}
         </Stack>
       ),
     },
