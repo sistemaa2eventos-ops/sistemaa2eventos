@@ -98,17 +98,19 @@ jobs:
                 swapon /swapfile || true
             fi
             
-            # Segredo próprio do portal da empresa: grava no .env da VPS se a linha não existir ou estiver
-            # vazia/curta (menos de 32 caracteres, o portal responde 500 nesse caso). Um valor válido não é trocado.
+            # Segredo próprio do portal da empresa. A API lê backend/api-nodejs/.env (env_file do compose),
+            # não o .env da raiz: é ali que a linha precisa estar. Grava se a linha não existir ou estiver
+            # vazia/curta (menos de 32 caracteres: o portal responde 500). Um valor válido não é trocado.
+            API_ENV=backend/api-nodejs/.env
             PORTAL_SEGREDO='${{ secrets.PORTAL_EMPRESA_SEGREDO }}'
-            if ! grep -q "^PORTAL_EMPRESA_SEGREDO=.\{32,\}" .env; then
+            if ! grep -q "^PORTAL_EMPRESA_SEGREDO=.\{32,\}" "$API_ENV"; then
                 if [ ${#PORTAL_SEGREDO} -lt 32 ]; then
                     echo "::warning::PORTAL_EMPRESA_SEGREDO do GitHub ausente ou curto: portal da empresa fica indisponível"
                 else
-                    sed -i '/^PORTAL_EMPRESA_SEGREDO=/d' .env
-                    [ -n "$(tail -c1 .env)" ] && echo "" >> .env
-                    echo "PORTAL_EMPRESA_SEGREDO=${PORTAL_SEGREDO}" >> .env
-                    echo "PORTAL_EMPRESA_SEGREDO gravado no .env (linha ausente ou curta)"
+                    sed -i '/^PORTAL_EMPRESA_SEGREDO=/d' "$API_ENV"
+                    [ -n "$(tail -c1 "$API_ENV")" ] && echo "" >> "$API_ENV"
+                    echo "PORTAL_EMPRESA_SEGREDO=${PORTAL_SEGREDO}" >> "$API_ENV"
+                    echo "PORTAL_EMPRESA_SEGREDO gravado em $API_ENV (linha ausente ou curta)"
                 fi
             fi
 
