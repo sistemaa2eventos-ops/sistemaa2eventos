@@ -20,7 +20,9 @@ if (!entrada || !saida) {
 // Formato esperado de cada variável: impede que um valor estranho quebre o YAML
 const REGRAS = {
     VIDEO_REMOTO_API_SENHA: /^[A-Za-z0-9_-]{24,128}$/,
-    VIDEO_REMOTO_VPS_IP: /^(\d{1,3}\.){3}\d{1,3}$/
+    VIDEO_REMOTO_VPS_IP: /^(\d{1,3}\.){3}\d{1,3}$/,
+    // Passphrase do SRT: o protocolo aceita de 10 a 79 caracteres
+    VIDEO_REMOTO_SRT_SENHA: /^[A-Za-z0-9_-]{10,79}$/
 };
 
 const modelo = fs.readFileSync(entrada, 'utf8');

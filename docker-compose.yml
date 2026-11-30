@@ -56,6 +56,9 @@ services:
       - NODE_OPTIONS=--max-old-space-size=768
     env_file:
       - ./backend/api-nodejs/.env
+    volumes:
+      # Certificado público do servidor de mídia (vídeo pela internet): enviado ao agente para o RTSPS
+      - video_remoto_pub:/video-remoto:ro
     networks:
       - a2_net
     healthcheck:
@@ -118,12 +121,15 @@ services:
     image: node:24-alpine
     container_name: a2_eventos_video_remoto_config
     restart: "no"
-    command: ["node", "/modelo/gerar-config.js", "/modelo/mediamtx.yml", "/config/mediamtx.yml"]
+    # Gera mediamtx.yml e o certificado do RTSPS (só na primeira vez ou se o IP mudar); copia a parte
+    # pública do certificado para video_remoto_pub, que a API lê. A chave privada fica só em video_remoto_cfg.
+    command: ["sh", "/modelo/preparar.sh"]
     env_file:
       - ./backend/api-nodejs/.env
     volumes:
       - ./infra/video-remoto:/modelo:ro
       - video_remoto_cfg:/config
+      - video_remoto_pub:/publico
 
   video-remoto:
     logging: *logging
@@ -137,8 +143,10 @@ services:
     volumes:
       - video_remoto_cfg:/config:ro
     ports:
-      - "8554:8554"  # ingestão RTSP/TCP do PC do evento (cada publicação é autorizada pela API)
-      - "8189:8189"  # mídia WebRTC (UDP e TCP) até o navegador de quem assiste
+      - "8890:8890/udp"  # ingestão SRT (AES-256) do PC do evento; cada publicação é autorizada pela API
+      - "8322:8322"      # ingestão RTSPS (TLS), reserva quando a rede do evento bloqueia UDP
+      - "8189:8189"      # mídia WebRTC por TCP até o navegador (reserva)
+      - "8189:8189/udp"  # mídia WebRTC por UDP até o navegador (preferida)
     networks:
       - a2_net
     deploy:
@@ -283,3 +291,4 @@ networks:
 volumes:
   redis_data:
   video_remoto_cfg:
+  video_remoto_pub:

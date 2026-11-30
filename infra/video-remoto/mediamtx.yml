@@ -1,21 +1,31 @@
 # Servidor de mídia do vídeo pela internet (MediaMTX). Roda na VPS, em container (ver docker-compose.yml,
-# serviço video-remoto). Recebe o sub-stream das câmeras do PC do evento (RTSP/TCP, saída do PC) e entrega
-# ao painel em WebRTC (WHEP). Nada é gravado aqui.
+# serviço video-remoto). Recebe o sub-stream das câmeras do PC do evento e entrega ao painel em WebRTC
+# (WHEP). Nada é gravado aqui. Este arquivo é um MODELO: preparar.sh troca ${...} pelos valores do .env.
 #
-# Portas: 8554/tcp (ingestão do PC do evento), 8189/udp+tcp (mídia WebRTC para o navegador).
+# Ingestão (PC do evento → VPS), sempre criptografada:
+#   8890/udp  SRT com AES-256 (passphrase). Preferido: retransmite perdas e não acumula atraso.
+#   8322/tcp  RTSPS (TLS). Reserva para rede de evento que bloqueia UDP. Certificado próprio, gerado
+#             por preparar.sh; o agente só aceita este certificado (a API o envia).
+#   RTSP sem criptografia: desligado.
+# Entrega (VPS → navegador): 8189/udp+tcp (mídia WebRTC).
 # Não expostas: 8889 (WHEP, atrás do gateway em video.nzt.app.br) e 9997 (API, só rede interna).
 # Autorização: toda publicação e reprodução passa por authHTTPAddress (a API, rota interna).
 
 logLevel: info
 logDestinations: [stdout]
 
-# Ingestão: só RTSP sobre TCP (uma porta, passa por firewall de rede de evento). Sem RTMP/HLS/SRT.
 rtsp: yes
-rtspAddress: :8554
 rtspTransports: [tcp]
+rtspEncryption: "strict"
+rtspsAddress: :8322
+rtspServerKey: /config/server.key
+rtspServerCert: /config/server.crt
+
+srt: yes
+srtAddress: :8890
+
 rtmp: no
 hls: no
-srt: no
 moq: no
 
 # Entrega ao navegador: WebRTC direto na porta 8189 (UDP e TCP). Sem servidor TURN: o navegador
@@ -43,6 +53,12 @@ authInternalUsers:
 # Publicação e reprodução: decididas pela API (POST /api/video-remoto/auth). Sem usuário anônimo.
 authMethod: http
 authHTTPAddress: http://api:3001/api/video-remoto/auth
+
+pathDefaults:
+  # Um segundo publicador não derruba o que está no ar (uma credencial capturada não sequestra a câmera)
+  overridePublisher: false
+  # Sem a passphrase certa, o SRT é recusado antes de qualquer vídeo
+  srtPublishPassphrase: ${VIDEO_REMOTO_SRT_SENHA}
 
 paths:
   all_others:

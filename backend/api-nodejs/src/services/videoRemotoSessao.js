@@ -10,17 +10,28 @@
  *   VIDEO_REMOTO_API             URL da API do MediaMTX, na rede interna (ex.: http://video-remoto:9997)
  *   VIDEO_REMOTO_API_USUARIO     usuário da API do MediaMTX (padrão 'api')
  *   VIDEO_REMOTO_API_SENHA       senha da API do MediaMTX
- *   VIDEO_REMOTO_INGEST          host:porta RTSP de ingestão que o PC do evento alcança (ex.: video.nzt.app.br:8554)
+ *   VIDEO_REMOTO_INGEST          host (ou host:porta antiga) que o PC do evento alcança (ex.: 187.127.9.59)
  *   VIDEO_REMOTO_WHEP_BASE       URL pública de reprodução (ex.: https://video.nzt.app.br)
+ *   VIDEO_REMOTO_SRT_SENHA       passphrase AES do SRT (10 a 79 caracteres); sem ela, só RTSPS
+ *   VIDEO_REMOTO_SRT_PORTA       padrão 8890 (UDP)
+ *   VIDEO_REMOTO_RTSPS_PORTA     padrão 8322 (TCP)
+ *   VIDEO_REMOTO_SRT_LATENCIA_MS padrão 300 (janela de retransmissão do SRT)
+ *   VIDEO_REMOTO_CA_ARQ          certificado público do servidor de mídia (padrão /video-remoto/server.crt)
+ *
+ * Transporte do PC do evento até a VPS (os dois criptografados):
+ *   1. SRT (UDP, AES-256): retransmite o que se perde e descarta o que chega tarde (não acumula atraso).
+ *   2. RTSPS (TCP com TLS): reserva quando a rede do evento bloqueia UDP. O agente só aceita o
+ *      certificado deste servidor de mídia (enviado pela API), então não há intermediário.
  */
 
+const fs = require('fs');
 const logger = require('./logger');
 const auth = require('./videoRemotoToken');
 
 const TTL_AGENTE_MS = 120000;     // o agente para sozinho se não houver renovação
 const RENOVA_PUBLICACAO_MS = 30000;
 const INATIVO_MS = 90000;         // sem pedido por 90 s: a API manda parar
-const ESPERA_PRONTO_MS = 15000;
+const ESPERA_PRONTO_MS = 20000;   // inclui a troca de SRT para RTSPS quando o UDP está bloqueado
 const VARREDURA_MS = 15000;
 
 class VideoRemotoSessao {
@@ -47,6 +58,49 @@ class VideoRemotoSessao {
     configurado() {
         return !!auth.chave(this._env) && !!this._env.VIDEO_REMOTO_API && !!this._env.VIDEO_REMOTO_INGEST
             && !!this._env.VIDEO_REMOTO_WHEP_BASE;
+    }
+
+    /** Host de ingestão, sem porta (o valor antigo tinha ':8554'). */
+    _hostIngest() {
+        return String(this._env.VIDEO_REMOTO_INGEST || '').trim().replace(/:\d+$/, '');
+    }
+
+    /** Certificado público do servidor de mídia (PEM), ou null se não existe/é inválido. */
+    _certificado() {
+        const arq = this._env.VIDEO_REMOTO_CA_ARQ || '/video-remoto/server.crt';
+        try {
+            const pem = fs.readFileSync(arq, 'utf8');
+            return /^-----BEGIN CERTIFICATE-----[\s\S]+-----END CERTIFICATE-----\s*$/.test(pem) && pem.length < 10000 ? pem : null;
+        } catch {
+            return null;
+        }
+    }
+
+    /**
+     * Destinos de publicação desta sessão, em ordem de preferência. Credencial nova a cada chamada.
+     * @returns {Array<{tipo: 'srt'|'rtsps', url: string, ca?: string}>}
+     */
+    destinos(caminho) {
+        const k = auth.chave(this._env);
+        const { usuario, senha } = auth.credencialPublicacao(caminho, this._agora(), k);
+        const host = this._hostIngest();
+        const lista = [];
+        const srtSenha = this._env.VIDEO_REMOTO_SRT_SENHA || '';
+        if (/^[A-Za-z0-9_-]{10,79}$/.test(srtSenha)) {
+            const porta = Number(this._env.VIDEO_REMOTO_SRT_PORTA) || 8890;
+            const latenciaUs = (Number(this._env.VIDEO_REMOTO_SRT_LATENCIA_MS) || 300) * 1000;
+            lista.push({
+                tipo: 'srt',
+                url: `srt://${host}:${porta}?streamid=publish:${caminho}:${usuario}:${senha}`
+                    + `&passphrase=${srtSenha}&pbkeylen=32&latency=${latenciaUs}`
+            });
+        }
+        const ca = this._certificado();
+        if (ca) {
+            const porta = Number(this._env.VIDEO_REMOTO_RTSPS_PORTA) || 8322;
+            lista.push({ tipo: 'rtsps', url: `rtsps://${usuario}:${senha}@${host}:${porta}/${caminho}`, ca });
+        }
+        return lista;
     }
 
     _erro(mensagem, status) {
@@ -94,12 +148,14 @@ class VideoRemotoSessao {
     }
 
     async _publicar(caminho, st) {
-        const senha = auth.senhaPublicacao(caminho, auth.chave(this._env));
-        const destino = `rtsp://${auth.USUARIO_PUBLICACAO}:${senha}@${this._env.VIDEO_REMOTO_INGEST}/${caminho}`;
+        const destinos = this.destinos(caminho);
+        if (!destinos.length) {
+            throw this._erro('Vídeo pela internet sem transporte: falta a senha do SRT e o certificado do RTSPS na VPS', 503);
+        }
         try {
             await this.agentService.sendCommand(st.agentId, 'video_remoto_publicar', {
                 camera_id: st.cameraId,
-                url_destino: destino,
+                destinos,
                 ttl_ms: TTL_AGENTE_MS
             }, 10000);
         } catch (err) {

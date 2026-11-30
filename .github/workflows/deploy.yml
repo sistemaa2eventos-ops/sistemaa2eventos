@@ -122,6 +122,7 @@ jobs:
             VIDEO_IP='${{ secrets.VIDEO_REMOTO_VPS_IP }}'
             VIDEO_INGEST='${{ secrets.VIDEO_REMOTO_INGEST }}'
             VIDEO_WHEP='${{ secrets.VIDEO_REMOTO_WHEP_BASE }}'
+            VIDEO_SRT_SENHA='${{ secrets.VIDEO_REMOTO_SRT_SENHA }}'
             gravar_video_se_ausente() {
                 if ! grep -q "^$1=." "$API_ENV"; then
                     if [ -z "$2" ]; then
@@ -139,6 +140,7 @@ jobs:
             gravar_video_se_ausente VIDEO_REMOTO_VPS_IP "$VIDEO_IP"
             gravar_video_se_ausente VIDEO_REMOTO_INGEST "$VIDEO_INGEST"
             gravar_video_se_ausente VIDEO_REMOTO_WHEP_BASE "$VIDEO_WHEP"
+            gravar_video_se_ausente VIDEO_REMOTO_SRT_SENHA "$VIDEO_SRT_SENHA"
             gravar_video_se_ausente VIDEO_REMOTO_API "http://video-remoto:9997"
             gravar_video_se_ausente VIDEO_REMOTO_API_USUARIO "api"
 

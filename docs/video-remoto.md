@@ -1,98 +1,122 @@
 # Vídeo ao vivo pela internet (servidor de mídia na VPS)
 
-**Para quem é:** quem vai subir o serviço na VPS e configurar o PC do evento.
-**Estado:** implementado e testado localmente (agente, API, painel, MediaMTX real e Chromium). **Não está no ar.**
+**Para quem é:** quem mantém o serviço na VPS e configura o PC do evento.
+**Estado:** no ar desde 30/11/2026 (deploy d80a67a). Transporte criptografado (SRT + RTSPS) nesta versão.
 
 ## Como funciona
 
 1. Quem está fora do evento abre a câmera em tela grande no painel.
 2. A API (`GET /api/cameras/:id/video-remoto`) manda o PC do evento publicar o **sub-stream** daquela câmera
-   (copiado do go2rtc, sem recodificar, sem áudio) no servidor de mídia da VPS.
+   (copiado do go2rtc, sem recodificar, sem áudio) no servidor de mídia da VPS, com uma **credencial nova**
+   que vale 2 minutos.
 3. O painel toca o vídeo por WebRTC (WHEP) direto do servidor de mídia. O PC do evento só faz **conexão de saída**.
 4. Quem para de olhar por 90 s faz a publicação parar. O PC também para sozinho se não receber renovação em 120 s.
 
+### Transporte do PC do evento até a VPS (sempre criptografado)
+
+| Ordem | Protocolo | Porta | Por quê |
+|---|---|---|---|
+| 1 | **SRT** com AES-256 (passphrase) | 8890/udp | Retransmite o que se perde e descarta o que chega tarde: não acumula atraso com banda apertada. |
+| 2 | **RTSPS** (TLS) | 8322/tcp | Reserva quando a rede do contratante bloqueia UDP. O agente só aceita o certificado deste servidor. |
+
+O RTSP sem criptografia está **desligado**. Se o SRT não conectar nos primeiros 8 s, o agente passa para RTSPS e,
+por 10 minutos, as próximas câmeras já começam pelo RTSPS.
+
 Limites: só a câmera em **tela grande** vai ao vivo pela internet; as miniaturas continuam em imagem
-(1 a cada 2 s). Até **16 câmeras** podem ser publicadas ao mesmo tempo (`VIDEO_REMOTO_MAX`), mas cada uma usa
-banda de **envio** do evento (sub-stream, ~0,3 a 1 Mbit/s, conferir no evento).
+(1 a cada 2 s). Até **16 câmeras** ao mesmo tempo (`VIDEO_REMOTO_MAX`), cada uma usando banda de **envio**
+do evento (sub-stream, ~0,3 a 1 Mbit/s, conferir no evento).
 
 ## Peças
 
 | Peça | Arquivo | Função |
 |---|---|---|
-| Publicador (PC do evento) | `backend/agent-local/src/videoRemoto.js` | ffmpeg por câmera, limite, prazo |
+| Publicador (PC do evento) | `backend/agent-local/src/videoRemoto.js` | ffmpeg por câmera; SRT → RTSPS; parada limpa; limite e prazo |
 | Comandos do agente | `backend/agent-local/src/agent.js` | `video_remoto_publicar`, `_parar`, `_status` |
-| Tokens e autorização | `backend/api-nodejs/src/services/videoRemotoToken.js` | HMAC por câmera; decisão do MediaMTX |
-| Sessão (quem pede) | `backend/api-nodejs/src/services/videoRemotoSessao.js` | publica, espera pronto, varre inativos |
+| Credenciais e autorização | `backend/api-nodejs/src/services/videoRemotoToken.js` | credencial de publicação por sessão; token de reprodução |
+| Sessão (quem pede) | `backend/api-nodejs/src/services/videoRemotoSessao.js` | monta os destinos, espera pronto, varre inativos |
 | Rota de autorização (interna) | `backend/api-nodejs/src/modules/system/videoRemoto.routes.js` | `POST /api/video-remoto/auth` |
-| Servidor de mídia | `infra/video-remoto/mediamtx.yml` (modelo) + `gerar-config.js` | MediaMTX 1.21.4 |
+| Servidor de mídia | `infra/video-remoto/mediamtx.yml` (modelo), `gerar-config.js`, `preparar.sh` | MediaMTX 1.21.4 |
 | Gateway | `gateway/nginx.conf` | `video.nzt.app.br` (só WHEP); `/api/video-remoto/auth` → 404 no painel |
-| Compose | `docker-compose.yml` | serviços `video-remoto-config` e `video-remoto` |
+| Compose | `docker-compose.yml` | `video-remoto-config` (gera config e certificado) e `video-remoto` |
+| Deploy | `deploy.sh`, `.github/workflows/deploy.yml` | sobe o servidor de mídia; grava as variáveis no `.env` |
 | Painel | `components/cameras/CameraVideo.jsx`, `utils/videoRemoto.js` | WHEP na tela grande; cai para imagem |
 
-## Variáveis (`backend/api-nodejs/.env`)
+## Variáveis
 
-Esse arquivo é lido pela API e pelo serviço de configuração do servidor de mídia.
+Ficam nos **segredos do GitHub** (Settings → Secrets and variables → Actions). O deploy grava cada uma em
+`backend/api-nodejs/.env` na VPS se a linha não existir. Para **trocar** um valor: mudar o segredo no GitHub,
+apagar a linha no `.env` da VPS e fazer um deploy.
 
-| Variável | Exemplo / regra |
+| Segredo / variável | Regra |
 |---|---|
 | `VIDEO_REMOTO_SEGREDO` | 32+ caracteres aleatórios. Sem ele, **nada** é permitido (nem publicar, nem assistir). |
 | `VIDEO_REMOTO_API_SENHA` | 24 a 128 caracteres `[A-Za-z0-9_-]`. Senha da API de status do MediaMTX. |
-| `VIDEO_REMOTO_VPS_IP` | IP público da VPS (anunciado aos navegadores). |
-| `VIDEO_REMOTO_INGEST` | `host:8554`, o endereço que o PC do evento alcança (IP da VPS). |
+| `VIDEO_REMOTO_SRT_SENHA` | 10 a 79 caracteres `[A-Za-z0-9_-]`. Passphrase AES do SRT. |
+| `VIDEO_REMOTO_VPS_IP` | IP público da VPS (anunciado aos navegadores e gravado no certificado do RTSPS). |
+| `VIDEO_REMOTO_INGEST` | Host que o PC do evento alcança (IP da VPS). Uma porta no fim (valor antigo `:8554`) é ignorada. |
 | `VIDEO_REMOTO_WHEP_BASE` | `https://video.nzt.app.br` |
-| `VIDEO_REMOTO_API` | `http://video-remoto:9997` (rede interna do Docker) |
-| `VIDEO_REMOTO_API_USUARIO` | `api` (opcional) |
+| `VIDEO_REMOTO_API`, `VIDEO_REMOTO_API_USUARIO` | Fixos, gravados pelo deploy (`http://video-remoto:9997`, `api`). |
 
-No PC do evento, opcional: `VIDEO_REMOTO_MAX` (padrão 16).
+Opcionais na API: `VIDEO_REMOTO_SRT_PORTA` (8890), `VIDEO_REMOTO_RTSPS_PORTA` (8322),
+`VIDEO_REMOTO_SRT_LATENCIA_MS` (300), `VIDEO_REMOTO_CA_ARQ` (`/video-remoto/server.crt`).
+No PC do evento, opcional: `VIDEO_REMOTO_MAX` (padrão 16). O PC não precisa de outra variável: destino,
+credencial e certificado vêm da API a cada pedido.
 
-Gerar segredos: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
+## Certificado do RTSPS
 
-## Antes de subir (ações fora do código)
+`preparar.sh` gera um certificado próprio (EC P-256, 10 anos, SAN = IP da VPS) na primeira vez, e de novo se o
+IP mudar. A chave privada fica só no volume `video_remoto_cfg` (servidor de mídia). A parte pública vai para o
+volume `video_remoto_pub`, que a API monta somente leitura e manda ao agente; o agente grava em
+`backend/agent-local/.video-remoto-ca.pem` e o ffmpeg só aceita esse certificado (`-tls_verify 1 -ca_file`).
+Para trocar o certificado: apagar os volumes `video_remoto_cfg` e `video_remoto_pub` e fazer um deploy.
 
-1. **DNS (Cloudflare):** registro `video.nzt.app.br` → IP da VPS, **proxied** (nuvem laranja). Só a sinalização HTTP passa
-   pela Cloudflare; o vídeo UDP/TCP 8189 vai direto ao IP da VPS.
-2. **Firewall da VPS:** liberar `8554/tcp` (ingestão) e `8189/tcp` e `8189/udp` (mídia). O Docker ignora o UFW para
-   portas publicadas: a proteção é a autenticação, não o firewall (ver riscos).
-3. **Variáveis:** preencher as seis de cima em `backend/api-nodejs/.env` na VPS.
-4. **Deploy:** só depois da sua aprovação (protocolo `/deploy`). Migrations: nenhuma.
-5. **PC do evento:** reiniciar `ligar-ia-facial.bat` para pegar o agente novo, e configurar `VIDEO_REMOTO_INGEST` igual à VPS.
+## Infraestrutura
 
-## Verificação depois do deploy
+- **DNS (Cloudflare):** `video.nzt.app.br` → IP da VPS, proxied. Só a sinalização HTTP passa pela Cloudflare.
+- **Firewall da VPS (Hostinger, `nzt-firewall`):** 22, 80, 443, `8890/udp`, `8322/tcp`, `8189/tcp`, `8189/udp`.
+  A `8554/tcp` (RTSP sem criptografia) foi fechada.
+
+## Verificação
 
 - `docker compose ps`: `video-remoto` Up; `video-remoto-config` Exited (0).
-- Abrir uma câmera em tela grande de **fora** da rede do evento: deve aparecer "Ao vivo pela internet".
-- `https://video.nzt.app.br/evXXX-camYYY/whep` sem token → 401 (nunca 200 sem token).
-- `https://painel.nzt.app.br/api/video-remoto/auth` → **404**.
-- Medir o atraso no celular fora da rede do evento e a banda de envio do evento.
+- Log do `video-remoto`: `[RTSPS] started ... :8322` e `[SRT] started ... :8890`; sem listener em 8554.
+- `openssl s_client -connect <IP>:8322` mostra o certificado `CN=nzt-video-remoto` com o IP da VPS.
+- `https://video.nzt.app.br/evXXX-camYYY/whep` sem token → 401; `https://painel.nzt.app.br/api/video-remoto/auth` → 404.
+- No painel, fora da rede do evento: câmera em tela grande mostra "Ao vivo pela internet".
 
-## Riscos conhecidos (ler antes de usar com pessoas reais)
+## Riscos que continuam
 
-- 🔴 **Ingestão em RTSP sem criptografia** (TCP 8554). O vídeo atravessa a internet do evento sem TLS. A senha de
-  publicação vale só para aquela câmera e é derivada do segredo, mas o **vídeo** fica exposto no trajeto.
-  Correção recomendada: RTSPS (TLS) no MediaMTX, com certificado da VPS. Pendência.
-- 🔴 **Porta de ingestão aberta na internet.** Qualquer um pode tentar publicar; só entra quem tem a senha derivada
-  do segredo. O servidor de mídia não limita tentativas (o gateway limita só HTTP).
+- 🟡 **A passphrase do SRT é a mesma para todos os eventos.** Quem tiver acesso a um PC de evento pode
+  ler a passphrase; para decifrar o vídeo de outro evento ainda precisaria capturar o tráfego daquela rede.
+  Trocar a passphrase (segredo no GitHub) depois de um PC sair de controle.
+- 🟡 **O `streamid` do SRT (com a credencial de publicação) vai sem criptografia no início da conexão.**
+  A credencial vale 2 minutos e o servidor não aceita um segundo publicador no mesmo caminho, então quem a
+  capturar não derruba nem substitui a câmera que está no ar.
 - 🟡 **Log do gateway:** o token da reprodução vai na URL. O log de acesso dessa rota está desligado; a Cloudflare
-  pode registrar a URL (fora do nosso controle).
+  pode registrar a URL.
 - 🟡 **Banda:** sem limite de bitrate no PC (cópia sem recodificar). Quem define o número de câmeras é a banda de envio.
-- 🟡 **Sem TURN:** se o navegador não alcançar UDP/TCP 8189 da VPS (rede corporativa com bloqueio), não há vídeo.
+- 🟡 **Sem TURN:** se o navegador não alcançar a porta 8189 da VPS (rede corporativa com bloqueio), não há vídeo.
 - 🟡 **Overlay de IA** (caixas) não aparece no vídeo ao vivo pela internet.
 - 🟢 Nada é gravado na VPS; o servidor só repassa.
 
 ## Testes feitos (30/11/2026)
 
-- Agente: `npm test` em `backend/agent-local`: 42 passando (inclui publicação, limite, prazo, senha fora do log).
-- API: `npx jest`: 812 passando, inclui `videoRemoto.test.js` (16 casos).
-- Painel: `vite build` ok.
-- MediaMTX 1.21.4 real (local): publicação com senha certa entra (H.264, 1280×720); senha errada e anônimo são
-  recusados; WHEP sem token 401; com token válido a autorização passa; API de status com senha certa 200, errada 401.
-- Navegador Chromium real (localhost): WHEP 201, vídeo tocando a 15 fps, buffer de recepção ~8 ms.
-  **Isso não mede a internet real**: o atraso fora do evento precisa ser medido no próprio evento.
-- Não testado: gateway nginx (sem Docker aqui), VPS, DNS, rede real do evento, celular fora da rede.
+- Agente: `npm test` em `backend/agent-local`: 45 passando (SRT → RTSPS, memória da falha do SRT, parada limpa,
+  certificado, máscara de senha/streamid/passphrase).
+- API: `npx jest` (suíte completa), inclui `videoRemoto.test.js` (20 casos: credencial por sessão, adulteração,
+  destinos, certificado).
+- `preparar.sh` no `node:24-alpine` real: gera, mantém, gera de novo com IP novo, recusa sem passphrase.
+- Integração local com MediaMTX 1.21.4 real, sessão real da API, publicador real do agente e ffmpeg:
+  - SRT: pronto em 4,1 s; 75 s publicando com renovações (um único ffmpeg); parada limpa libera o caminho
+    na hora; republicação 4,7 s depois.
+  - UDP bloqueado: SRT falha, cai para RTSPS com o certificado conferido, pronto em 9,2 s.
+  - Servidor recusa: passphrase errada, sem passphrase, credencial errada, RTSPS com certificado falso.
+  - RTSP sem criptografia: porta fechada.
+  - Chromium real assistindo o vídeo vindo por SRT: 1280×720, 15 fps, 0 pacotes perdidos, buffer ~9 ms.
+- **Não medido:** atraso e perda pela internet real do evento. Medir no primeiro evento.
 
-## Achados durante os testes (já corrigidos)
+## Histórico
 
-- MediaMTX **não substitui `${VAR}` no YAML** e não aplica `MTX_AUTHINTERNALUSERS` como lista. Por isso o modelo é
-  renderizado por `gerar-config.js`, que falha se faltar variável.
-- Com `authMethod: internal` o MediaMTX nunca chama a API de autorização. Usa-se `authMethod: http`.
-- Usuário anônimo com permissões internas contornaria a API. A lista interna tem só `any`, sem permissões.
+- 30/11/2026 (85821c6, d80a67a): primeira versão, ingestão em RTSP/TCP sem criptografia, senha fixa por câmera.
+- 30/11/2026 (esta versão): SRT com AES-256 + RTSPS com certificado conferido; credencial por sessão (2 min);
+  sem segundo publicador; parada limpa; 8189/udp publicada no compose (antes só TCP).

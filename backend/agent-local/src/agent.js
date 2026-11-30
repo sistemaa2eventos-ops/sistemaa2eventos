@@ -236,8 +236,9 @@ const handlers = {
      * Publicação remota (internet): sobe o sub-stream da câmera para o servidor de mídia da VPS enquanto
      * a API renova o pedido (ttl_ms). Sem renovação, para sozinho. Limite: VIDEO_REMOTO_MAX (padrão 16).
      */
-    async video_remoto_publicar({ camera_id, url_destino, ttl_ms }) {
-        return publicadorRemoto.publicar({ camera_id, url_destino, ttlMs: ttl_ms });
+    async video_remoto_publicar({ camera_id, destinos, url_destino, ttl_ms }) {
+        // destinos: SRT e RTSPS (API nova); url_destino: RTSP da API antiga, só até o deploy
+        return publicadorRemoto.publicar({ camera_id, destinos, url_destino, ttlMs: ttl_ms });
     },
 
     async video_remoto_parar({ camera_id }) {
