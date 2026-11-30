@@ -27,6 +27,7 @@ import {
     ReplayRounded as RetryIcon,
     SaveAlt as SaveIcon,
     Cameraswitch as SwitchCameraIcon,
+    AddAPhoto as AddAPhotoIcon,
 } from '@mui/icons-material';
 import { FaceValidator } from '../../utils/FaceValidator';
 import FaceCropper from './FaceCropper';
@@ -285,14 +286,23 @@ const PhotoCapture = ({ onPhotoCaptured, initialPhoto, modoDocumento = false, au
             setDevices(cams);
             setSelectedDeviceId(prev => {
                 if (prev && cams.some(c => c.deviceId === prev)) return prev;
-                // Prioriza webcam física se houver câmera virtual (ex: OBS) desligada
-                const fisica = cams.find(c => !/obs|virtual/i.test(c.label || ''));
-                return (fisica || cams[0])?.deviceId || '';
+                // Descarta câmeras virtuais desligadas (ex: OBS)
+                const fisicas = cams.filter(c => !/obs|virtual/i.test(c.label || ''));
+                const lista = fisicas.length > 0 ? fisicas : cams;
+                if (modoDocumento) {
+                    const traseira = lista.find(c => /back|traseira|environment/i.test(c.label || ''));
+                    return (traseira || lista[0])?.deviceId || '';
+                } else {
+                    // Para selfie / biometria: prioriza frontal normal (evita ultra-wide que fica preta no iOS)
+                    const frontalNormal = lista.find(c => /front|frontal/i.test(c.label || '') && !/ultra|wide|grande|0\.5/i.test(c.label || ''));
+                    const qualquerFrontal = lista.find(c => /front|frontal/i.test(c.label || ''));
+                    return (frontalNormal || qualquerFrontal || lista[0])?.deviceId || '';
+                }
             });
         } catch {
             // ignorar erro de enumeração
         }
-    }, []);
+    }, [modoDocumento]);
 
     useEffect(() => {
         if (autoOpen) {
@@ -317,7 +327,7 @@ const PhotoCapture = ({ onPhotoCaptured, initialPhoto, modoDocumento = false, au
     const handleUserMediaError = (err) => {
         console.warn('Webcam erro:', err);
         if (!fallbackMode) {
-            // Fallback: remove restrições de resolução/deviceId e pede qualquer vídeo disponível no PC
+            // Fallback: remove restrições estritas de deviceId/resolução
             setFallbackMode(true);
             setSelectedDeviceId('');
             return;
@@ -341,20 +351,25 @@ const PhotoCapture = ({ onPhotoCaptured, initialPhoto, modoDocumento = false, au
     };
 
     const videoConstraints = React.useMemo(() => {
-        if (fallbackMode) return true;
+        if (fallbackMode) {
+            return {
+                facingMode: { ideal: modoDocumento ? 'environment' : 'user' }
+            };
+        }
         const idealW = modoDocumento ? 1280 : 640;
         const idealH = modoDocumento ? 720 : 480;
         if (selectedDeviceId) {
             return {
-                deviceId: { exact: selectedDeviceId },
+                deviceId: { ideal: selectedDeviceId },
                 width: { ideal: idealW },
-                height: { ideal: idealH }
+                height: { ideal: idealH },
+                facingMode: { ideal: modoDocumento ? 'environment' : 'user' }
             };
         }
         return {
             width: { ideal: idealW },
             height: { ideal: idealH },
-            facingMode: modoDocumento ? 'environment' : 'user'
+            facingMode: { ideal: modoDocumento ? 'environment' : 'user' }
         };
     }, [fallbackMode, selectedDeviceId, modoDocumento]);
 
@@ -400,7 +415,7 @@ const PhotoCapture = ({ onPhotoCaptured, initialPhoto, modoDocumento = false, au
     };
 
     const handleFileUpload = (e) => {
-        const file = e.target.files[0];
+        const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
@@ -414,6 +429,7 @@ const PhotoCapture = ({ onPhotoCaptured, initialPhoto, modoDocumento = false, au
             setCropperOpen(true);
         };
         reader.readAsDataURL(file);
+        e.target.value = '';
     };
 
     const handleCropComplete = async (croppedImage) => {
@@ -476,6 +492,8 @@ const PhotoCapture = ({ onPhotoCaptured, initialPhoto, modoDocumento = false, au
                             audio={false}
                             ref={webcamRef}
                             mirrored={!modoDocumento}
+                            playsInline
+                            muted
                             screenshotFormat="image/jpeg"
                             screenshotQuality={0.92}
                             forceScreenshotSourceSize={true}
@@ -507,9 +525,21 @@ const PhotoCapture = ({ onPhotoCaptured, initialPhoto, modoDocumento = false, au
                                 <Typography variant="caption" sx={{ color: '#FF8A80', lineHeight: 1.4 }}>
                                     {cameraError}
                                 </Typography>
-                                <Button size="small" variant="outlined" onClick={abrirCamera} sx={{ color: cores.primaria, borderColor: cores.primaria, fontSize: '0.75rem' }}>
-                                    Tentar novamente
-                                </Button>
+                                <Stack direction="row" spacing={1} flexWrap="wrap" justifyContent="center" sx={{ mt: 1, gap: 1 }}>
+                                    <Button size="small" variant="outlined" onClick={abrirCamera} sx={{ color: cores.primaria, borderColor: cores.primaria, fontSize: '0.75rem' }}>
+                                        Tentar novamente
+                                    </Button>
+                                    <Button size="small" variant="contained" component="label" sx={{ bgcolor: cores.primaria, color: '#000', fontSize: '0.75rem', fontWeight: 700, '&:hover': { bgcolor: tom(cores.primaria, 0.85) } }}>
+                                        Câmera do celular
+                                        <input
+                                            type="file"
+                                            hidden
+                                            accept="image/*"
+                                            capture={modoDocumento ? 'environment' : 'user'}
+                                            onChange={handleFileUpload}
+                                        />
+                                    </Button>
+                                </Stack>
                             </Box>
                         )}
                     </>
@@ -642,6 +672,29 @@ const PhotoCapture = ({ onPhotoCaptured, initialPhoto, modoDocumento = false, au
                         )}
                     </>
                 )}
+
+                {/* Disparo direto com a câmera nativa do aparelho */}
+                <Tooltip title="Tirar foto com câmera do celular ou tablet" placement="bottom">
+                    <IconButton
+                        component="label"
+                        size="medium"
+                        sx={{
+                            color: cores.primaria,
+                            bgcolor: tom(cores.primaria, 0.08),
+                            border: '1px solid rgba(0,212,255,0.25)',
+                            '&:hover': { bgcolor: tom(cores.primaria, 0.16) },
+                        }}
+                    >
+                        <input
+                            type="file"
+                            hidden
+                            accept="image/*"
+                            capture={modoDocumento ? 'environment' : 'user'}
+                            onChange={handleFileUpload}
+                        />
+                        <AddAPhotoIcon />
+                    </IconButton>
+                </Tooltip>
 
                 <Tooltip title="Enviar arquivo" placement="bottom">
                     <IconButton

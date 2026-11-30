@@ -22,16 +22,19 @@ const mensagemErro = (err) => {
     const nome = err?.name || '';
     const texto = String(err?.message || err || '');
     if (nome === 'NotAllowedError' || /permission|denied/i.test(texto)) {
-        return 'A câmera foi bloqueada. Libere o acesso à câmera para este site nas configurações do navegador e tente de novo.';
+        return 'Acesso à câmera bloqueado. Libere a permissão de câmera para este site nas configurações do navegador ou aparelho e tente novamente.';
     }
     if (nome === 'NotFoundError' || /not found|no camera|requested device/i.test(texto)) {
         return 'Nenhuma câmera encontrada neste aparelho.';
     }
     if (nome === 'NotReadableError' || /in use|could not start/i.test(texto)) {
-        return 'A câmera está em uso por outro app. Feche-o e tente de novo.';
+        return 'A câmera está em uso por outro aplicativo ou falhou ao inicializar. Feche outros apps e tente novamente.';
+    }
+    if (nome === 'OverconstrainedError' || /overconstrained/i.test(texto)) {
+        return 'A câmera selecionada não suporta a resolução configurada. Tente alternar para a outra câmera.';
     }
     if (typeof window !== 'undefined' && !window.isSecureContext) {
-        return 'A câmera só funciona com o painel aberto em https.';
+        return 'A câmera só funciona em conexão segura (HTTPS ou localhost).';
     }
     return `Não foi possível abrir a câmera (${texto || 'erro desconhecido'}).`;
 };
@@ -62,35 +65,56 @@ const AreaLeitura = ({ frontal, onLeitura, onErro }) => {
         let ativo = true;
         let falhou = false;
 
-        const inicio = leitor.start(
-            { facingMode: frontal ? 'user' : 'environment' },
-            {
-                fps: 15,
-                // Quadro de mira amplo para acomodar tanto QR Code quanto Código de Barras de pulseiras
-                qrbox: (largura, altura) => {
-                    const w = Math.max(180, Math.floor(largura * 0.82));
-                    const h = Math.max(140, Math.floor(Math.min(largura, altura) * 0.6));
-                    return { width: w, height: h };
+        const qrBoxConfig = (largura, altura) => {
+            const w = Math.max(180, Math.floor(largura * 0.82));
+            const h = Math.max(140, Math.floor(Math.min(largura, altura) * 0.6));
+            return { width: w, height: h };
+        };
+
+        const aoDetectar = (texto) => {
+            if (lido) return;
+            const limpo = String(texto || '').trim();
+            if (limpo.length < TAMANHO_MINIMO_CODIGO) return;
+            lido = true;
+            leituraRef.current(limpo);
+        };
+
+        const inicio = (async () => {
+            try {
+                await leitor.start(
+                    { facingMode: frontal ? 'user' : 'environment' },
+                    { fps: 15, qrbox: qrBoxConfig },
+                    aoDetectar,
+                    () => {}
+                );
+                if (ativo) setAbrindo(false);
+            } catch (errInicial) {
+                // Fallback: enumera câmeras físicas e conecta diretamente pelo deviceId
+                try {
+                    const cameras = await Html5Qrcode.getCameras();
+                    if (cameras && cameras.length > 0) {
+                        const camAlvo = frontal
+                            ? (cameras.find(c => /front|frontal|user/i.test(c.label)) || cameras[0])
+                            : (cameras.find(c => /back|traseira|environment/i.test(c.label)) || cameras[0]);
+                        await leitor.start(
+                            camAlvo.id,
+                            { fps: 15, qrbox: qrBoxConfig },
+                            aoDetectar,
+                            () => {}
+                        );
+                        if (ativo) setAbrindo(false);
+                        return;
+                    }
+                } catch {
+                    // Mantém erro inicial
                 }
-            },
-            (texto) => {
-                if (lido) return;
-                const limpo = String(texto || '').trim();
-                if (limpo.length < TAMANHO_MINIMO_CODIGO) return; // ignora e segue lendo
-                lido = true;
-                leituraRef.current(limpo);
-            },
-            () => {}
-        ).then(() => {
-            if (ativo) setAbrindo(false);
-        }).catch((err) => {
-            falhou = true;
-            if (ativo) erroRef.current(mensagemErro(err));
-        });
+                falhou = true;
+                if (ativo) erroRef.current(mensagemErro(errInicial));
+            }
+        })();
 
         return () => {
             ativo = false;
-            // Espera a câmera terminar de abrir antes de desligar, senão ela fica acesa
             inicio
                 .then(() => (falhou ? null : leitor.stop()))
                 .catch(() => {})

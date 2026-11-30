@@ -359,15 +359,16 @@ const Empresas = () => {
     {
       id: 'acoes',
       label: 'Ações',
-      minWidth: 150,
+      minWidth: 260,
       align: 'center',
       format: (value, row) => (
-        <Stack direction="row" spacing={1} justifyContent="center">
+        <Stack direction="row" spacing={0.75} flexWrap="wrap" justifyContent="center" alignItems="center" sx={{ gap: 0.5 }}>
           <IconButton
             size="small"
             onClick={() => handleGerarConvite(row)}
             sx={acaoTabela}
             title="Gerar convite de cadastro"
+            aria-label="Gerar convite de cadastro"
           >
             <LinkIcon fontSize="small" />
           </IconButton>
@@ -376,6 +377,7 @@ const Empresas = () => {
             onClick={() => handleOpenDocsEmpresa(row)}
             sx={acaoTabela}
             title="Documentos da empresa (upload ou câmera)"
+            aria-label="Documentos da empresa"
           >
             <FileIcon fontSize="small" />
           </IconButton>
@@ -414,6 +416,7 @@ const Empresas = () => {
             }}
             sx={acaoTabela}
             title="Gerenciar cotas diárias"
+            aria-label="Gerenciar cotas diárias"
           >
             <QuotaIcon fontSize="small" />
           </IconButton>
@@ -423,7 +426,8 @@ const Empresas = () => {
                 size="small"
                 onClick={() => handleOpenEdit(row)}
                 sx={acaoTabela}
-                title="Editar"
+                title="Editar empresa"
+                aria-label="Editar empresa"
               >
                 <EditIcon fontSize="small" />
               </IconButton>
@@ -434,7 +438,8 @@ const Empresas = () => {
                     setOpenDeleteConfirm(true);
                 }}
                 sx={acaoTabelaPerigo}
-                title="Excluir"
+                title="Excluir empresa"
+                aria-label="Excluir empresa"
               >
                 <DeleteIcon fontSize="small" />
               </IconButton>

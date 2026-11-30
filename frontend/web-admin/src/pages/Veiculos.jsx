@@ -451,17 +451,27 @@ const Veiculos = () => {
     const startCamera = async () => {
         try {
             setCameraActive(true);
-            const stream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
-            });
+            let stream;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+                });
+            } catch {
+                // Fallback para qualquer vídeo se a restrição falhar
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            }
             if (videoRef.current) {
                 videoRef.current.srcObject = stream;
-                videoRef.current.play();
+                videoRef.current.muted = true;
+                await videoRef.current.play().catch(e => console.warn('Erro play vídeo:', e));
             }
         } catch (err) {
             console.error('Erro ao acessar câmera:', err);
             setCameraActive(false);
-            enqueueSnackbar('Câmera indisponível. Você pode anexar uma foto.', { variant: 'warning' });
+            const msg = err?.name === 'NotAllowedError'
+                ? 'Permissão de câmera negada. Autorize a câmera nas permissões do navegador ou tire foto pelo botão "Câmera do celular".'
+                : 'Câmera ao vivo não disponível. Você pode tirar a foto direto pelo botão "Câmera do celular" ou anexar.';
+            enqueueSnackbar(msg, { variant: 'warning' });
         }
     };
 
@@ -498,6 +508,7 @@ const Veiculos = () => {
                 stopCamera();
             };
             reader.readAsDataURL(file);
+            e.target.value = '';
         }
     };
 
@@ -538,6 +549,11 @@ const Veiculos = () => {
                 recognition.onerror = (event) => {
                     console.error('Speech recognition error:', event.error);
                     setIsRecording(false);
+                    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                        enqueueSnackbar('Permissão de microfone negada. Autorize o microfone nas permissões do site no navegador.', { variant: 'warning' });
+                    } else if (event.error !== 'no-speech') {
+                        enqueueSnackbar(`Aviso de áudio: ${event.error}`, { variant: 'info' });
+                    }
                 };
 
                 recognition.onend = () => {
@@ -1555,7 +1571,7 @@ const Veiculos = () => {
                             </>
                         ) : cameraActive ? (
                             <>
-                                <video ref={videoRef} autoPlay playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                 <Stack direction="row" spacing={1} sx={{ position: 'absolute', bottom: 10 }}>
                                     <Button
                                         variant="contained"
@@ -1577,28 +1593,37 @@ const Veiculos = () => {
                                 </Stack>
                             </>
                         ) : (
-                            <Stack spacing={1.5} alignItems="center">
+                            <Stack spacing={1.5} alignItems="center" sx={{ px: 2 }}>
                                 <CameraIcon sx={{ fontSize: 44, color: cores.primaria, opacity: 0.7 }} />
                                 <Typography variant="body2" sx={{ color: 'text.secondary', textAlign: 'center' }}>
                                     Tire uma foto ao vivo no portão ou anexe da galeria
                                 </Typography>
-                                <Stack direction="row" spacing={1.5}>
+                                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ width: { xs: '100%', sm: 'auto' }, maxWidth: 360 }}>
                                     <Button
                                         variant="contained"
                                         size="small"
+                                        component="label"
                                         startIcon={<PhotoCameraIcon />}
-                                        onClick={startCamera}
-                                        sx={{ height: 34, borderRadius: '8px', background: 'linear-gradient(45deg, #00D4FF, #00D4FF)', color: '#000000', fontWeight: 700 }}
+                                        sx={{ height: 36, borderRadius: '8px', background: 'linear-gradient(45deg, #00D4FF, #00D4FF)', color: '#000000', fontWeight: 700 }}
                                     >
-                                        Abrir câmera
+                                        Câmera do celular
+                                        <input type="file" accept="image/*" capture="environment" hidden onChange={handleFileUpload} />
+                                    </Button>
+                                    <Button
+                                        variant="outlined"
+                                        size="small"
+                                        onClick={startCamera}
+                                        sx={{ height: 36, borderRadius: '8px', borderColor: tom(cores.primaria, 0.4), color: cores.primaria }}
+                                    >
+                                        Câmera ao vivo
                                     </Button>
                                     <Button
                                         variant="outlined"
                                         size="small"
                                         component="label"
-                                        sx={{ height: 34, borderRadius: '8px', borderColor: tom(cores.primaria, 0.4), color: cores.primaria }}
+                                        sx={{ height: 36, borderRadius: '8px', borderColor: 'rgba(255,255,255,0.2)', color: 'text.secondary' }}
                                     >
-                                        Anexar arquivo
+                                        Galeria
                                         <input type="file" accept="image/*" hidden onChange={handleFileUpload} />
                                     </Button>
                                 </Stack>
@@ -1608,8 +1633,14 @@ const Veiculos = () => {
 
                     {/* Campo de Texto com Transcrição por Áudio */}
                     <Box>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.8 }}>
-                            <Typography variant="caption" sx={{ color: tom(cores.primaria, 0.8), fontWeight: 700, letterSpacing: '1px', }}>
+                        <Stack
+                            direction={{ xs: 'column', sm: 'row' }}
+                            justifyContent="space-between"
+                            alignItems={{ xs: 'flex-start', sm: 'center' }}
+                            spacing={1}
+                            sx={{ mb: 1 }}
+                        >
+                            <Typography variant="caption" sx={{ color: tom(cores.primaria, 0.8), fontWeight: 700, letterSpacing: '1px' }}>
                                 Observação / Descrição da Vistoria
                             </Typography>
                             
@@ -1621,18 +1652,22 @@ const Veiculos = () => {
                                 startIcon={isRecording ? <MicOffIcon /> : <MicIcon />}
                                 onClick={handleToggleRecording}
                                 sx={{
-                                    height: 28,
-                                    minHeight: 28,
+                                    height: 'auto',
+                                    minHeight: 32,
+                                    whiteSpace: 'nowrap',
                                     fontSize: '0.75rem',
                                     fontWeight: 700,
-                                    borderRadius: '14px',
-                                    px: 1.5,
+                                    borderRadius: '16px',
+                                    px: 1.75,
+                                    py: 0.5,
+                                    alignSelf: { xs: 'stretch', sm: 'auto' },
+                                    justifyContent: 'center',
                                     borderColor: isRecording ? cores.erro : cores.primaria,
                                     color: isRecording ? cores.textoForte : cores.primaria,
                                     animation: isRecording ? 'pulse 1.5s infinite' : 'none',
                                     '@keyframes pulse': {
                                         '0%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255, 51, 102, 0.7)' },
-                                        '70%': { transform: 'scale(1.05)', boxShadow: '0 0 0 8px rgba(255, 51, 102, 0)' },
+                                        '70%': { transform: 'scale(1.03)', boxShadow: '0 0 0 8px rgba(255, 51, 102, 0)' },
                                         '100%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255, 51, 102, 0)' }
                                     }
                                 }}

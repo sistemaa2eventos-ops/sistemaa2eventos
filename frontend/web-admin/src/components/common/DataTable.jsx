@@ -225,9 +225,14 @@ const DataTable = ({
                         pt: 1,
                         borderTop: '1px solid rgba(255,255,255,0.08)',
                         display: 'flex',
-                        justifyContent: 'flex-end',
+                        justifyContent: 'center',
                         alignItems: 'center',
-                        '& .MuiStack-root': { width: '100%', justifyContent: 'space-around' }
+                        '& .MuiStack-root': {
+                          width: '100%',
+                          justifyContent: 'center',
+                          flexWrap: 'wrap',
+                          gap: 0.75
+                        }
                       }}
                     >
                       {typeof actionCol.format === 'function' ? actionCol.format(row[actionCol.id], row) : row[actionCol.id]}

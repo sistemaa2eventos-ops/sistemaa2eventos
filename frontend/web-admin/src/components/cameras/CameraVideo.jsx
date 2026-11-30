@@ -4,6 +4,7 @@ import { VideocamOff as SemVideoIcon, PauseCircleOutline as PausadoIcon } from '
 import api from '../../services/api';
 import { pedirIngressoCamera, urlComIngresso } from '../../utils/cameraMedia';
 import { visorDisponivel, tokenVisor, urlVisorMp4, urlVisorDeteccoes, esquecerToken, abrirWebrtcVisor } from '../../utils/visorLocal';
+import { pedirVideoRemoto, abrirWhep } from '../../utils/videoRemoto';
 import { cores, tom } from '../../styles/tokens';
 
 const IMAGEM_VAZIA = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
@@ -118,6 +119,57 @@ const CameraVideo = ({
     const modoImagem = modo === 'snapshot' || remoto;
     const intervaloImagem = remoto ? (qualidade === 'foco' ? 1000 : 2000) : intervaloSnapshotMs;
 
+    // Ao vivo pela internet (servidor de mídia da VPS): só a tela grande. Cada câmera ao vivo sobe do PC do
+    // evento para a VPS, então a grade de miniaturas continua em imagem (evita 16 envios de uma vez).
+    const aoVivoRemoto = ativo && remoto && modo === 'stream' && qualidade === 'foco';
+    const [whep, setWhep] = useState(null);       // resposta da API: { url, expira_em }
+    const whepRef = useRef(null);
+    const [whepFalhou, setWhepFalhou] = useState(false);
+    useEffect(() => {
+        if (!aoVivoRemoto) { whepRef.current = null; setWhep(null); return undefined; }
+        let cancelado = false;
+        let timer;
+        const pedir = async () => {
+            try {
+                const r = await pedirVideoRemoto(camId);
+                if (cancelado) return;
+                whepRef.current = r;
+                setWhep(r);
+                setWhepFalhou(false);
+                timer = setTimeout(pedir, 45000); // o token vale 5 min; renova antes
+            } catch {
+                if (cancelado) return;
+                setWhepFalhou(true); // cai para a imagem e tenta de novo
+                timer = setTimeout(pedir, 30000);
+            }
+        };
+        pedir();
+        return () => { cancelado = true; clearTimeout(timer); };
+    }, [aoVivoRemoto, camId]);
+    const viaWhep = aoVivoRemoto && !!whep && !whepFalhou;
+    useEffect(() => {
+        if (!viaWhep) return undefined;
+        let conexao = null;
+        let encerrado = false;
+        const el = midiaRef.current;
+        abrirWhep(whepRef.current?.url, (stream) => {
+            if (encerrado || !el) return;
+            el.srcObject = stream;
+            el.play?.().catch(() => { /* autoplay mudo: segue */ });
+        }).then((pc) => {
+            if (encerrado) { pc.close(); return; }
+            conexao = pc;
+            pc.addEventListener('connectionstatechange', () => {
+                if (!encerrado && (pc.connectionState === 'failed' || pc.connectionState === 'closed')) setWhepFalhou(true);
+            });
+        }).catch(() => { if (!encerrado) setWhepFalhou(true); });
+        return () => {
+            encerrado = true;
+            if (conexao) conexao.close();
+            if (el) el.srcObject = null;
+        };
+    }, [viaWhep, camId, qualidade, reconexao]);
+
     // Imagem: atualiza só enquanto aparece na tela (renovando o ingresso antes de vencer)
     useEffect(() => {
         if (!ativo || !modoImagem) return undefined;
@@ -154,7 +206,7 @@ const CameraVideo = ({
     const viaRtc = ativo && !erro && !!acesso?.ingresso && usarMp4 && visorDecidido && !!visorToken && !rtcFalhou;
 
     // Sair da tela/pausar/trocar de câmera: fecha a conexão na hora (cada conexão é um elemento próprio)
-    const chave = `${camId}:${qualidade}:${modo}:${viaRtc ? 'rtc' : usarMp4 ? 'mp4' : 'img'}:${reconexao}`;
+    const chave = `${camId}:${qualidade}:${modo}:${viaRtc ? 'rtc' : viaWhep ? 'whep' : usarMp4 ? 'mp4' : 'img'}:${reconexao}`;
 
     useEffect(() => {
         if (!viaRtc) return undefined;
@@ -258,6 +310,7 @@ const CameraVideo = ({
     if (ativo && !erro && acesso?.ingresso) {
         if (modo === 'stream' && !visorDecidido) src = null; // aguardando saber se o visor local responde (até 1,5 s)
         else if (viaRtc) src = null; // vídeo chega por srcObject (WebRTC)
+        else if (viaWhep) src = null; // ao vivo pela internet: também por srcObject
         else if (usarMp4) src = urlVisorMp4(camId, visorToken, qualidade); // reserva local quando o WebRTC não abre
         // Pela internet (ou modo imagem): uma imagem por vez, com a IA desenhada no servidor
         else src = urlComIngresso(camId, 'snapshot', acesso.ingresso, { annotate: anotarNoServidor, qualidade, t: quadro });
@@ -273,11 +326,11 @@ const CameraVideo = ({
             sx={{ position: 'relative', width: '100%', height: '100%', bgcolor: '#000000', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
         >
             <Box sx={{ position: 'absolute', inset: 0, transform, transformOrigin }}>
-                {(viaRtc || (src && usarMp4)) && (
+                {(viaRtc || viaWhep || (src && usarMp4)) && (
                     <video
                         key={chave}
                         ref={midiaRef}
-                        src={viaRtc ? undefined : src}
+                        src={viaRtc || viaWhep ? undefined : src}
                         autoPlay
                         muted
                         playsInline
@@ -323,13 +376,13 @@ const CameraVideo = ({
                     );
                 })}
             </Box>
-            {/* Pela internet não há vídeo ao vivo: avisa onde está o tempo real */}
+            {/* Pela internet: avisa se é ao vivo ou só imagem (a Central do PC do evento segue sendo o tempo real local) */}
             {carregou && remoto && qualidade === 'foco' && (
                 <Typography variant="caption" sx={{
                     position: 'absolute', left: 8, bottom: 8, px: 1, py: 0.25, borderRadius: 1, pointerEvents: 'none',
-                    bgcolor: 'rgba(0,0,0,0.65)', color: '#FFD400', fontWeight: 600, fontSize: '0.75rem'
+                    bgcolor: 'rgba(0,0,0,0.65)', color: viaWhep ? '#7CFF9B' : '#FFD400', fontWeight: 600, fontSize: '0.75rem'
                 }}>
-                    Pela internet: 1 imagem por segundo • tempo real na Central do PC do evento
+                    {viaWhep ? 'Ao vivo pela internet' : 'Pela internet: 1 imagem por segundo • tempo real na Central do PC do evento'}
                 </Typography>
             )}
             {ativo && !erro && !carregou && (
