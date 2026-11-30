@@ -211,6 +211,10 @@ trocar_servicos() {
     # containers legados de versões antigas, se ainda existirem
     docker rm -f a2_eventos_pg_edge a2_eventos_ai_worker 2> /dev/null || true
     docker-compose up -d --no-deps $SERVICOS_APP
+    # Servidor de mídia do vídeo pela internet (docs/video-remoto.md): gera a configuração a partir do .env
+    # e sobe o MediaMTX. Não faz parte de SERVICOS_APP; sem isso o nginx responde 502 em video.nzt.app.br.
+    docker-compose up -d --force-recreate video-remoto-config
+    docker-compose up -d video-remoto
 }
 
 # Espera os containers ficarem saudáveis e a API conseguir falar com banco e Redis
