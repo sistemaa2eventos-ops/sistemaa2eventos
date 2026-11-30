@@ -3,6 +3,7 @@ const logger = require('../../services/logger');
 const axios = require('axios');
 const emailService = require('../../services/emailService');
 const websocketService = require('../../services/websocketService');
+const watchlistFicha = require('./watchlistFicha');
 
 const CACHE_CPF_MS = 30000;
 
@@ -233,15 +234,24 @@ class WatchlistService {
                 snapshotUrl = await this.salvarSnapshotStorage(alertaId || `${contexto.evento_id}_${cpfLimpo}`, contexto.foto_capturada || contexto.face_crop);
             }
 
-            // 3. Montar objeto enriquecido de alerta
+            // 3. Ficha completa do alvo, igual venha de câmera, leitor ou fiscalização (cadastro, situação de
+            //    hoje, áreas, quem cadastrou na watchlist). Falha aqui não impede o alerta.
+            let ficha = null;
+            try {
+                ficha = await watchlistFicha.montarFicha(watchlistItem, { ...contexto, horario: dataHora });
+            } catch (err) {
+                logger.warn(`[Watchlist] ficha do alerta não montada: ${err.message}`);
+            }
+
+            // Objeto enriquecido de alerta (painel do admin master e e-mail)
             const alertaData = {
                 alerta_id: alertaId,
                 pessoa_id: contexto.pessoa_id || null,
-                nome: contexto.nome || watchlistItem.nome || 'Alvo Monitorado',
+                nome: ficha?.nome || contexto.nome || watchlistItem.nome || 'Alvo Monitorado',
                 cpf: watchlistItem.cpf || contexto.cpf || 'Não informado',
-                numero_pulseira: contexto.numero_pulseira || 'Sem pulseira vinculada',
-                funcao: contexto.funcao || 'Não informada',
-                empresa_nome: contexto.empresa_nome || 'Não informada',
+                numero_pulseira: ficha?.numero_pulseira || contexto.numero_pulseira || 'Sem pulseira vinculada',
+                funcao: ficha?.funcao || contexto.funcao || 'Não informada',
+                empresa_nome: ficha?.empresa || contexto.empresa_nome || 'Não informada',
                 area: contexto.area || 'Fiscalização Geral',
                 localizacao: contexto.localizacao || contexto.area || 'Área do Evento',
                 dispositivo: contexto.dispositivo || {
@@ -253,14 +263,15 @@ class WatchlistService {
                 motivo: watchlistItem.motivo || 'Alvo em monitoramento ativo',
                 nivel_alerta: watchlistItem.nivel_alerta || 'alto',
                 horario: dataHora,
-                foto_url: contexto.foto_url,
+                foto_url: ficha?.foto_url || contexto.foto_url,
                 foto_capturada: contexto.foto_capturada || snapshotUrl || null,
                 snapshot_url: snapshotUrl,
                 face_crop: contexto.face_crop || null
             };
 
-            // 4. Montar mensagem de texto formatada
-            const msgTexto = `🚨 <b>ALERTA DE SEGURANÇA: ALVO IDENTIFICADO</b>\n\n` +
+            // 4. Mensagem dos agentes de campo: legenda (vai com a foto) + ficha completa.
+            //    Sem ficha, vale o texto curto de antes.
+            const msgTexto =`🚨 <b>ALERTA DE SEGURANÇA: ALVO IDENTIFICADO</b>\n\n` +
                         `👤 <b>Nome:</b> ${alertaData.nome}\n` +
                         `🆔 <b>CPF:</b> ${alertaData.cpf}\n` +
                         `🏷️ <b>Pulseira:</b> ${alertaData.numero_pulseira}\n` +
@@ -271,6 +282,7 @@ class WatchlistService {
                         `⏰ <b>Horário:</b> ${dataHora}\n` +
                         `⚠️ <b>Motivo:</b> ${alertaData.motivo}\n` +
                         `🚨 <b>Nível de Risco:</b> ${(alertaData.nivel_alerta).toUpperCase()}`;
+            const mensagem = ficha ? watchlistFicha.mensagemTelegram(ficha) : { legenda: msgTexto, detalhes: null };
 
             // 5. Notificação em tempo real via WebSocket EXCLUSIVAMENTE para ADMIN MASTER (sala 'system_admin')
             // Operadores comuns do evento NUNCA recebem este alerta, preservando o sigilo total
@@ -310,7 +322,11 @@ class WatchlistService {
             // 6. Despacho das Notificações Externas em SEGUNDO PLANO (ASSÍNCRONO - NÃO TRAVA O SERVIDOR)
             setImmediate(async () => {
                 try {
-                    // Contatos ativos do evento (Telegram / WhatsApp)
+                    // Fotos como ARQUIVO (cena e cadastro): não dependem de link público do Storage
+                    const fotos = await watchlistFicha.fotosDoAlerta(contexto, ficha || {}).catch(() => []);
+                    const dadosEnvio = { ...alertaData, secoes: ficha ? watchlistFicha.secoes(ficha) : null, fotos };
+
+                    // Contatos ativos do evento (Telegram / WhatsApp / e-mail)
                     const { data: contatos } = await supabase
                         .from('watchlist_contatos')
                         .select('*')
@@ -319,7 +335,7 @@ class WatchlistService {
 
                     if (contatos && contatos.length > 0) {
                         for (const contato of contatos) {
-                            await this.enviarNotificacao(contato, msgTexto, alertaData).catch(e => logger.warn(`Falha contato: ${e.message}`));
+                            await this.enviarNotificacao(contato, mensagem, dadosEnvio).catch(e => logger.warn(`Falha contato: ${e.message}`));
                         }
                     }
 
@@ -339,10 +355,9 @@ class WatchlistService {
                     });
 
                     for (const email of emailDestinos) {
-                        await emailService.sendSecurityAlert(email, alertaData).catch(e => logger.warn(`Falha email admin: ${e.message}`));
+                        await emailService.sendSecurityAlert(email, dadosEnvio).catch(e => logger.warn(`Falha email admin: ${e.message}`));
                     }
 
-                    // Telegram Global se configurado (com envio de foto se disponível)
                     // Telegram Global se configurado (com envio de foto se disponível)
                     let tgToken = process.env.TELEGRAM_BOT_TOKEN;
                     let tgChatId = process.env.TELEGRAM_CHAT_ID;
@@ -361,28 +376,8 @@ class WatchlistService {
                     }
 
                     if (tgToken && tgChatId) {
-                        if (alertaData.snapshot_url) {
-                            try {
-                                await axios.post(`https://api.telegram.org/bot${tgToken}/sendPhoto`, {
-                                    chat_id: String(tgChatId).trim(),
-                                    photo: alertaData.snapshot_url,
-                                    caption: msgTexto.length > 1024 ? msgTexto.substring(0, 1020) + '...' : msgTexto,
-                                    parse_mode: 'HTML'
-                                }, { timeout: 6000 });
-                            } catch (tErr) {
-                                await axios.post(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
-                                    chat_id: String(tgChatId).trim(),
-                                    text: msgTexto,
-                                    parse_mode: 'HTML'
-                                }, { timeout: 4000 });
-                            }
-                        } else {
-                            await axios.post(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
-                                chat_id: String(tgChatId).trim(),
-                                text: msgTexto,
-                                parse_mode: 'HTML'
-                            }, { timeout: 4000 });
-                        }
+                        await this.enviarTelegram(tgToken, tgChatId, mensagem, fotos)
+                            .catch(e => logger.warn(`Falha Telegram global: ${e.message}`));
                     }
                 } catch (bgErr) {
                     logger.error('Erro no processamento em segundo plano de notificações:', bgErr);
@@ -436,7 +431,66 @@ class WatchlistService {
     /**
      * Envia notificação por canal externo (Telegram, WhatsApp ou E-mail)
      */
-    async enviarNotificacao(contato, mensagemTexto, alertaData = {}) {
+    /**
+     * Telegram: foto(s) como arquivo com a legenda curta e, em seguida, a ficha completa.
+     * Sem foto (ou se a foto falhar), vai só o texto. Duas fotos (cena e cadastro) vão num álbum.
+     * @param {{ legenda: string, detalhes: string|null }} mensagem HTML do Telegram
+     * @param {Array<{ nome: string, buffer: Buffer }>} fotos
+     */
+    async enviarTelegram(token, chatId, mensagem, fotos = []) {
+        const base = `https://api.telegram.org/bot${token}`;
+        const chat = String(chatId).trim();
+        const enviarTexto = (texto) => axios.post(`${base}/sendMessage`, { chat_id: chat, text: texto, parse_mode: 'HTML' }, { timeout: 6000 });
+        const arquivo = (f) => new Blob([f.buffer], { type: 'image/jpeg' });
+
+        let fotoEnviada = false;
+        const lista = (fotos || []).filter(f => f?.buffer?.length).slice(0, 10);
+        if (lista.length) {
+            try {
+                const form = new FormData();
+                form.append('chat_id', chat);
+                if (lista.length === 1) {
+                    form.append('photo', arquivo(lista[0]), lista[0].nome);
+                    form.append('caption', mensagem.legenda);
+                    form.append('parse_mode', 'HTML');
+                    await axios.post(`${base}/sendPhoto`, form, { timeout: 20000 });
+                } else {
+                    const media = lista.map((_, i) => ({
+                        type: 'photo',
+                        media: `attach://foto${i}`,
+                        ...(i === 0 ? { caption: mensagem.legenda, parse_mode: 'HTML' } : {})
+                    }));
+                    form.append('media', JSON.stringify(media));
+                    lista.forEach((f, i) => form.append(`foto${i}`, arquivo(f), f.nome));
+                    await axios.post(`${base}/sendMediaGroup`, form, { timeout: 20000 });
+                }
+                fotoEnviada = true;
+            } catch (err) {
+                // Sem o token no log: a descrição do Telegram ou a mensagem do axios não o contêm
+                logger.warn(`[Telegram] foto do alerta não enviada (${err.response?.data?.description || err.message}); segue só o texto`);
+            }
+        }
+
+        if (fotoEnviada) {
+            if (mensagem.detalhes) await enviarTexto(mensagem.detalhes);
+        } else {
+            const junto = mensagem.detalhes ? `${mensagem.legenda}\n\n${mensagem.detalhes}` : mensagem.legenda;
+            if (junto.length <= 4096) {
+                await enviarTexto(junto);
+            } else {
+                await enviarTexto(mensagem.legenda);
+                if (mensagem.detalhes) await enviarTexto(mensagem.detalhes);
+            }
+        }
+    }
+
+    /**
+     * @param {object} contato linha de watchlist_contatos (canal telegram | whatsapp | email)
+     * @param {{ legenda: string, detalhes: string|null } | string} mensagem HTML do Telegram (string: formato antigo)
+     * @param {object} alertaData dados do alerta, com secoes e fotos (bytes) para o e-mail
+     */
+    async enviarNotificacao(contato, mensagem, alertaData = {}) {
+        const msg = typeof mensagem === 'string' ? { legenda: mensagem, detalhes: null } : mensagem;
         try {
             if (contato.canal === 'telegram') {
                 let token = contato.bot_token || process.env.TELEGRAM_BOT_TOKEN;
@@ -453,29 +507,7 @@ class WatchlistService {
                     return;
                 }
 
-                // Se houver snapshot gravado, enviar foto com legenda
-                if (alertaData.snapshot_url) {
-                    try {
-                        const urlPhoto = `https://api.telegram.org/bot${token}/sendPhoto`;
-                        await axios.post(urlPhoto, {
-                            chat_id: chatId,
-                            photo: alertaData.snapshot_url,
-                            caption: mensagemTexto.length > 1024 ? mensagemTexto.substring(0, 1020) + '...' : mensagemTexto,
-                            parse_mode: 'HTML'
-                        }, { timeout: 6000 });
-                        logger.info(`📱📸 [Telegram] Alerta com SNAPSHOT enviado para ${contato.nome}`);
-                        return;
-                    } catch (photoErr) {
-                        logger.warn(`Falha envio foto Telegram, usando texto: ${photoErr.message}`);
-                    }
-                }
-
-                const url = `https://api.telegram.org/bot${token}/sendMessage`;
-                await axios.post(url, {
-                    chat_id: chatId,
-                    text: mensagemTexto,
-                    parse_mode: 'HTML'
-                }, { timeout: 4000 });
+                await this.enviarTelegram(token, chatId, msg, alertaData.fotos || []);
                 logger.info(`📱 [Telegram] Notificação de segurança enviada para ${contato.nome}`);
             } 
             else if (contato.canal === 'whatsapp') {
@@ -489,7 +521,7 @@ class WatchlistService {
 
                 await axios.post(apiUrl, {
                     phone: contato.telefone,
-                    message: mensagemTexto.replace(/<[^>]*>?/gm, '') // Remove HTML para WhatsApp
+                    message: watchlistFicha.textoSimples(msg) // mesma ficha, sem HTML
                 }, {
                     headers: { 'Authorization': `Bearer ${apiKey}` }
                 });

@@ -440,6 +440,28 @@ class EmailService {
     async sendSecurityAlert(email, alerta) {
         if (!email) return;
         try {
+            // Ficha completa (seções montadas em watchlistFicha) e fotos como anexos dentro da mensagem.
+            // Sem seções, vale a tabela de antes.
+            const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const fotos = (Array.isArray(alerta.fotos) ? alerta.fotos : []).filter(f => f?.buffer?.length).slice(0, 4);
+            const fotosHtml = fotos.length ? `
+                            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;"><tr>
+                                ${fotos.map((f, i) => `
+                                <td style="padding: 4px; text-align: center; vertical-align: top;">
+                                    <img src="cid:foto${i}@alerta" alt="${esc(f.legenda)}" style="max-width: 100%; max-height: 320px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);" />
+                                    <div style="font-size: 12px; color: #8899BB; margin-top: 4px;">${esc(f.legenda)}</div>
+                                </td>`).join('')}
+                            </tr></table>` : '';
+            const fichaHtml = Array.isArray(alerta.secoes) && alerta.secoes.length ? alerta.secoes.map(sec => `
+                            <div style="color: #00D4FF; font-weight: bold; font-size: 13px; letter-spacing: 1px; margin: 18px 0 6px;">${esc(String(sec.titulo).toUpperCase())}</div>
+                            <table style="width: 100%; border-collapse: collapse; color: #DDD;">
+                                ${sec.linhas.map(([rotulo, valor]) => `
+                                <tr>
+                                    <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); width: 160px; color: #8899BB; vertical-align: top;">${esc(rotulo)}:</td>
+                                    <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); color: #FFF;">${esc(valor)}</td>
+                                </tr>`).join('')}
+                            </table>`).join('') : '';
+
             const mailOptions = {
                 from: `"SEGURANÇA - A2 EVENTOS" <${process.env.SMTP_FROM || 'no-reply@a2eventos.com.br'}>`,
                 to: email,
@@ -453,9 +475,10 @@ class EmailService {
                         <div style="padding: 30px; line-height: 1.6;">
                             <div style="background: rgba(255, 30, 86, 0.15); border-left: 4px solid #FF1E56; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
                                 <strong style="color: #FF3366; font-size: 15px;">Atenção Equipe de Segurança:</strong>
-                                <p style="margin: 5px 0 0; color: #DDD;">Um indivíduo sob alerta de monitoramento (pessoa procurada) foi abordado no posto de fiscalização do evento.</p>
+                                <p style="margin: 5px 0 0; color: #DDD;">Um indivíduo sob alerta de monitoramento (pessoa procurada) foi identificado no evento.</p>
                             </div>
-
+                            ${fotosHtml}
+                            ${fichaHtml || `
                             <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; color: #DDD;">
                                 <tr>
                                     <td style="padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.1); width: 140px; color: #8899BB;">Nome do Alvo:</td>
@@ -493,14 +516,16 @@ class EmailService {
                                     <td style="padding: 10px 8px; color: #8899BB;">Horário da Abordagem:</td>
                                     <td style="padding: 10px 8px; font-family: monospace; color: #00D4FF;">${alerta.horario || new Date().toLocaleString('pt-BR')}</td>
                                 </tr>
-                            </table>
+                            </table>`}
 
                             <p style="font-size: 12px; color: #8899AA; text-align: center; margin-top: 25px;">
                                 Mensagem de segurança gerada automaticamente pelo Console Central A2 Eventos Intelligence.
                             </p>
                         </div>
                     </div>
-                `
+                `,
+                // Fotos dentro da mensagem (cid), sem link público do Storage
+                attachments: fotos.map((f, i) => ({ filename: f.nome || `foto${i}.jpg`, content: f.buffer, cid: `foto${i}@alerta`, contentType: 'image/jpeg' }))
             };
             await this.transporter.sendMail(mailOptions);
             logger.info(`📧 [Security Alert] E-mail de alerta de segurança enviado com sucesso para: ${email}`);

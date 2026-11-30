@@ -287,6 +287,7 @@ async function processarDeteccoesCamera(cam, results, annotatedB64, { origem = '
                             localizacao: localizacaoEvento,
                             dispositivo_id: cam.id,
                             dispositivo: dispositivoInfo,
+                            semelhanca: typeof mp.similarity === 'number' ? mp.similarity : null,
                             operador_nome: origem === 'vigilancia'
                                 ? 'Vigilância automática (IA InsightFace, painel fechado)'
                                 : 'Sistema de Visão Computacional (IA InsightFace)'
