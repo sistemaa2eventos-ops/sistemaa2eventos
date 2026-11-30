@@ -745,6 +745,14 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-11-30 - Deploy 9e1b062 (Manual do PC do evento no painel)
+├─ Mudanças: /manual-pc-evento (Configurações > Equipamentos e botão "Manual do PC" em Agentes locais) com
+│            agente/.env, tarefa automática (+ correção do limite de 72 h), entrada automática no Windows,
+│            Reiniciar/Pausar/Retomar, Central por rede local e Tailscale, troca de rede, problemas e comandos;
+│            ligar-ia-facial.ps1 instalar-tarefa garante as regras e confere no fim (0b43d2f, [skip ci])
+├─ Status: ✅ OK (GitHub Actions run 46520976372); /manual-pc-evento 200, chunk com o conteúdo
+└─ Rollback: tag antes-deploy-20261130-manual-pc (24f6f0b)
+
 2026-11-30 - Deploy abb2f6d (reiniciar e pausar o PC do evento pelo painel)
 ├─ Mudanças: Agentes locais ganha Reiniciar (agente encerra motor e sai; vigia religa em até 15 s com o código
 │            do disco; sem vigia, o agente liga um) e Pausar/Retomar (desliga câmeras, go2rtc, gravação,
