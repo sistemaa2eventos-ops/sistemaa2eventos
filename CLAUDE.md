@@ -751,7 +751,7 @@ docker system prune -af
 │            em "só este PC" explica onde mudar; agente tira placas virtuais (WSL/Hyper-V) da lista
 ├─ Status: ✅ OK (GitHub Actions run 46512010886); API reiniciada (uptime 38 s), painel 200, chunk Monitor novo
 ├─ Testes: backend 847 ✅ (4 novos); escolha de endereço conferida com os endereços reais; agente 45 ✅;
-│          botão no iPhone real NÃO testado
+│          conferido pela usuária no iPhone pelo Tailscale (30/11)
 └─ Rollback: tag antes-deploy-20261130-botao-central (9c10eba)
 
 2026-11-30 - 87f7200 (Central: redesenho para celular e tablet) [skip ci, só agente local]
