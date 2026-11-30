@@ -23,6 +23,8 @@ router.post('/ia-iniciar', checkPermission('monitor', 'escrita'), cameraControll
 
 // Chaves gerais do evento: motor de IA, gravação, espaço e prazo de guarda
 router.get('/evento-config', checkPermission('monitor', 'leitura'), cameraController.getEventoConfig);
+// Endereço da Central em tempo real do PC do evento (modo escolhido em Agentes locais: só o PC, rede ou Tailscale)
+router.get('/central-endereco', checkPermission('monitor', 'leitura'), cameraController.centralEndereco);
 // Desligar o motor afeta todas as câmeras e os leitores com confirmação da IA: só admin/supervisor
 router.put('/evento-config', authorize('admin', 'supervisor'), cameraController.salvarEventoConfig);
 

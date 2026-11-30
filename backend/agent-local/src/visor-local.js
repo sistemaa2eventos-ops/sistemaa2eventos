@@ -110,7 +110,9 @@ function escutar(srv, host, aoOuvir) {
 /** IPv4 da rede local deste PC (para mostrar no painel os endereços da Central) */
 function ipsDaRede() {
     const ips = [];
-    for (const lista of Object.values(os.networkInterfaces())) {
+    for (const [nome, lista] of Object.entries(os.networkInterfaces())) {
+        // Placas virtuais do Windows (WSL, Hyper-V, VirtualBox, VMware) não são alcançáveis de outro aparelho
+        if (/vEthernet|WSL|Hyper-V|VirtualBox|VMware|Loopback|Bluetooth/i.test(nome)) continue;
         for (const i of lista || []) {
             if ((i.family !== 'IPv4' && i.family !== 4) || i.internal) continue;
             const [a, b] = i.address.split('.').map(Number);

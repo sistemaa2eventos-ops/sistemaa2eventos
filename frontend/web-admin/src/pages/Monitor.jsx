@@ -63,9 +63,9 @@ import { botaoSecundario, cores, tom } from '../styles/tokens';
 import AbaOperadoresCentral from '../components/monitor/AbaOperadoresCentral';
 import useVisaoNoturna from '../hooks/useVisaoNoturna';
 import { comoRotulo } from '../utils/formatadores';
+import { resolverEnderecoCentral } from '../utils/centralEndereco';
 
 // Central de Monitoramento servida pelo agente do PC do evento (vídeo por WebRTC direto, sem a VPS)
-const CENTRAL_LOCAL_URL = 'http://localhost:8766/central/';
 // Selo de conexão em tempo real
 const SELO_CONEXAO = {
   conectado: { label: 'Ao vivo', cor: cores.sucesso },
@@ -265,6 +265,28 @@ const Monitor = () => {
   // Modo Player YouTube para a Câmera Ao Vivo (Tela Cheia Total + Overlays Flutuantes)
   const [showPlayerControls, setShowPlayerControls] = useState(true);
   const playerControlsTimerRef = React.useRef(null);
+
+  // Central em tempo real: abre no endereço certo para este aparelho (PC do evento, rede local ou Tailscale).
+  // A aba abre já no toque e recebe o endereço depois: o iPhone bloqueia aba aberta após esperar a API.
+  const [abrindoCentral, setAbrindoCentral] = useState(false);
+  const abrirCentral = async () => {
+    const janela = window.open('about:blank', '_blank');
+    setAbrindoCentral(true);
+    try {
+      const r = await resolverEnderecoCentral();
+      if (r.url) {
+        if (janela && !janela.closed) {
+          janela.opener = null;
+          janela.location.href = r.url;
+        } else window.open(r.url, '_blank', 'noopener');
+      } else {
+        if (janela && !janela.closed) janela.close();
+        enqueueSnackbar(r.erro, { variant: 'warning', autoHideDuration: 9000 });
+      }
+    } finally {
+      setAbrindoCentral(false);
+    }
+  };
 
   // Tela cheia de verdade no celular/tablet (some a barra do navegador). iPad e Android: a janela inteira
   // (vídeo, caixas da IA e botões). iPhone: o Safari só deixa o próprio vídeo ir para tela cheia (player do iOS).
@@ -1792,14 +1814,12 @@ const Monitor = () => {
                             : 'Stream IP / RTSP • Detecção facial SCRFD • Reconhecimento ArcFace 512-D'}
                     </Typography>
                 </Box>
-                <Tooltip title="Vídeo direto do PC do evento, sem atraso e sem passar pela internet, com alertas da watchlist. Abre no PC do evento; na primeira vez, use o atalho abrir-central.bat (ele entra com a chave de acesso).">
+                <Tooltip title="Vídeo direto do PC do evento, sem atraso, com alertas da watchlist. Abre no endereço certo para este aparelho: no PC do evento, pela rede local ou pelo Tailscale (conforme Agentes locais > Central).">
                     <Button
-                        component="a"
-                        href={CENTRAL_LOCAL_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        onClick={abrirCentral}
+                        disabled={abrindoCentral}
                         variant="contained"
-                        startIcon={<AbrirIcon />}
+                        startIcon={abrindoCentral ? <CircularProgress size={18} color="inherit" /> : <AbrirIcon />}
                         sx={{ flexShrink: 0, whiteSpace: 'nowrap', fontWeight: 700, bgcolor: cores.primaria, color: '#031018', '&:hover': { bgcolor: cores.primariaHover } }}
                     >
                         Central em tempo real

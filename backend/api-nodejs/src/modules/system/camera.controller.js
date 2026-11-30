@@ -1018,6 +1018,30 @@ class CameraController {
         }
     }
 
+    /**
+     * Endereço da Central em tempo real do evento. O botão do Monitor tinha localhost fixo: do celular ou de
+     * outro computador abria o próprio aparelho. Agora pergunta ao agente o modo (só o PC, rede local ou
+     * Tailscale) e os endereços atuais; o painel escolhe o que serve para quem está abrindo.
+     */
+    async centralEndereco(req, res) {
+        try {
+            const eventoId = req.event?.id || null;
+            const agentId = agentService.findAgentForEvent(eventoId);
+            if (!agentId) return res.status(409).json({ success: false, motivo: 'sem_agente', error: 'O PC do evento não está conectado' });
+            if (!agentService.recursos(agentId).central_acesso) {
+                return res.status(409).json({ success: false, motivo: 'agente_antigo', error: 'O PC do evento precisa do agente novo (ligar-ia-facial.bat)' });
+            }
+            const r = await agentService.sendCommand(agentId, 'central_status', {}, 8000);
+            const enderecos = (Array.isArray(r?.enderecos) ? r.enderecos : [])
+                .filter(e => typeof e === 'string' && /^http:\/\/[A-Za-z0-9.-]+:\d{2,5}\/central\/$/.test(e));
+            res.set('Cache-Control', 'no-store');
+            res.json({ success: true, acesso: ['local', 'rede', 'tailscale'].includes(r?.acesso) ? r.acesso : 'local', enderecos });
+        } catch (error) {
+            logger.warn(`[Central] endereço: ${error.message}`);
+            res.status(502).json({ success: false, error: 'O PC do evento não respondeu' });
+        }
+    }
+
     /** Ingresso de 2 min para o <img>/<video> desta câmera (ver autenticarMidia) */
     // Vídeo pela internet: garante a publicação do sub-stream no PC do evento e devolve o endereço WHEP
     async videoRemoto(req, res) {
