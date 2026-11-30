@@ -751,7 +751,7 @@ docker system prune -af
 │            Reiniciar/Pausar/Retomar, Central por rede local e Tailscale, troca de rede, problemas e comandos;
 │            ligar-ia-facial.ps1 instalar-tarefa garante as regras e confere no fim (0b43d2f, [skip ci])
 ├─ Status: ✅ OK (GitHub Actions run 46520976372); /manual-pc-evento 200, chunk com o conteúdo
-└─ Rollback: tag antes-deploy-20261130-manual-pc (24f6f0b)
+└─ Rollback: tag antes-deploy-20261130-manual-pc (0b43d2f)
 
 2026-11-30 - Deploy abb2f6d (reiniciar e pausar o PC do evento pelo painel)
 ├─ Mudanças: Agentes locais ganha Reiniciar (agente encerra motor e sai; vigia religa em até 15 s com o código
