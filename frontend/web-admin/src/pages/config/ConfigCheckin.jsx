@@ -96,7 +96,7 @@ const ConfigCheckin = () => {
 
                         <Box sx={{ mb: 4, px: 2 }}>
                             <Typography gutterBottom sx={{ color: 'text.secondary', fontWeight: 600 }}>
-                                Tempo mínimo entre entradas (minutos)
+                                Tempo mínimo entre entradas: {apbCooldown === 0 ? 'sem limite' : `${apbCooldown} min`}
                             </Typography>
                             <Slider
                                 value={apbCooldown}
@@ -106,6 +106,8 @@ const ConfigCheckin = () => {
                                 min={0}
                                 max={120}
                                 valueLabelDisplay="auto"
+                                valueLabelFormat={(v) => `${v} min`}
+                                aria-label="Tempo mínimo entre entradas, em minutos"
                             />
                             <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                                 Depois de entrar, a mesma credencial só libera uma nova entrada após esse tempo. 0 = sem limite.
@@ -114,7 +116,7 @@ const ConfigCheckin = () => {
 
                         <Box sx={{ mb: 4, px: 2 }}>
                             <Typography gutterBottom sx={{ color: 'text.secondary', fontWeight: 600 }}>
-                                Saída automática por inatividade (minutos)
+                                Saída automática por inatividade: {autoCheckout} min{autoCheckout >= 60 ? ` (${Math.floor(autoCheckout / 60)} h${autoCheckout % 60 ? ` ${autoCheckout % 60} min` : ''})` : ''}
                             </Typography>
                             <Slider
                                 value={autoCheckout}
@@ -124,6 +126,8 @@ const ConfigCheckin = () => {
                                 min={30}
                                 max={720}
                                 valueLabelDisplay="auto"
+                                valueLabelFormat={(v) => `${v} min`}
+                                aria-label="Saída automática por inatividade, em minutos"
                             />
                             <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                                 Quem está há mais de {autoCheckout} minutos sem nenhuma passagem recebe saída automática.
