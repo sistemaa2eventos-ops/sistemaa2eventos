@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-    Box, Typography, Grid, TextField, Button, LinearProgress, Alert,
+    Box, Typography, Grid, TextField, Button, Alert,
     CircularProgress, Dialog, DialogTitle, DialogContent, Table,
     TableBody, TableCell, TableHead, TableRow, IconButton, Tooltip
 } from '@mui/material';
@@ -24,6 +24,8 @@ const ConfigBancoDados = () => {
     const [loading, setLoading] = useState(true);
     const [historyOpen, setHistoryOpen] = useState(false);
     const [syncHistory, setSyncHistory] = useState([]);
+    // Última sincronização registrada (o histórico real; sem registro, a tela diz isso)
+    const [ultimaSync, setUltimaSync] = useState(undefined);
 
     const fetchMetrics = useCallback(async () => {
         try {
@@ -36,9 +38,26 @@ const ConfigBancoDados = () => {
         }
     }, [enqueueSnackbar]);
 
+    const fetchUltimaSync = useCallback(async () => {
+        try {
+            const { data } = await api.get('/settings/sync-history');
+            const ultimo = (data?.data || [])[0];
+            setUltimaSync(ultimo ? (ultimo.timestamp || ultimo.created_at || null) : null);
+        } catch {
+            setUltimaSync(null);
+        }
+    }, []);
+
     useEffect(() => {
         fetchMetrics();
-    }, [fetchMetrics]);
+        fetchUltimaSync();
+    }, [fetchMetrics, fetchUltimaSync]);
+
+    const formatarDataHora = (valor) => {
+        const d = new Date(valor);
+        return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    };
+    const sqlServerLegado = String(metrics?.service || '').includes('SQL Server');
 
     const handleTestConnection = async () => {
         setTesting(true);
@@ -48,7 +67,7 @@ const ConfigBancoDados = () => {
                 enqueueSnackbar(data.message, { variant: 'success' });
             }
         } catch (error) {
-            enqueueSnackbar(error.response?.data?.error || 'Falha ao conectar no SQL Server', { variant: 'error' });
+            enqueueSnackbar(error.response?.data?.error || 'Falha ao conectar no banco de dados', { variant: 'error' });
         } finally {
             setTesting(false);
         }
@@ -57,10 +76,10 @@ const ConfigBancoDados = () => {
     const handleSync = async () => {
         setSyncing(true);
         try {
-            await api.post('/sync/force');
-            enqueueSnackbar('Sincronização manual iniciada com sucesso!', { variant: 'success' });
+            const { data } = await api.post('/sync/force');
+            enqueueSnackbar(data?.message || 'Sincronização dos leitores iniciada.', { variant: 'success' });
         } catch (error) {
-            enqueueSnackbar('Falha ao iniciar sincronização.', { variant: 'error' });
+            enqueueSnackbar(error.response?.data?.error || 'Não foi possível iniciar a sincronização dos leitores.', { variant: 'error' });
         } finally {
             setTimeout(() => setSyncing(false), 2000);
         }
@@ -83,7 +102,7 @@ const ConfigBancoDados = () => {
             <PageHeader
                 title="Banco de dados"
                 subtitle="Conexão com o banco de dados e sincronização."
-                breadcrumbs={[{ text: 'Sistema' }, { text: 'Configurações' }, { text: 'Datawarehouse' }]}
+                breadcrumbs={[{ text: 'Sistema' }, { text: 'Configurações' }, { text: 'Banco de dados' }]}
             />
             <Grid container spacing={3} sx={{ mt: 1 }}>
                 <Grid item xs={12} md={6}>
@@ -109,6 +128,17 @@ const ConfigBancoDados = () => {
                             value={metrics?.nodeVersion || 'Desconhecido'}
                             sx={{ mb: 2 }}
                         />
+
+                        <TextField
+                            label="Banco principal"
+                            fullWidth
+                            disabled
+                            value="Supabase (PostgreSQL)"
+                            sx={{ mb: 1 }}
+                        />
+                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 2 }}>
+                            Integração SQL Server (legado): {loading ? '…' : sqlServerLegado ? 'configurada nesta instalação.' : 'não configurada.'}
+                        </Typography>
 
                         {loading ? (
                             <CircularProgress size={24} />
@@ -141,18 +171,21 @@ const ConfigBancoDados = () => {
                         <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, gap: 2 }}>
                             <SyncIcon sx={{ color: cores.secundaria }} />
                             <Typography variant="h6" sx={{ fontWeight: 700, color: cores.textoForte }}>
-                                Sincronização e backup
+                                Sincronização dos leitores
                             </Typography>
                         </Box>
 
-                        <Typography variant="subtitle2" sx={{ color: 'text.secondary', mb: 1 }}>Status da sincronização SQL Server</Typography>
                         <Box sx={{ mb: 4 }}>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                                <Typography variant="caption" sx={{ color: cores.textoForte }}>Sincronizando registros offline locais...</Typography>
-                                <Typography variant="caption" sx={{ color: cores.primaria }}>{metrics?.syncProgress || 100}%</Typography>
-                            </Box>
-                            <LinearProgress variant="determinate" value={metrics?.syncProgress || 100} sx={{ height: 6, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.1)', '& .MuiLinearProgress-bar': { bgcolor: cores.primaria } }} />
-                            <Typography variant="caption" sx={{ color: 'text.secondary', mt: 0.5, display: 'block' }}>Ultima verificação: {metrics?.lastCheck || 'Ao carregar a página.'}</Typography>
+                            <Typography variant="body2" sx={{ color: cores.textoForte }}>
+                                {ultimaSync === undefined
+                                    ? 'Buscando a última sincronização…'
+                                    : ultimaSync
+                                        ? `Última sincronização registrada: ${formatarDataHora(ultimaSync)}.`
+                                        : 'Nenhuma sincronização registrada no histórico.'}
+                            </Typography>
+                            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.5 }}>
+                                O andamento de cada leitor aparece em Configurações &gt; Leitores e dispositivos.
+                            </Typography>
                         </Box>
 
                         <Typography variant="subtitle2" sx={{ color: 'text.secondary', mb: 2 }}>Ações manuais</Typography>
@@ -162,7 +195,7 @@ const ConfigBancoDados = () => {
                             onClick={handleSync}
                             disabled={syncing}
                         >
-                            {syncing ? 'Sincronizando...' : 'Forçar sync com nuvem'}
+                            {syncing ? 'Iniciando...' : 'Sincronizar leitores agora'}
                         </NeonButton>
                         <Button
                             fullWidth
@@ -211,7 +244,7 @@ const ConfigBancoDados = () => {
                             <TableBody>
                                 {syncHistory.map((log, index) => (
                                     <TableRow key={index} sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
-                                        <TableCell sx={{ color: cores.textoForte }}>{new Date(log.timestamp).toLocaleString()}</TableCell>
+                                        <TableCell sx={{ color: cores.textoForte }}>{formatarDataHora(log.timestamp || log.created_at)}</TableCell>
                                         <TableCell sx={{ color: cores.textoForte }}>{log.duration}s</TableCell>
                                         <TableCell sx={{ color: cores.sucesso }}>{log.synced}</TableCell>
                                         <TableCell sx={{ color: cores.erro }}>{log.failed}</TableCell>
