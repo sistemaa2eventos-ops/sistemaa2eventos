@@ -9,6 +9,14 @@
  *   a     — Sala de controle editorial (escuro, grafite e ciano)
  *   b     — Swiss industrial (claro, grade rígida e azul-cobalto)
  *   c     — Papel e tinta (claro, quente, serifa nos títulos)
+ *   nzt   — Guia visual NZT (docs/design/DESIGN_NZT.md), temas claro e escuro
+ *
+ * VISUAL NZT (guia aprovado em 01/12/2026):
+ *   - Vira o padrão só quando o build tem VITE_VISUAL_NZT=true; antes disso, só com ?direcao=nzt.
+ *   - Tema claro ou escuro: escolhido pelo operador (menu do operador), guardado por operador neste
+ *     navegador; padrão escuro. ?tema=claro|escuro também troca. Trocar recarrega a página
+ *     (os tokens são lidos uma vez, ao carregar: assim as telas antigas continuam funcionando).
+ *   - Os NOMES dos tokens continuam os mesmos (cores.primaria, cores.fundo...): só os valores mudam.
  */
 
 const CORES_ATUAL = {
@@ -49,6 +57,74 @@ const FONTES_ATUAL = {
     titulo: '"Space Grotesk", "Inter", sans-serif',
     mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
 };
+
+// Guia visual NZT, seção 2. Os nomes antigos apontam para o significado novo:
+// primaria = cor do evento (ação principal); sucesso = entrada/liberado; saida e alerta = saída/pendente;
+// erro = negado. Roxo (secundaria) deixa de existir: vira a cor de ação.
+const NZT_BASE = {
+    claro: {
+        bg: '#EDEFEA', side: '#F7F8F5', surface: '#FFFFFF', sunk: '#E3E7E0', rule: '#D3D8D1', rule2: '#E3E7E0',
+        ink: '#18211E', muted: '#5B6661', btnBorder: '#B9C0B7', fieldBorder: '#8E978F',
+        in: '#2F7A4B', inStrong: '#1F5C37', out: '#9A5512', outBar: '#C98A4B', deny: '#B3261E',
+        primary: '#2D4B7C', primaryHover: '#243D66', primaryDark: '#1C3050', onPrimary: '#FFFFFF', link: '#2D4B7C', focus: '#6F8FC4',
+        resultado: {
+            entrada: { fundo: '#2F7A4B', texto: '#FFFFFF' },
+            saida: { fundo: '#9A5512', texto: '#FFFFFF' },
+            negado: { fundo: '#B3261E', texto: '#FFFFFF' }
+        }
+    },
+    escuro: {
+        bg: '#161B19', side: '#1A201E', surface: '#1F2523', sunk: '#2B3330', rule: '#333C38', rule2: '#2A322F',
+        ink: '#E8ECE7', muted: '#A3ADA7', btnBorder: '#46504B', fieldBorder: '#56615B',
+        in: '#6CC592', inStrong: '#7BD7A1', out: '#E7A867', outBar: '#C98A4B', deny: '#F08A80',
+        primary: '#9DB8E6', primaryHover: '#B4C9EC', primaryDark: '#7E9FD6', onPrimary: '#14202F', link: '#9DB8E6', focus: '#6F8FC4',
+        resultado: {
+            entrada: { fundo: '#6CC592', texto: '#0F1A14' },
+            saida: { fundo: '#E7A867', texto: '#1E1407' },
+            negado: { fundo: '#F08A80', texto: '#2A0B08' }
+        }
+    }
+};
+
+/** Cores NZT no formato dos tokens antigos + os tokens novos do guia (cores.lateral, cores.afundado...) */
+const coresNzt = (t) => ({
+    ...CORES_ATUAL,
+    primaria: t.primary, primariaHover: t.primaryHover, primariaEscura: t.primaryDark,
+    secundaria: t.primary, secundariaClara: t.primary,
+    sucesso: t.in, alerta: t.out, erro: t.deny, saida: t.out,
+    fundo: t.bg, superficie: t.surface, superficieElevada: t.sunk,
+    borda: t.rule, bordaDestaque: t.fieldBorder,
+    texto: t.ink, textoForte: t.ink, textoSuave: t.ink, textoSecundario: t.muted, textoFraco: t.muted,
+    textoSobrePrimaria: t.onPrimary,
+    // Tokens novos (só existem no visual NZT; telas novas usam estes)
+    lateral: t.side, afundado: t.sunk, divisoria: t.rule2,
+    bordaBotao: t.btnBorder, bordaCampo: t.fieldBorder,
+    entradaForte: t.inStrong, barraSaida: t.outBar, link: t.link, foco: t.focus
+});
+
+const FONTES_NZT = {
+    texto: '"Barlow", system-ui, -apple-system, "Segoe UI", sans-serif',
+    titulo: '"Barlow Condensed", "Barlow", system-ui, sans-serif',
+    mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+};
+
+function lerTema() {
+    if (typeof window === 'undefined') return 'escuro';
+    try {
+        const pela_url = new URLSearchParams(window.location.search).get('tema');
+        if (pela_url === 'claro' || pela_url === 'escuro') {
+            window.localStorage.setItem('nzt_tema', pela_url);
+            return pela_url;
+        }
+        const guardado = window.localStorage.getItem('nzt_tema');
+        if (guardado === 'claro' || guardado === 'escuro') return guardado;
+    } catch {
+        // sem armazenamento: padrão
+    }
+    return 'escuro';
+}
+
+const TEMA_NZT = lerTema();
 
 const DIRECOES = {
     atual: {
@@ -117,8 +193,18 @@ const DIRECOES = {
             titulo: '"Newsreader", Georgia, "Times New Roman", serif',
             mono: '"JetBrains Mono", ui-monospace, Consolas, monospace'
         }
+    },
+    nzt: {
+        nome: 'NZT · guia visual',
+        modo: TEMA_NZT === 'claro' ? 'light' : 'dark',
+        pesoTitulo: 700,
+        cores: coresNzt(NZT_BASE[TEMA_NZT]),
+        fontes: FONTES_NZT
     }
 };
+
+// Build com VITE_VISUAL_NZT=true: o visual NZT vira o padrão (sem ?direcao=)
+const DIRECAO_PADRAO = import.meta.env?.VITE_VISUAL_NZT === 'true' ? 'nzt' : 'atual';
 
 function lerDirecao() {
     if (typeof window === 'undefined') return 'atual';
@@ -131,9 +217,9 @@ function lerDirecao() {
         const guardada = window.localStorage.getItem('nzt_direcao');
         if (guardada && DIRECOES[guardada]) return guardada;
     } catch {
-        // navegador sem acesso ao armazenamento: segue com o visual atual
+        // navegador sem acesso ao armazenamento: segue com o visual padrão
     }
-    return 'atual';
+    return DIRECAO_PADRAO;
 }
 
 const ativa = lerDirecao();
@@ -145,7 +231,10 @@ export const direcao = {
     nome: direcaoEscolhida.nome,
     modo: direcaoEscolhida.modo,
     pesoTitulo: direcaoEscolhida.pesoTitulo,
-    editorial: ativa !== 'atual',
+    // Prévias de layout editorial (a, b, c); o visual NZT tem telas próprias (components/nzt)
+    editorial: ['a', 'b', 'c'].includes(ativa),
+    nzt: ativa === 'nzt',
+    tema: ativa === 'nzt' ? TEMA_NZT : null,
     todas: Object.entries(DIRECOES).map(([id, d]) => ({ id, nome: d.nome }))
 };
 
@@ -154,18 +243,62 @@ export const cores = { ...direcaoEscolhida.cores };
 export const fontes = { ...direcaoEscolhida.fontes };
 
 /** Gradientes dos círculos de indicador (protótipo). Os outros temas usam os mesmos. */
-export const gradientes = {
+const GRADIENTES_ATUAIS = {
     azul: 'linear-gradient(135deg, #3B82F6, #22D3EE)',
     verde: 'linear-gradient(135deg, #10B981, #34D399)',
     laranja: 'linear-gradient(135deg, #F97316, #FBBF24)',
     vermelho: 'linear-gradient(135deg, #E11D48, #F472B6)',
     violeta: 'linear-gradient(135deg, #7C3AED, #A78BFA)'
 };
+// O guia proíbe gradiente: no visual NZT cada "gradiente" vira a cor lisa do significado
+const liso = (c) => `linear-gradient(${c}, ${c})`;
+export const gradientes = ativa === 'nzt'
+    ? { azul: liso(cores.primaria), verde: liso(cores.sucesso), laranja: liso(cores.saida), vermelho: liso(cores.erro), violeta: liso(cores.primaria) }
+    : GRADIENTES_ATUAIS;
+
+/** Cores da faixa de resultado da catraca (guia, seção 2). Só no visual NZT; null no visual atual. */
+export const resultado = ativa === 'nzt' ? NZT_BASE[TEMA_NZT].resultado : null;
+
+/**
+ * Troca o tema do visual NZT (claro/escuro) e recarrega a página.
+ * Guarda a escolha do operador (por id) e a última usada neste navegador.
+ */
+export function trocarTema(novo, operadorId) {
+    if (novo !== 'claro' && novo !== 'escuro') return;
+    try {
+        window.localStorage.setItem('nzt_tema', novo);
+        if (operadorId) window.localStorage.setItem(`nzt_tema:${operadorId}`, novo);
+    } catch {
+        // sem armazenamento: vale só até recarregar
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete('tema');
+    window.location.replace(url.toString());
+}
+
+/**
+ * Ao entrar, aplica o tema que ESTE operador escolheu antes (outro operador pode ter usado o navegador).
+ * Devolve true quando precisou recarregar.
+ */
+export function aplicarTemaDoOperador(operadorId) {
+    if (ativa !== 'nzt' || !operadorId || typeof window === 'undefined') return false;
+    try {
+        const doOperador = window.localStorage.getItem(`nzt_tema:${operadorId}`);
+        if ((doOperador === 'claro' || doOperador === 'escuro') && doOperador !== TEMA_NZT) {
+            trocarTema(doOperador, operadorId);
+            return true;
+        }
+    } catch {
+        // sem armazenamento
+    }
+    return false;
+}
 
 // Variáveis CSS para o que não passa pelo tema MUI (fundo e texto do corpo da página)
 if (typeof document !== 'undefined') {
     const raiz = document.documentElement;
     raiz.dataset.direcao = ativa;
+    if (ativa === 'nzt') raiz.dataset.tema = TEMA_NZT;
     raiz.style.setProperty('--nzt-fundo', cores.fundo);
     raiz.style.setProperty('--nzt-texto', cores.texto);
 }
@@ -219,11 +352,14 @@ export const raios = {
     pilula: '999px'
 };
 
-export const sombras = {
-    cartao: '0 8px 24px rgba(0, 0, 0, 0.35)',
-    modal: '0 24px 64px rgba(0, 0, 0, 0.6)',
-    focoPrimaria: '0 0 0 3px rgba(0, 212, 255, 0.18)'
-};
+// Guia NZT: sem sombra (separação por borda e superfície); foco com contorno de 2px
+export const sombras = ativa === 'nzt'
+    ? { cartao: 'none', modal: 'none', focoPrimaria: `0 0 0 2px ${cores.foco}` }
+    : {
+        cartao: '0 8px 24px rgba(0, 0, 0, 0.35)',
+        modal: '0 24px 64px rgba(0, 0, 0, 0.6)',
+        focoPrimaria: '0 0 0 3px rgba(0, 212, 255, 0.18)'
+    };
 
 /**
  * Botão secundário (ações de apoio ao lado da ação principal): contorno neutro, texto claro.
@@ -233,21 +369,21 @@ export const botaoSecundario = {
     minHeight: { xs: 36, sm: 40 },
     padding: { xs: '6px 12px', sm: '8px 16px' },
     fontSize: { xs: '0.8125rem', sm: '0.875rem' },
-    borderColor: 'rgba(148, 163, 184, 0.35)',
+    borderColor: ativa === 'nzt' ? cores.bordaBotao : 'rgba(148, 163, 184, 0.35)',
     color: cores.texto,
     whiteSpace: 'nowrap',
     textTransform: 'none',
     fontWeight: 600,
     borderRadius: raios.controle,
-    '&:hover': { borderColor: cores.primaria, bgcolor: 'rgba(0, 212, 255, 0.06)' }
+    '&:hover': { borderColor: cores.primaria, bgcolor: ativa === 'nzt' ? cores.afundado : 'rgba(0, 212, 255, 0.06)' }
 };
 
 /** Botões de ícone nas linhas de tabela: neutros (cor só no hover); excluir em vermelho. */
 export const acaoTabela = {
     color: cores.textoSecundario,
-    '&:hover': { color: cores.primaria, bgcolor: 'rgba(0, 212, 255, 0.08)' }
+    '&:hover': { color: cores.primaria, bgcolor: ativa === 'nzt' ? cores.afundado : 'rgba(0, 212, 255, 0.08)' }
 };
 export const acaoTabelaPerigo = {
     color: cores.erro,
-    '&:hover': { bgcolor: 'rgba(255, 51, 102, 0.1)' }
+    '&:hover': { bgcolor: ativa === 'nzt' ? tom(cores.erro, 0.1) : 'rgba(255, 51, 102, 0.1)' }
 };
