@@ -745,6 +745,19 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-12-01 - Deploy 7d82489 (áreas: regra única por pulseira ou função)
+├─ Mudanças: com pulseira, só as áreas do tipo de pulseira; sem pulseira, as da função (+ "todas as funções"),
+│            pelo rosto; sem liberação avulsa por pessoa (aprovação não grava mais áreas); areasAcesso.service
+│            usado por sync/reset/diagnóstico dos leitores, check-in por área, fiscalização, ficha e busca;
+│            Configurações > Áreas ganha "Quem entra em cada área"; ficha mostra áreas previstas e origem;
+│            corrigido filtro por coluna inexistente (áreas da pulseira nunca apareciam na ficha/fiscalização)
+├─ Migrations: 20261201_areas_por_funcao.sql aplicada pela usuária antes do push (conferida: tabela, funções,
+│              gatilhos, RLS)
+├─ Status: ✅ OK (GitHub Actions run 46567350343); painel 200, /api/ready ok, rotas novas 401 sem login,
+│          chunk ConfigAreas com a seção nova
+├─ Testes: backend 866 ✅ (13 novos); lint e build do painel ✅; navegador e leitor real NÃO testados
+└─ Rollback: tag antes-deploy-20261201-areas-funcao (628a88b)
+
 2026-11-30 - Deploy dfc93d7 (menu sem botão "Operador", logo menor, indicadores do dashboard em uma linha)
 ├─ Mudanças: sai o botão que recolhia o cartão do operador (modo recolhido usava Avatar sem importar);
 │            com o menu recolhido o operador fica no canto superior direito (chip abre o menu), no celular
@@ -1397,5 +1410,5 @@ docker system prune -af
 
 ---
 
-**Última verificação:** 2026-11-30  
+**Última verificação:** 2026-12-01  
 **Próxima revisão:** Quando adicionar novos serviços externos
