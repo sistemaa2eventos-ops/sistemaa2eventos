@@ -397,38 +397,38 @@ const PermissoesAcesso = () => {
                     <Grid container spacing={2.5} sx={{ mb: 3 }}>
                         <Grid item xs={12} sm={6} md={3}>
                             <KpiCard
-                                title="Modelos Cadastrados"
-                                value={metricas.total}
-                                icon={<VerifiedUserIcon />}
-                                color={cores.primaria}
-                                caption="Funções com regras pré-definidas"
+                                titulo="Modelos Cadastrados"
+                                valor={metricas.total}
+                                icone={<VerifiedUserIcon />}
+                                cor={cores.primaria}
+                                rodape="Funções com regras pré-definidas"
                             />
                         </Grid>
                         <Grid item xs={12} sm={6} md={3}>
                             <KpiCard
-                                title="Modelo Padrão Ativo"
-                                value={metricas.nomePadrao}
-                                icon={<StarIcon />}
-                                color={cores.alerta}
-                                caption="Herdado em novos operadores"
+                                titulo="Modelo Padrão Ativo"
+                                valor={metricas.nomePadrao}
+                                icone={<StarIcon />}
+                                cor={cores.alerta}
+                                rodape="Herdado em novos operadores"
                             />
                         </Grid>
                         <Grid item xs={12} sm={6} md={3}>
                             <KpiCard
-                                title="Operadores Ativos"
-                                value={metricas.operadoresAtivos}
-                                icon={<PeopleIcon />}
-                                color={funcao.sucesso}
-                                caption="Acessando o sistema web"
+                                titulo="Operadores Ativos"
+                                valor={metricas.operadoresAtivos}
+                                icone={<PeopleIcon />}
+                                cor={funcao.sucesso}
+                                rodape="Acessando o sistema web"
                             />
                         </Grid>
                         <Grid item xs={12} sm={6} md={3}>
                             <KpiCard
-                                title="Perfis com Restrições"
-                                value={metricas.comRestricoes}
-                                icon={<SecurityIcon />}
-                                color={cores.secundariaClara}
-                                caption="Travas granulares ou horários"
+                                titulo="Perfis com Restrições"
+                                valor={metricas.comRestricoes}
+                                icone={<SecurityIcon />}
+                                cor={cores.secundariaClara}
+                                rodape="Travas granulares ou horários"
                             />
                         </Grid>
                     </Grid>
