@@ -211,6 +211,13 @@ const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu }) => {
         return () => { isSubscribed = false; };
     }, [user?.id]);
 
+    // Todo link do menu leva o evento em foco na URL (?evento_id=); caminho que já tem parâmetros fica como está
+    const comEvento = (path) => {
+        const eid = localStorage.getItem('active_evento_id');
+        if (!path || !eid || eid === 'undefined' || eid === 'null' || path.includes('?')) return path;
+        return `${path}?evento_id=${eid}`;
+    };
+
     const handleSubMenuToggle = (key, e) => {
         e.stopPropagation();
         setOpenSubMenus(prev => ({ ...prev, [key]: !prev[key] }));
@@ -389,6 +396,17 @@ const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu }) => {
 
     const isSuper = user?.nivel_acesso === 'admin_master';
 
+    // Página aberta direto pelo link: abre o grupo (ex.: Configurações) que contém a página atual
+    const caminhoAtual = location.pathname;
+    React.useEffect(() => {
+        const grupo = menuItems.find(item => item.children?.some(c => c.path === caminhoAtual));
+        if (!grupo) return;
+        const chave = grupo.menuKey || grupo.path || grupo.text;
+        setOpenSubMenus(prev => (prev[chave] ? prev : { ...prev, [chave]: true }));
+        // menuItems é recriado a cada render; a abertura só depende da página atual
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [caminhoAtual]);
+
     const filteredMenu = menuItems
         .filter(item => {
             if (item.divider) return true;
@@ -410,10 +428,11 @@ const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu }) => {
 
     const renderMenuItem = (item) => {
         const basePath = (item.path || '').split('?')[0];
+        const hasChildren = item.children && item.children.length > 0;
+        // Compara sem o ?evento_id= (antes, itens com o evento no caminho nunca ficavam marcados)
         const isActive = basePath === '/producao'
             ? location.pathname.startsWith('/producao')
-            : location.pathname === item.path;
-        const hasChildren = item.children && item.children.length > 0;
+            : location.pathname === basePath || (hasChildren && item.children.some(c => c.path === location.pathname));
         const itemKey = item.menuKey || item.path || item.text;
         const isOpen = openSubMenus[itemKey];
 
@@ -438,7 +457,7 @@ const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu }) => {
                                 if (hasChildren) {
                                     handleSubMenuToggle(itemKey, e);
                                 } else {
-                                    navigate(item.path);
+                                    navigate(comEvento(item.path));
                                     if (isMobile && onClose) onClose();
                                 }
                             }}
@@ -482,7 +501,7 @@ const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu }) => {
                                         key={child.path || child.text}
                                         active={location.pathname === child.path ? 1 : 0}
                                         onClick={() => {
-                                            navigate(child.path);
+                                            navigate(comEvento(child.path));
                                             if (isMobile && onClose) onClose();
                                         }}
                                         sx={{ pl: child.icon ? 3.5 : 4, mb: 0.3, py: 0.5 }}
