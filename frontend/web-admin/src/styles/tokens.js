@@ -366,7 +366,7 @@ export const sombras = ativa === 'nzt'
  * Uso: <Button variant="outlined" sx={botaoSecundario}>…</Button>
  */
 export const botaoSecundario = {
-    minHeight: { xs: 36, sm: 40 },
+    minHeight: 40, // portais e painel: 40px também no celular (área de toque)
     padding: { xs: '6px 12px', sm: '8px 16px' },
     fontSize: { xs: '0.8125rem', sm: '0.875rem' },
     borderColor: ativa === 'nzt' ? cores.bordaBotao : 'rgba(148, 163, 184, 0.35)',

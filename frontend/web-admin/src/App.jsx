@@ -5,6 +5,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import theme from './styles/theme';
+import { aplicarTemaDoOperador } from './styles/tokens';
 import GlobalErrorBoundary from './components/common/GlobalErrorBoundary';
 import LoadingOverlay from './components/common/LoadingOverlay';
 import { ConfirmacaoProvider } from './contexts/ConfirmacaoContext';
@@ -25,6 +26,8 @@ const Login = lazy(() => import('./pages/Login'));
 const PortalCadastro = lazy(() => import('./pages/PortalCadastro'));
 const PortalProdutor = lazy(() => import('./pages/PortalProdutor'));
 const DefinirSenha = lazy(() => import('./pages/DefinirSenha'));
+// Conferência do guia visual NZT: só em desenvolvimento (fora do build de produção)
+const DesignNzt = import.meta.env.DEV ? lazy(() => import('./pages/DesignNzt')) : null;
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const CftvWall = lazy(() => import('./pages/CftvWall'));
 const JanelaRegistros = lazy(() => import('./pages/JanelaRegistros'));
@@ -110,6 +113,11 @@ const AppContent = () => {
     }
   }, [user, loading, enqueueSnackbar]);
 
+  // Visual NZT: aplica o tema (claro/escuro) que este operador escolheu antes; sem efeito no visual atual
+  React.useEffect(() => {
+    if (user?.id) aplicarTemaDoOperador(user.id);
+  }, [user?.id]);
+
   // Regra 22: Durante a validação, apenas o LoadingOverlay
   if (loading) {
     return <LoadingOverlay />;
@@ -120,6 +128,11 @@ const AppContent = () => {
   const hashLink = window.location.hash;
   if (/access_token=/.test(hashLink) && /type=(recovery|invite|signup|magiclink)/.test(hashLink) && window.location.pathname !== '/reset-password') {
     return <Navigate to={{ pathname: '/reset-password', hash: hashLink }} replace />;
+  }
+
+  // /design: componentes do guia visual NZT (só em desenvolvimento, sem login, dados fictícios)
+  if (DesignNzt && location.pathname === '/design') {
+    return <Suspense fallback={<LoadingOverlay />}><DesignNzt /></Suspense>;
   }
 
   // Regra 21: A jaula de exclusão isolada de rotas
