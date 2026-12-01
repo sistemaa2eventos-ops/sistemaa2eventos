@@ -2,7 +2,7 @@
     "registration": {
         "title": "Official Registration",
         "subtitle": "Fill in your details to request access.",
-        "document": "Document / Passport",
+        "document": "CPF",
         "full_name": "Full Name",
         "email": "Professional Email",
         "phone": "Phone / WhatsApp",

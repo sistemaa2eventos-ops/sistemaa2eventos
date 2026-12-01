@@ -2,7 +2,7 @@
     "registration": {
         "title": "Credenciamento Oficial",
         "subtitle": "Preencha seus dados para solicitar acesso.",
-        "document": "CPF / Passaporte",
+        "document": "CPF",
         "full_name": "Nome Completo",
         "email": "E-mail Profissional",
         "phone": "Telefone / WhatsApp",

@@ -114,6 +114,18 @@ export default function RegistrationForm({ token, company, branding, requiredFie
         if (error) erroRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, [error]);
     const [rawPhoto, setRawPhoto] = useState<string | null>(null);
+    // Erros da etapa 1, mostrados abaixo de cada campo
+    const [errosCampo, setErrosCampo] = useState<Record<string, string>>({});
+    const topoRef = useRef<HTMLFormElement>(null);
+    const etapaAnteriorRef = useRef(step);
+
+    // Ao trocar de etapa, volta ao topo do formulário (no celular o botão fica lá embaixo)
+    useEffect(() => {
+        if (etapaAnteriorRef.current !== step) {
+            etapaAnteriorRef.current = step;
+            topoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }, [step]);
     const [showLGPDModal, setShowLGPDModal] = useState(false);
     const { t } = useTranslation('common');
 
@@ -124,6 +136,33 @@ export default function RegistrationForm({ token, company, branding, requiredFie
         if (field === 'nome' || field === 'cpf') return true; // Travados
         if (!requiredFields) return true; // Sem config = tudo obrigatório (legado)
         return requiredFields[field] !== false;
+    };
+
+    // E-mail: só é obrigatório quando o evento marca explicitamente (eventos sem configuração seguem opcional)
+    const emailObrigatorio = requiredFields?.email === true;
+
+    // Etapa 1: confere os campos antes de avançar (o botão não envia o formulário, então o "required" do HTML não age)
+    const validarEtapa1 = (): boolean => {
+        const erros: Record<string, string> = {};
+        if (!formData.nome.trim()) erros.nome = 'Preencha o nome completo para continuar.';
+        const email = formData.email.trim();
+        if (emailObrigatorio && !email) erros.email = 'Preencha o e-mail para continuar.';
+        else if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) erros.email = 'Confira o e-mail: falta o @ ou o domínio.';
+        if (isVisible('data_nascimento') && isRequired('data_nascimento') && !formData.data_nascimento) {
+            erros.data_nascimento = 'Preencha a data de nascimento para continuar.';
+        }
+        if (isVisible('nome_mae') && isRequired('nome_mae') && !formData.nome_mae.trim()) {
+            erros.nome_mae = 'Preencha o nome da mãe para continuar.';
+        }
+        setErrosCampo(erros);
+        const primeiro = Object.keys(erros)[0];
+        if (primeiro) {
+            const el = document.querySelector<HTMLInputElement>(`[name="${primeiro}"]`);
+            el?.focus();
+            el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return false;
+        }
+        return true;
     };
 
     // Helper: campo deve ser exibido?
@@ -189,7 +228,7 @@ export default function RegistrationForm({ token, company, branding, requiredFie
         try {
             const { data } = await api.post(`/public/company/${token.trim()}/pre-cadastro`, { cpf: digitos });
             if (data?.status === 'ja_cadastrado') {
-                setCpfJanelaErro(`Este CPF já tem cadastro neste evento. Fale com a ${company.nome}.`);
+                setCpfJanelaErro('Não foi possível continuar com este CPF. Fale com quem enviou o convite.');
                 return;
             }
             cpfConsultadoRef.current = digitos;
@@ -239,6 +278,7 @@ export default function RegistrationForm({ token, company, branding, requiredFie
         if (name === 'cpf') return; // CPF é informado na janela inicial e não muda aqui
 
         setFormData(prev => ({ ...prev, [name]: rawValue }));
+        if (errosCampo[name]) setErrosCampo(prev => { const n = { ...prev }; delete n[name]; return n; });
     };
 
     const toggleDate = (date: string) => {
@@ -254,6 +294,11 @@ export default function RegistrationForm({ token, company, branding, requiredFie
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setError('');
+
+        if (step === 1) {
+            if (formData.foto_base64 && validarEtapa1()) setStep(2);
+            return;
+        }
 
         // Documento mínimo do evento (ex.: RG/CNH): sem ele o cadastro não é enviado
         const faltando = docsMinimos.filter(t => !docsPorTipo[t.id]).map(t => t.nome);
@@ -412,8 +457,15 @@ export default function RegistrationForm({ token, company, branding, requiredFie
                 {/* Header: Logo + Evento + Badge Vagas */}
                 <div className="flex items-start justify-between gap-4 mb-3">
                     <div className="flex items-center gap-3 min-w-0">
-                        <div className="flex-shrink-0 w-11 h-11 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center overflow-hidden">
-                            <Image src="/logo.jpg" alt="NZT Logo" width={44} height={44} className="w-full h-full object-contain p-1" unoptimized />
+                        <div className="flex-shrink-0 h-11 min-w-11 max-w-[120px] rounded-xl bg-white/10 border border-white/10 flex items-center justify-center overflow-hidden">
+                            <Image
+                                src={branding?.logo_url || '/logo.jpg'}
+                                alt={branding?.logo_url ? `Logo ${branding?.evento_nome || 'do evento'}` : 'Logo NZT'}
+                                width={120}
+                                height={44}
+                                className="h-full w-auto max-w-[120px] object-contain p-1"
+                                unoptimized
+                            />
                         </div>
                         <h1 className="text-xl sm:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r truncate leading-tight" style={{ backgroundImage: `linear-gradient(to right, var(--brand-primary, #06b6d4), var(--brand-secondary, #3b82f6))` }}>
                             {branding?.evento_nome || "NZT — Intelligent Control"}
@@ -538,7 +590,7 @@ export default function RegistrationForm({ token, company, branding, requiredFie
             )}
 
             {etapaInicio === 'formulario' && (
-            <form onSubmit={handleSubmit} className="p-8 space-y-8 relative z-10">
+            <form ref={topoRef} onSubmit={handleSubmit} className="p-8 space-y-8 relative z-10 scroll-mt-4">
                 {error && (
                     <div ref={erroRef} role="alert" className="p-4 bg-red-900/30 border border-erro/50 text-erro rounded-xl flex items-center gap-3 backdrop-blur-sm">
                         <AlertCircle className="w-6 h-6 shrink-0" />
@@ -631,21 +683,28 @@ export default function RegistrationForm({ token, company, branding, requiredFie
                                     onChange={handleInputChange}
                                     readOnly={!!preFilledData?.nome}
                                     className={`w-full p-3.5 bg-superficie/50 border border-borda rounded-xl text-texto-forte placeholder-texto-fraco focus:ring-2 focus:ring-primaria focus:border-primaria transition-all shadow-inner ${preFilledData?.nome ? 'opacity-70 cursor-not-allowed grayscale' : ''}`}
-                                    placeholder="Digite seu nome legal"
+                                    placeholder="Nome completo como está no documento"
+                                    aria-invalid={!!errosCampo.nome}
+                                    aria-describedby={errosCampo.nome ? 'erro-nome' : undefined}
                                 />
+                                {errosCampo.nome && <p id="erro-nome" className="text-sm text-erro">{errosCampo.nome}</p>}
                             </div>
 
                             <div className="md:col-span-2 space-y-1.5">
-                                <label className="block text-sm font-medium text-texto-secundario">E-mail (Opcional)</label>
+                                <label className="block text-sm font-medium text-texto-secundario">{emailObrigatorio ? 'E-mail' : 'E-mail (opcional)'}</label>
                                 <input
                                     type="email"
                                     name="email"
+                                    required={emailObrigatorio}
+                                    aria-invalid={!!errosCampo.email}
+                                    aria-describedby={errosCampo.email ? 'erro-email' : undefined}
                                     value={formData.email}
                                     onChange={handleInputChange}
                                     readOnly={!!preFilledData?.email}
                                     className={`w-full p-3.5 bg-superficie/50 border border-borda rounded-xl text-texto-forte placeholder-texto-fraco focus:ring-2 focus:ring-primaria focus:border-primaria transition-all shadow-inner ${preFilledData?.email ? 'opacity-70 cursor-not-allowed grayscale' : ''}`}
                                     placeholder="seu.email@exemplo.com"
                                 />
+                                {errosCampo.email && <p id="erro-email" className="text-sm text-erro">{errosCampo.email}</p>}
                             </div>
 
                             {isVisible('data_nascimento') && (
@@ -657,8 +716,11 @@ export default function RegistrationForm({ token, company, branding, requiredFie
                                     name="data_nascimento"
                                     value={formData.data_nascimento}
                                     onChange={handleInputChange}
+                                    aria-invalid={!!errosCampo.data_nascimento}
+                                    aria-describedby={errosCampo.data_nascimento ? 'erro-nascimento' : undefined}
                                     className="w-full p-3.5 bg-superficie/50 border border-borda rounded-xl text-texto-forte placeholder-texto-fraco focus:ring-2 focus:ring-primaria focus:border-primaria transition-all shadow-inner [color-scheme:dark]"
                                 />
+                                {errosCampo.data_nascimento && <p id="erro-nascimento" className="text-sm text-erro">{errosCampo.data_nascimento}</p>}
                             </div>
                             )}
 
@@ -672,7 +734,10 @@ export default function RegistrationForm({ token, company, branding, requiredFie
                                     onChange={handleInputChange}
                                     className="w-full p-3.5 bg-superficie/50 border border-borda rounded-xl text-texto-forte placeholder-texto-fraco focus:ring-2 focus:ring-primaria focus:border-primaria transition-all shadow-inner"
                                     placeholder="Nome completo da mãe para validação"
+                                    aria-invalid={!!errosCampo.nome_mae}
+                                    aria-describedby={errosCampo.nome_mae ? 'erro-mae' : undefined}
                                 />
+                                {errosCampo.nome_mae && <p id="erro-mae" className="text-sm text-erro">{errosCampo.nome_mae}</p>}
                             </div>
                             )}
                         </div>
@@ -686,7 +751,7 @@ export default function RegistrationForm({ token, company, branding, requiredFie
                             )}
                             <button
                                 type="button"
-                                onClick={() => setStep(2)}
+                                onClick={() => { if (validarEtapa1()) setStep(2); }}
                                 disabled={!formData.foto_base64}
                                 className="w-full bg-gradient-to-r from-primaria to-blue-600 text-texto-forte font-bold py-4 rounded-xl hover:from-cyan-400 hover:to-blue-500 transition-all shadow-[0_0_20px_rgba(6,182,212,0.25)] disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed flex items-center justify-center gap-2 text-base"
                             >

@@ -2,7 +2,7 @@
     "registration": {
         "title": "Offizielle Anmeldung",
         "subtitle": "Füllen Sie Ihre Daten aus, um Zugang zu beantragen.",
-        "document": "Dokument / Reisepass",
+        "document": "CPF",
         "full_name": "Vollständiger Name",
         "email": "Berufliche E-Mail",
         "phone": "Telefon / WhatsApp",
