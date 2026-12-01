@@ -199,7 +199,10 @@ const LinkCadastro = ({ perfil, nomeEmpresa, nomeEvento, onCopiar }) => {
 
 /** Dias em que a equipe trabalha (os da empresa ou, sem eles, os do evento), com hoje em destaque. */
 const DiasDaEquipe = ({ perfil }) => {
-    const daEmpresa = (perfil.empresa?.datas_presenca || []).map(d => String(d?.data || d).slice(0, 10)).filter(Boolean);
+    // Só os dias dentro do período do evento (primeiro dia até o fim da desmontagem); evento sem datas não corta nada
+    const doEvento = [...(perfil.evento?.datas || [])].sort();
+    const dentroDoPeriodo = (d) => !doEvento.length || (d >= doEvento[0] && d <= doEvento[doEvento.length - 1]);
+    const daEmpresa = (perfil.empresa?.datas_presenca || []).map(d => String(d?.data || d).slice(0, 10)).filter(Boolean).filter(dentroDoPeriodo);
     const dias = [...new Set(daEmpresa.length ? daEmpresa : (perfil.evento?.datas || []))].sort();
     const hoje = new Date().toLocaleDateString('sv-SE');
     const proximo = dias.find(d => d >= hoje);

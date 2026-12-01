@@ -2,6 +2,7 @@ const { supabase, uploadImage } = require('../../config/supabase');
 const logger = require('../../services/logger');
 const { fotoUrlAceitavel, documentoFotoAceitavel, formaCanonica } = require('../../services/storageSeguro');
 const { ehPreCadastroPendente } = require('../planilha/planilha.service');
+const { limitarAoPeriodoDoEvento } = require('../../utils/periodoEvento');
 
 /** Valor aceito pela regra (novo e do nosso storage) vai na forma canônica; o resto (já gravado) fica igual. */
 const canonicoSeNovo = (valor, aceitavel) => (valor && aceitavel(valor) ? formaCanonica(valor) : valor);
@@ -351,8 +352,9 @@ class PublicController {
                     id: empresa.id,
                     nome: empresa.nome,
                     vagas: vagas,
-                    datas_disponiveis: (empresa.datas_presenca && empresa.datas_presenca.length > 0) 
-                        ? empresa.datas_presenca 
+                    // Datas da empresa só dentro do período do evento (primeiro dia até o fim da desmontagem)
+                    datas_disponiveis: (empresa.datas_presenca && empresa.datas_presenca.length > 0)
+                        ? limitarAoPeriodoDoEvento(empresa.datas_presenca, evento)
                         : allEventDates
                 },
                 branding,
