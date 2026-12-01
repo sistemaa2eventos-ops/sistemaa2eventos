@@ -55,27 +55,30 @@ jest.mock('../src/modules/devices/adapters/DeviceFactory', () => {
 const syncService = require('../src/modules/devices/sync.service');
 
 const terminal = (nome, extra = {}) => ({ id: nome, nome, area_id: 'A1', status_online: 'online', marca: 'intelbras', config: {}, ...extra });
-const pessoa = (extra = {}) => ({ id: 'p1', cpf: '11111111111', nome_completo: 'Fulano', evento_id: 'E1', foto_url: 'https://x/foto.jpg', status_acesso: 'autorizado', bloqueado: false, ativo: true, areas_autorizadas: ['A1'], ...extra });
+const pessoa = (extra = {}) => ({ id: 'p1', cpf: '11111111111', nome_completo: 'Fulano', evento_id: 'E1', foto_url: 'https://x/foto.jpg', status_acesso: 'autorizado', bloqueado: false, ativo: true, funcao: 'Portaria', ...extra });
+// Área A1 pela função (regra única: sem pulseira, a função libera; areasAcesso.service)
+const REGRAS = { porPulseira: new Map(), porFuncao: new Map([['PORTARIA', ['A1']]]), nomesPulseira: new Map(), nomesArea: new Map() };
+const ctx = () => ({ terminais: mockTerminais, regras: REGRAS });
 const unicas = (lista) => [...new Set(lista)]; // remoção tenta os 2 ids de hardware (CPF e UUID)
 
 beforeEach(() => { mockChamadas.length = 0; mockFila.length = 0; });
 
 test('expulso no leitor da área dele: suspende, não apaga nem cadastra normal', async () => {
     mockTerminais = [terminal('Portaria')];
-    const r = await syncService.syncUserToAllDevices(pessoa({ status_acesso: 'expulso', bloqueado: true }), { terminais: mockTerminais, areasPorPessoa: new Map(), areasPorPulseira: new Map() });
+    const r = await syncService.syncUserToAllDevices(pessoa({ status_acesso: 'expulso', bloqueado: true }), ctx());
     expect(mockChamadas).toEqual(['suspend:Portaria']);
     expect(r.suspensos).toEqual(['Portaria']);
 });
 
 test('bloqueado: leitor de outra área continua sem a pessoa', async () => {
     mockTerminais = [terminal('Portaria'), terminal('Camarim', { area_id: 'A9' })];
-    await syncService.syncUserToAllDevices(pessoa({ bloqueado: true }), { terminais: mockTerminais, areasPorPessoa: new Map(), areasPorPulseira: new Map() });
+    await syncService.syncUserToAllDevices(pessoa({ bloqueado: true }), ctx());
     expect(unicas(mockChamadas).sort()).toEqual(['delete:Camarim', 'suspend:Portaria']);
 });
 
 test('empresa bloqueada: funcionário fica suspenso no leitor', async () => {
     mockTerminais = [terminal('Portaria')];
-    const r = await syncService.syncUserToAllDevices(pessoa({ empresas: { ativo: false } }), { terminais: mockTerminais, areasPorPessoa: new Map(), areasPorPulseira: new Map() });
+    const r = await syncService.syncUserToAllDevices(pessoa({ empresas: { ativo: false } }), ctx());
     expect(mockChamadas).toEqual(['suspend:Portaria']);
     expect(r.suspensos).toEqual(['Portaria']);
 });
@@ -90,30 +93,30 @@ test('empresa ativa ou sem empresa: não suspende', () => {
 
 test('leitor esvaziado (fim do evento): não recebe cadastro nem suspensão', async () => {
     mockTerminais = [terminal('Portaria', { config: { esvaziado_em: '2026-11-19T20:00:00Z' } }), terminal('Camarim')];
-    await syncService.syncUserToAllDevices(pessoa({ foto_url: 'data:image/jpeg;base64,/9j/AAAA' }), { terminais: mockTerminais, areasPorPessoa: new Map(), areasPorPulseira: new Map() });
+    await syncService.syncUserToAllDevices(pessoa({ foto_url: 'data:image/jpeg;base64,/9j/AAAA' }), ctx());
     expect(mockChamadas).toEqual(['enroll:Camarim']);
     mockChamadas.length = 0;
-    await syncService.syncUserToAllDevices(pessoa({ bloqueado: true }), { terminais: [mockTerminais[0]], areasPorPessoa: new Map(), areasPorPulseira: new Map() });
+    await syncService.syncUserToAllDevices(pessoa({ bloqueado: true }), { terminais: [mockTerminais[0]], regras: REGRAS });
     expect(mockChamadas).toEqual([]);
     expect(mockFila).toEqual([]);
 });
 
 test('leitor configurado para remover bloqueados: remove', async () => {
     mockTerminais = [terminal('Portaria', { config: { bloqueado_no_leitor: 'remover' } })];
-    await syncService.syncUserToAllDevices(pessoa({ bloqueado: true }), { terminais: mockTerminais, areasPorPessoa: new Map(), areasPorPulseira: new Map() });
+    await syncService.syncUserToAllDevices(pessoa({ bloqueado: true }), ctx());
     expect(unicas(mockChamadas)).toEqual(['delete:Portaria']);
 });
 
 test('equipamento sem suporte à suspensão: remove (mais seguro)', async () => {
     mockTerminais = [terminal('Hik', { marca: 'semSuspensao' })];
-    const r = await syncService.syncUserToAllDevices(pessoa({ status_acesso: 'bloqueado' }), { terminais: mockTerminais, areasPorPessoa: new Map(), areasPorPulseira: new Map() });
+    const r = await syncService.syncUserToAllDevices(pessoa({ status_acesso: 'bloqueado' }), ctx());
     expect(unicas(mockChamadas)).toEqual(['delete:Hik']);
     expect(r.removidos).toEqual(['Hik']);
 });
 
 test('leitor fora do ar: suspensão vai para a fila do leitor', async () => {
     mockTerminais = [terminal('Portaria', { status_online: 'offline' })];
-    await syncService.syncUserToAllDevices(pessoa({ bloqueado: true }), { terminais: mockTerminais, areasPorPessoa: new Map(), areasPorPulseira: new Map() });
+    await syncService.syncUserToAllDevices(pessoa({ bloqueado: true }), ctx());
     expect(mockChamadas).toEqual([]);
     expect(mockFila.map(l => l.tipo_comando)).toEqual(['suspend_user']);
 });
@@ -121,7 +124,7 @@ test('leitor fora do ar: suspensão vai para a fila do leitor', async () => {
 test('desbloqueado: cadastro normal de novo', async () => {
     mockTerminais = [terminal('Portaria')];
     // Foto embutida: o sistema só baixa fotos do próprio armazenamento
-    await syncService.syncUserToAllDevices(pessoa({ foto_url: 'data:image/jpeg;base64,/9j/AAAA' }), { terminais: mockTerminais, areasPorPessoa: new Map(), areasPorPulseira: new Map() });
+    await syncService.syncUserToAllDevices(pessoa({ foto_url: 'data:image/jpeg;base64,/9j/AAAA' }), ctx());
     expect(mockChamadas).toEqual(['enroll:Portaria']);
 });
 

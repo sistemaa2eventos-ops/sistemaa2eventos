@@ -1,6 +1,7 @@
 const { supabase } = require('../../config/supabase');
 const logger = require('../../services/logger');
 const { TIPOS_AREA, CONTROLA_ENTRADA_POR_TIPO } = require('../checkin/services/tipoArea');
+const areasAcesso = require('../areas/areasAcesso.service');
 
 class ConfigController {
     constructor() {
@@ -70,6 +71,7 @@ class ConfigController {
 
             if (error) throw error;
             logger.info(`Nova área criada: ${nome_area} para o evento ${evento_id}`);
+            areasAcesso.invalidar(req.event?.id || req.body?.evento_id || req.query?.evento_id);
             res.status(201).json({ success: true, data });
         } catch (error) {
             logger.error('Erro ao criar área:', error);
@@ -83,6 +85,7 @@ class ConfigController {
             const { error } = await supabase.from('evento_areas').delete().eq('id', id);
 
             if (error) throw error;
+            areasAcesso.invalidar(req.event?.id || req.body?.evento_id || req.query?.evento_id);
             res.json({ success: true, message: 'Área excluída com sucesso' });
         } catch (error) {
             logger.error('Erro ao excluir área:', error);
@@ -121,6 +124,7 @@ class ConfigController {
                 .single();
 
             if (error) throw error;
+            areasAcesso.invalidar(req.event?.id || req.body?.evento_id || req.query?.evento_id);
             res.json({ success: true, data });
         } catch (error) {
             logger.error('Erro ao atualizar área:', error);
@@ -243,6 +247,7 @@ class ConfigController {
                 if (areaErr) logger.error('Erro ao vincular pulseira às áreas:', areaErr);
             }
 
+            areasAcesso.invalidar(req.event?.id || req.body?.evento_id || req.query?.evento_id);
             res.status(201).json({ success: true, message: 'Pulseira configurada com sucesso', data: pulseira });
         } catch (error) {
             logger.error('Erro ao criar pulseira:', error.message || error);
@@ -335,6 +340,7 @@ class ConfigController {
             const { error } = await supabase.from('evento_tipos_pulseira').delete().eq('id', id);
 
             if (error) throw error;
+            areasAcesso.invalidar(req.event?.id || req.body?.evento_id || req.query?.evento_id);
             res.json({ success: true, message: 'Pulseira excluída com sucesso' });
         } catch (error) {
             logger.error('Erro ao excluir pulseira:', error);
@@ -423,6 +429,7 @@ class ConfigController {
                 }
             }
 
+            areasAcesso.invalidar(req.event?.id || req.body?.evento_id || req.query?.evento_id);
             res.json({ success: true, message: 'Pulseira atualizada com sucesso', data: pulseira });
         } catch (error) {
             logger.error('❌ Erro ao atualizar pulseira:', {

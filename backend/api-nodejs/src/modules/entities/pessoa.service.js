@@ -6,14 +6,15 @@ const syncService = require('../devices/sync.service');
 const { v4: uuidv4 } = require('uuid');
 const emailService = require('../../services/emailService');
 const { buscarTodos, buscarPorIdsEmLotes } = require('../../utils/buscarTodos');
+const areasAcesso = require('../areas/areasAcesso.service');
 
 // ---------------------------------------------------------------------------
 // Busca de pessoas por qualquer dado do cadastro (check-in, check-out, fiscalização, lista de pessoas)
 // ---------------------------------------------------------------------------
 const LIMITE_BUSCA = 200;
-const CAMPOS_PESSOA_BUSCA = 'id, nome_completo, nome_credencial, cpf, email, telefone, documento, passaporte, funcao, tipo_pessoa, status_acesso, foto_url, qr_code, ativo, created_at, numero_pulseira';
+const CAMPOS_PESSOA_BUSCA = 'id, nome_completo, nome_credencial, cpf, email, telefone, documento, passaporte, funcao, tipo_pessoa, status_acesso, foto_url, qr_code, ativo, created_at, numero_pulseira, tipo_pulseira_id';
 // Banco sem alguma coluna opcional (passaporte etc.): a busca continua com o básico em vez de falhar
-const CAMPOS_PESSOA_BASICOS = 'id, nome_completo, nome_credencial, cpf, email, funcao, status_acesso, foto_url, qr_code, ativo, created_at, numero_pulseira';
+const CAMPOS_PESSOA_BASICOS = 'id, nome_completo, nome_credencial, cpf, email, funcao, status_acesso, foto_url, qr_code, ativo, created_at, numero_pulseira, tipo_pulseira_id';
 const CAMPOS_TEXTO = ['nome_completo', 'nome_credencial', 'email', 'funcao', 'tipo_pessoa', 'documento', 'passaporte', 'numero_pulseira'];
 const CAMPOS_TEXTO_BASICOS = ['nome_completo', 'nome_credencial', 'email', 'funcao', 'numero_pulseira'];
 const CAMPOS_NUMERO = ['cpf', 'telefone', 'documento', 'numero_pulseira'];
@@ -319,13 +320,9 @@ class PessoaService {
         const finais = resultado.slice(0, LIMITE_BUSCA);
         if (!finais.length) return [];
 
-        // Passo 5: áreas autorizadas só de quem vai na resposta
-        const { data: areas } = await buscarPorIdsEmLotes(finais.map(r => r.pessoa.id), (lote) =>
-            supabaseClient.from('pessoa_areas_acesso').select('pessoa_id, area_id').in('pessoa_id', lote).eq('evento_id', eventoId));
-        const areasMap = (areas || []).reduce((acc, a) => {
-            (acc[a.pessoa_id] = acc[a.pessoa_id] || []).push(a.area_id);
-            return acc;
-        }, {});
+        // Passo 5: áreas de cada pessoa pela regra única (regras do evento carregadas uma vez)
+        const regrasAreas = await areasAcesso.carregarRegras(eventoId).catch(() => null);
+        const areasDe = (pessoa) => (regrasAreas ? [...areasAcesso.areasDaPessoa(pessoa, regrasAreas).ids] : []);
 
         return finais.map(({ pessoa, vinculo }) => {
             const empresa = empMap.get(vinculo.empresa_id);
@@ -337,7 +334,7 @@ class PessoaService {
                 empresas: empresa ? { id: empresa.id, nome: empresa.nome } : { nome: 'Sem Empresa' },
                 vinculo_id: vinculo.id,
                 status_pivot: vinculo.status_aprovacao,
-                areas_autorizadas: areasMap[pessoa.id] || []
+                areas_autorizadas: areasDe(pessoa)
             };
         });
     }
@@ -600,23 +597,14 @@ class PessoaService {
 
         if (error || !pessoa) throw new Error('Pessoa não encontrada ou acesso negado.');
 
-        // Buscar empresa, áreas de acesso e último check-in
-        const [empresaRes, paaRes, papRes, checkinRes] = await Promise.all([
+        // Buscar empresa, áreas de acesso (regra única) e último check-in
+        const [empresaRes, acesso, checkinRes] = await Promise.all([
             supabaseClient
                 .from('empresas')
                 .select('nome')
                 .eq('id', pessoa.empresa_id)
                 .maybeSingle(),
-            supabaseClient
-                .from('pessoa_areas_acesso')
-                .select('area_id, evento_areas(id, nome_area)')
-                .eq('pessoa_id', id),
-            pessoa.tipo_pulseira_id
-                ? supabaseClient
-                    .from('pulseira_areas_permitidas')
-                    .select('area_id, evento_areas(id, nome_area)')
-                    .eq('tipo_pulseira_id', pessoa.tipo_pulseira_id)
-                : Promise.resolve({ data: [] }),
+            areasAcesso.areasComNomes(pessoa, tenantId),
             supabaseClient
                 .from('logs_acesso')
                 .select('created_at, area_id, metodo, evento_areas(nome_area)')
@@ -627,19 +615,7 @@ class PessoaService {
                 .maybeSingle()
         ]);
 
-        const areasMap = new Map();
-        (paaRes.data || []).forEach(item => {
-            if (item.area_id) {
-                areasMap.set(item.area_id, item.evento_areas?.nome_area || 'Área');
-            }
-        });
-        (papRes.data || []).forEach(item => {
-            if (item.area_id) {
-                areasMap.set(item.area_id, item.evento_areas?.nome_area || 'Área');
-            }
-        });
-
-        const areasAutorizadas = Array.from(areasMap.entries()).map(([areaId, nome]) => ({ id: areaId, nome_area: nome }));
+        const areasAutorizadas = acesso.areas;
         const ultimoCheckin = checkinRes.data;
 
         return {
@@ -647,6 +623,7 @@ class PessoaService {
             empresas: empresaRes.data || { nome: 'Sem Empresa' },
             empresa_nome: empresaRes.data?.nome || 'Sem Empresa',
             areas_autorizadas: areasAutorizadas,
+            areas_origem: { origem: acesso.origem, fonte: acesso.fonte },
             horario_checkin: ultimoCheckin?.created_at || null,
             area_checkin: ultimoCheckin?.evento_areas?.nome_area || null,
             metodo_checkin: ultimoCheckin?.metodo || null

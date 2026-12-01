@@ -23,6 +23,7 @@ import { formatLocalDateTime } from '../../utils/dateUtils';
 import api from '../../services/api';
 import useFecharComVoltar from '../../hooks/useFecharComVoltar';
 import { cores, tom } from '../../styles/tokens';
+import { textoOrigemAreas } from '../areas/origemAreas';
 
 const PessoaCardDialog = ({
   open,
@@ -57,6 +58,7 @@ const PessoaCardDialog = ({
           setDetalhesPessoa({
             ...d.pessoa,
             areas_autorizadas: d.areas_autorizadas,
+            areas_origem: d.areas_origem || null,
             horario_checkin: d.entrada_hoje?.horario || null,
             metodo_checkin: d.entrada_hoje?.metodo || null,
             situacao: d,
@@ -265,8 +267,8 @@ const PessoaCardDialog = ({
 
                 {areasAutorizadas && areasAutorizadas.length > 0 && (
                   <Box sx={{ mt: 1 }}>
-                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', display: 'block', mb: 0.5 }}>
-                      Áreas autorizadas:
+                    <Typography variant="caption" sx={{ color: cores.textoSecundario, display: 'block', mb: 0.5 }}>
+                      Áreas autorizadas{textoOrigemAreas(pessoaDados.areas_origem) ? ` · ${textoOrigemAreas(pessoaDados.areas_origem)}` : ''}:
                     </Typography>
                     <Stack direction="row" spacing={0.8} flexWrap="wrap" gap={0.8}>
                       {areasAutorizadas.map((area) => (
@@ -277,7 +279,7 @@ const PessoaCardDialog = ({
                           sx={{
                             bgcolor: tom(cores.primaria, 0.08),
                             color: cores.primaria,
-                            border: '1px solid rgba(0, 212, 255, 0.25)',
+                            border: `1px solid ${cores.primaria}40`,
                             fontSize: '0.75rem',
                             height: 22
                           }}

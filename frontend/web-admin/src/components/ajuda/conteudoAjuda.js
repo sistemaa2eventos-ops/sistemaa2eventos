@@ -275,13 +275,17 @@ const AJUDAS = {
     },
     '/config/areas': {
         titulo: 'Áreas',
-        objetivo: 'As áreas de acesso do evento (ex.: Palco, Backstage, Produção). São usadas por pulseiras, leitores e câmeras.',
+        objetivo: 'As áreas de acesso do evento (ex.: Palco, Backstage, Produção) e quem entra em cada uma. São usadas por pulseiras, leitores e câmeras.',
         passos: [
             '"Nova área": nome e "Capacidade máxima" (0 = ilimitada).',
             '"Controla entrada (portão)" vem marcado: quem entra por esta área faz check-in e, ao sair, check-out.',
-            'Crie as áreas antes de configurar pulseiras e leitores.'
+            'Crie as áreas antes de configurar pulseiras e leitores.',
+            'Em "Quem entra em cada área", escolha as áreas de cada função (vale para quem está sem pulseira) e clique em "Salvar áreas por função". "Todas as funções" vale para todos os sem pulseira.'
         ],
         atencao: [
+            'Regra única: quem tem pulseira entra só nas áreas do tipo de pulseira (Pulseiras); quem não tem entra nas áreas da função, pelo rosto. Não há liberação avulsa por pessoa: para uma exceção, crie uma função própria.',
+            'Mudar a função no cadastro, ou as áreas de uma função, atualiza os leitores em instantes. Função é comparada sem diferença de maiúsculas e espaços ("segurança" = "SEGURANÇA").',
+            'Leitor sem área definida é área geral: recebe todos os participantes.',
             'Cada leitor só recebe os rostos das pessoas autorizadas na área dele.',
             'Em área com portão, a reentrada depois de uma saída só acontece com "Liberar reentrada" no aviso ou na ficha do Check-in, feito por quem controla a entrada.',
             'Em área com portão, o rosto registra a entrada na hora; se a pessoa já está dentro ou saiu sem liberação, o Check-in mostra o aviso em vez de registrar. No Check-out, a saída pelo rosto é registrada na hora, com ou sem portão.',

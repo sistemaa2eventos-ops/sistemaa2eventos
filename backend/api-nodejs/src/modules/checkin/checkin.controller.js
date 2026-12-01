@@ -14,7 +14,8 @@ const { buscarPessoaPorCodigo } = require('./codigoLeitor');
 const { etapaDoLote } = require('./services/entradaEtapa');
 const { bloqueioPorTipoArea } = require('./services/tipoArea');
 const AuditoriaService = require('../auditoria/auditoria.service');
-const { situacaoFiscal, areasDaPessoa } = require('./fiscalizacaoSituacao.service');
+const { situacaoFiscal } = require('./fiscalizacaoSituacao.service');
+const areasAcesso = require('../areas/areasAcesso.service');
 
 // Área só de monitoramento: nenhuma entrada/saída é registrada nela (409 AREA_SO_MONITORAMENTO)
 const recusarSeSoMonitoramento = async (res, areaId) => {
@@ -1128,9 +1129,9 @@ class AccessController {
             if (error) throw error;
             if (!pessoa) return ApiResponse.error(res, 'Participante não encontrado neste evento.', 404);
 
-            const [situacao, areas] = await Promise.all([
+            const [situacao, acesso] = await Promise.all([
                 situacaoFiscal(supabaseClient, eventoId, pessoa),
-                areasDaPessoa(supabaseClient, eventoId, pessoa),
+                areasAcesso.areasComNomes(pessoa, eventoId),
             ]);
             return ApiResponse.success(res, {
                 pessoa: {
@@ -1148,7 +1149,8 @@ class AccessController {
                     motivo_bloqueio: pessoa.motivo_bloqueio,
                 },
                 ...situacao,
-                areas_autorizadas: areas,
+                areas_autorizadas: acesso.areas,
+                areas_origem: { origem: acesso.origem, fonte: acesso.fonte },
             });
         } catch (error) {
             logger.error({ err: error, event_id: req.event?.id }, 'Erro ao buscar situação do participante');
@@ -1198,34 +1200,12 @@ class AccessController {
             }
 
             // 3. Situação de hoje (credencial, dentro do evento, pulseira em uso com tipo e horário, movimentos)
-            // e todas as áreas autorizadas da pessoa (diretas + por tipo de pulseira)
-            const [situacao, paaRes, papRes] = await Promise.all([
+            // e as áreas da pessoa pela regra única (com pulseira: do tipo; sem: da função)
+            const [situacao, acesso] = await Promise.all([
                 situacaoFiscal(supabaseClient, eventoId, pessoa),
-                supabaseClient
-                    .from('pessoa_areas_acesso')
-                    .select('area_id, evento_areas(id, nome_area)')
-                    .eq('pessoa_id', pessoa.id),
-                pessoa.tipo_pulseira_id
-                    ? supabaseClient
-                        .from('pulseira_areas_permitidas')
-                        .select('area_id, evento_areas(id, nome_area)')
-                        .eq('tipo_pulseira_id', pessoa.tipo_pulseira_id)
-                    : Promise.resolve({ data: [] })
+                areasAcesso.areasComNomes(pessoa, eventoId)
             ]);
-
-            const areasMap = new Map();
-            (paaRes.data || []).forEach(item => {
-                if (item.area_id) {
-                    areasMap.set(item.area_id, item.evento_areas?.nome_area || 'Área');
-                }
-            });
-            (papRes.data || []).forEach(item => {
-                if (item.area_id) {
-                    areasMap.set(item.area_id, item.evento_areas?.nome_area || 'Área');
-                }
-            });
-
-            const areasAutorizadas = Array.from(areasMap.entries()).map(([id, nome]) => ({ id, nome_area: nome }));
+            const areasAutorizadas = acesso.areas;
             const pessoaPayload = {
                 id: pessoa.id,
                 nome_completo: pessoa.nome_completo,
@@ -1253,7 +1233,8 @@ class AccessController {
                 horario_checkin: situacao.entrada_hoje?.horario || null,
                 area_checkin: [...situacao.historico_hoje].reverse().find(h => h.tipo === 'checkin')?.area_nome || null,
                 metodo_checkin: situacao.entrada_hoje?.metodo || null,
-                areas_autorizadas: areasAutorizadas
+                areas_autorizadas: areasAutorizadas,
+                areas_origem: { origem: acesso.origem, fonte: acesso.fonte }
             };
 
             // 4. VERIFICAÇÃO DE ALERTA DE SEGURANÇA / WATCHLIST GLOBAL (MULTI-EVENTO)
@@ -1409,7 +1390,7 @@ class AccessController {
 
             // 7. Checar autorização da área específica se informada
             if (area_id) {
-                const temPermissao = areasMap.has(area_id);
+                const temPermissao = areasAutorizadas.some(a => a.id === area_id);
                 if (!temPermissao) {
                     await databaseService.logDeniedAccess(eventoId, pessoa.id, metodo, 'fiscalizacao', req.user?.id, `Área Não Autorizada: ${areaFiscalizada?.nome_area || area_id}`, { pessoa, area_id, area_nome: areaFiscalizada?.nome_area, dispositivo_nome: 'Fiscalização' });
 

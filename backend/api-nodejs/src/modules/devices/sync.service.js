@@ -7,6 +7,7 @@ const { ehDoNossoStorage, baixarArquivo, BUCKETS_FOTO } = require('../../service
 const { getHwUserIdCandidates } = require('./hwUserId');
 const { buscarTodos } = require('../../utils/buscarTodos');
 const { COLUNAS_PESSOA_SYNC: COLUNAS_PESSOA_ACESSO } = require('../checkin/services/colunasPessoa');
+const areasAcesso = require('../areas/areasAcesso.service');
 const EventEmitter = require('events');
 require('dotenv').config();
 
@@ -911,34 +912,19 @@ class SyncService extends EventEmitter {  // ← EXTENDE EventEmitter
     }
 
     /**
-     * Áreas em que a pessoa pode entrar: cache na pessoa + vínculos diretos + áreas da pulseira.
+     * Áreas em que a pessoa pode entrar (regra única, modules/areas/areasAcesso.service):
+     * com pulseira, só as do tipo de pulseira; sem pulseira, as da função.
+     * Falha ao ler as regras: conjunto vazio (a pessoa fica só nos leitores de área geral,
+     * nunca ganha área a mais por erro).
      */
     async _getPessoaAreaIds(pessoa, ctx = {}) {
-        const areas = new Set(Array.isArray(pessoa.areas_autorizadas) ? pessoa.areas_autorizadas : []);
-        // Sincronização em lote (noturna): áreas já carregadas uma vez para o evento todo
-        if (ctx.areasPorPessoa && ctx.areasPorPulseira) {
-            (ctx.areasPorPessoa.get(pessoa.id) || []).forEach(a => areas.add(a));
-            if (pessoa.tipo_pulseira_id) (ctx.areasPorPulseira.get(pessoa.tipo_pulseira_id) || []).forEach(a => areas.add(a));
-            return areas;
-        }
         try {
-            const { data: diretas } = await supabase
-                .from('pessoa_areas_acesso')
-                .select('area_id')
-                .eq('pessoa_id', pessoa.id);
-            (diretas || []).forEach(a => areas.add(a.area_id));
-
-            if (pessoa.tipo_pulseira_id) {
-                const { data: daPulseira } = await supabase
-                    .from('pulseira_areas_permitidas')
-                    .select('area_id')
-                    .eq('pulseira_id', pessoa.tipo_pulseira_id);
-                (daPulseira || []).forEach(a => areas.add(a.area_id));
-            }
+            const regras = ctx.regras || await areasAcesso.carregarRegras(pessoa.evento_id);
+            return areasAcesso.areasDaPessoa(pessoa, regras).ids;
         } catch (err) {
             logger.warn(`[Sync] Falha ao obter áreas de ${pessoa.nome_completo}: ${err.message}`);
+            return new Set();
         }
-        return areas;
     }
 
     /**
@@ -957,7 +943,7 @@ class SyncService extends EventEmitter {  // ← EXTENDE EventEmitter
      * Cadastra nos terminais da(s) área(s) dela e remove dos demais.
      * Terminal offline → comando vai para a fila.
      * @param {Object|string} pessoaOrId objeto pessoa ou UUID
-     * @param {Object} ctx opcional (lote): { terminais, areasPorPessoa, areasPorPulseira, fotoCache }
+     * @param {Object} ctx opcional (lote): { terminais, regras, fotoCache }
      */
     async syncUserToAllDevices(pessoaOrId, ctx = {}) {
         try {
@@ -1135,7 +1121,7 @@ class SyncService extends EventEmitter {  // ← EXTENDE EventEmitter
             // 1. Buscar dados da pessoa
             const { data: pessoa, error: pessoaError } = await supabase
                 .from('pessoas')
-                .select('id, nome_completo, cpf, evento_id, status_acesso, bloqueado, ativo, areas_autorizadas, tipo_pulseira_id, foto_url, empresas(ativo)')
+                .select('id, nome_completo, cpf, evento_id, funcao, status_acesso, bloqueado, ativo, areas_autorizadas, tipo_pulseira_id, foto_url, empresas(ativo)')
                 .eq('id', pessoaId)
                 .single();
 
@@ -1151,20 +1137,8 @@ class SyncService extends EventEmitter {  // ← EXTENDE EventEmitter
                 return;
             }
 
-            // 3. Buscar áreas autorizadas para esta pessoa
-            const { data: areasAutorizadas, error: areasError } = await supabase
-                .from('pessoa_areas_acesso')
-                .select('area_id')
-                .eq('pessoa_id', pessoaId)
-                .eq('evento_id', pessoa.evento_id);
-
-            if (areasError) {
-                logger.error(`❌ [AreaSync] Erro ao buscar áreas: ${areasError.message}`);
-                return;
-            }
-
+            // 3. Áreas da pessoa pela regra única (pulseira ou função)
             const areaSet = await this._getPessoaAreaIds(pessoa);
-            (areasAutorizadas || []).forEach(a => areaSet.add(a.area_id));
             logger.info(`📍 [AreaSync] Pessoa ${pessoa.nome_completo} tem acesso a ${areaSet.size} áreas`);
 
             // 4. Buscar TODOS os dispositivos ativos do evento
@@ -1304,7 +1278,7 @@ class SyncService extends EventEmitter {  // ← EXTENDE EventEmitter
             //     apagava o leitor sem recadastrar ninguém; e passava de 1000 pessoas sem aviso)
             const { data: pessoasAutorizadas, error: pessoasError } = await buscarTodos(supabase
                 .from('pessoas')
-                .select('id, nome_completo, cpf, evento_id, status_acesso, bloqueado, ativo, areas_autorizadas, tipo_pulseira_id, foto_url, empresas(ativo)')
+                .select('id, nome_completo, cpf, evento_id, funcao, status_acesso, bloqueado, ativo, areas_autorizadas, tipo_pulseira_id, foto_url, empresas(ativo)')
                 .eq('evento_id', dispositivo.evento_id));
 
             if (pessoasError || !pessoasAutorizadas) {
@@ -1709,36 +1683,26 @@ class SyncService extends EventEmitter {  // ← EXTENDE EventEmitter
     }
 
     /**
-     * Leitores faciais do evento e mapas de áreas (vínculo direto e por tipo de pulseira),
+     * Leitores faciais do evento e regras de área (pulseira e função), carregados uma vez
      * para a sincronização em lote não consultar o banco a cada pessoa.
      */
     async _carregarContextoSync(eventoId) {
-        const [terminaisRes, diretasRes, pulseirasRes] = await Promise.all([
-            supabase.from('dispositivos_acesso').select('*').eq('evento_id', eventoId).eq('tipo', 'terminal_facial'),
-            buscarTodos(supabase.from('pessoa_areas_acesso').select('id, pessoa_id, area_id').eq('evento_id', eventoId)),
-            supabase.from('pulseira_areas_permitidas')
-                .select('pulseira_id, area_id, evento_tipos_pulseira!inner(evento_id)')
-                .eq('evento_tipos_pulseira.evento_id', eventoId)
-        ]);
-        const erro = terminaisRes.error || diretasRes.error || pulseirasRes.error;
-        if (erro) {
-            logger.error(`❌ [Nightly Sync] Falha ao carregar leitores/áreas do evento ${eventoId}: ${erro.message}`);
+        let terminaisRes;
+        let regras;
+        try {
+            [terminaisRes, regras] = await Promise.all([
+                supabase.from('dispositivos_acesso').select('*').eq('evento_id', eventoId).eq('tipo', 'terminal_facial'),
+                areasAcesso.carregarRegras(eventoId)
+            ]);
+        } catch (err) {
+            logger.error(`❌ [Sync] Falha ao carregar as regras de área do evento ${eventoId}: ${err.message}`);
             return null;
         }
-
-        const agrupar = (linhas, chave) => {
-            const mapa = new Map();
-            for (const l of linhas || []) {
-                if (!mapa.has(l[chave])) mapa.set(l[chave], []);
-                mapa.get(l[chave]).push(l.area_id);
-            }
-            return mapa;
-        };
-        return {
-            terminais: terminaisRes.data || [],
-            areasPorPessoa: agrupar(diretasRes.data, 'pessoa_id'),
-            areasPorPulseira: agrupar(pulseirasRes.data, 'pulseira_id')
-        };
+        if (terminaisRes.error) {
+            logger.error(`❌ [Sync] Falha ao carregar os leitores do evento ${eventoId}: ${terminaisRes.error.message}`);
+            return null;
+        }
+        return { terminais: terminaisRes.data || [], regras };
     }
 }
 

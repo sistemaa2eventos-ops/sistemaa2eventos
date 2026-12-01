@@ -43,7 +43,7 @@ function leitorFalso({ status = 200, hora = '2026-11-19 10:00:05', online = '1',
 }
 
 const syncFalso = {
-    _carregarContextoSync: async () => ({ terminais: [], areasPorPessoa: new Map(), areasPorPulseira: new Map() }),
+    _carregarContextoSync: async () => ({ terminais: [], regras: {} }),
     _statusSoRemoveDosTerminais: (p) => p.status_acesso === 'recusado',
     _statusSuspendeNosTerminais: (p) => !!p.bloqueado,
     _terminalRemoveBloqueado: () => false,

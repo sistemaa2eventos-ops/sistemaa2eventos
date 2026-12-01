@@ -6,6 +6,7 @@ const { getHojeLocal, getInicioHojeLocal, ultimaOcorrenciaHorario, TIMEZONE } = 
 const { inicioDiaOperacao } = require('../../../utils/diaOperacao');
 const { ultimoMovimentoDoTurno, conjuntoPresentes } = require('../../../utils/presenca');
 const { bloqueioDeEntrada } = require('./entradaEtapa');
+const areasAcesso = require('../../areas/areasAcesso.service');
 
 // Evento com o mesmo cache de 15 s do requireEvent (antes: 2 consultas a `eventos` por acesso)
 const buscarEventoCache = async (evento_id) => {
@@ -334,27 +335,13 @@ class ValidationService {
                 throw this._buildError('Acesso Bloqueado: Documentação Reprovada');
             }
 
-            // 1. Cache de áreas gravado na própria pessoa (credenciamento) — sem consulta
-            const cachePermit = Array.isArray(pessoa.areas_autorizadas) && pessoa.areas_autorizadas.includes(area_id);
-
-            // 2. Autorização individual e da pulseira (coluna real: pulseira_id), em paralelo
-            let pessoaPermit = null;
-            let pulseiraPermit = null;
-            if (!cachePermit && !isHumanOperator) {
-                const [direta, daPulseira] = await Promise.all([
-                    supabase.from('pessoa_areas_acesso').select('id')
-                        .eq('pessoa_id', pessoa.id).eq('area_id', area_id).limit(1).maybeSingle(),
-                    pessoa.tipo_pulseira_id
-                        ? supabase.from('pulseira_areas_permitidas').select('area_id')
-                            .eq('pulseira_id', pessoa.tipo_pulseira_id).eq('area_id', area_id).limit(1).maybeSingle()
-                        : Promise.resolve({ data: null })
-                ]);
-                pessoaPermit = direta.data;
-                pulseiraPermit = daPulseira.data;
-            }
-
-            if (!pessoaPermit && !pulseiraPermit && !cachePermit && !isHumanOperator) {
-                throw this._buildError('Acesso Negado: Área Restrita Não Autorizada');
+            // Regra única (modules/areas/areasAcesso.service): com pulseira, só as áreas do tipo de
+            // pulseira; sem pulseira, as da função. Regras do evento em cache (sem consulta por leitura).
+            if (!isHumanOperator) {
+                const regras = await areasAcesso.carregarRegras(evento_id);
+                if (!areasAcesso.areasDaPessoa(pessoa, regras).ids.has(area_id)) {
+                    throw this._buildError('Acesso Negado: Área Restrita Não Autorizada');
+                }
             }
         }
 

@@ -20,6 +20,7 @@ import useFecharComVoltar from '../../hooks/useFecharComVoltar';
 import useFotoPessoa from '../../hooks/useFotoPessoa';
 import api from '../../services/api';
 import ChecklistObrigatorios from '../documentos/ChecklistObrigatorios';
+import AreasPrevistas from '../areas/AreasPrevistas';
 
 import { botaoSecundario, cores, tom } from '../../styles/tokens';
 
@@ -356,6 +357,14 @@ const PessoaFormDialog = ({
                       )}
                     />
                   </Grid>
+                  {!isEmpresa && (
+                    <Grid item xs={12} sm={6}>
+                      <AreasPrevistas
+                        funcao={formData.funcao}
+                        tipoPulseiraId={formData.tipo_pulseira_id || selectedPessoa?.tipo_pulseira_id || null}
+                      />
+                    </Grid>
+                  )}
 
                   {!isEmpresa && (
                     <>

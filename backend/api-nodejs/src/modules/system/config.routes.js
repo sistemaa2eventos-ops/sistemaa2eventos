@@ -7,6 +7,13 @@ const { requireEvent } = require('../../middleware/eventMiddleware');
 // Aplicar middleware de autenticação e contexto de evento a todas as rotas
 router.use(authenticate, requireEvent);
 
+// Áreas por função (quem está sem pulseira) e prévia das áreas de uma pessoa.
+// Antes de /areas/:id: senão "regras-acesso" seria lido como id de área.
+const areasAcessoController = require('../areas/areasAcesso.controller');
+router.get('/areas/regras-acesso', areasAcessoController.getRegras.bind(areasAcessoController));
+router.put('/areas/regras-acesso', authorize('admin', 'supervisor'), areasAcessoController.salvarRegras.bind(areasAcessoController));
+router.get('/areas/previa', areasAcessoController.previa.bind(areasAcessoController));
+
 // Rotas para Gerenciamento de Áreas
 router.get('/areas', configController.getAreas);
 router.post('/areas', authorize('admin', 'supervisor'), configController.createArea);

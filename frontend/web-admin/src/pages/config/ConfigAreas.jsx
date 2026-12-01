@@ -26,6 +26,7 @@ import DataTable from '../../components/common/DataTable';
 import PageHeader from '../../components/common/PageHeader';
 import NeonButton from '../../components/common/NeonButton';
 import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
+import AreasPorFuncao from '../../components/areas/AreasPorFuncao';
 
 import { botaoSecundario, cores, tom } from '../../styles/tokens';
 const ConfigAreas = () => {
@@ -80,7 +81,7 @@ const ConfigAreas = () => {
                     <IconButton
                         size="small"
                         onClick={() => handleDelete(row.id)}
-                        sx={{ color: 'error.main', bgcolor: 'rgba(255, 51, 102, 0.05)' }}
+                        sx={{ color: 'error.main', bgcolor: tom(cores.erro, 0.05) }}
                     >
                         <DeleteIcon fontSize="small" />
                     </IconButton>
@@ -175,7 +176,7 @@ const ConfigAreas = () => {
         <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, maxWidth: 1600, mx: 'auto', width: '100%' }}>
             <PageHeader
                 title="Áreas"
-                subtitle="Crie e gerencie as áreas de acesso do evento. Cada área pode ser associada a um ou mais leitores."
+                subtitle="Crie as áreas do evento e defina quem entra em cada uma: pelo tipo de pulseira ou, para quem está sem pulseira, pela função."
                 action={
                     <NeonButton startIcon={<AddIcon />} onClick={() => handleOpenDialog()}>
                         Nova área
@@ -192,6 +193,9 @@ const ConfigAreas = () => {
                             loading={loading}
                         />
                     </GlassCard>
+                </Grid>
+                <Grid item xs={12}>
+                    <AreasPorFuncao areas={areas} />
                 </Grid>
             </Grid>
 

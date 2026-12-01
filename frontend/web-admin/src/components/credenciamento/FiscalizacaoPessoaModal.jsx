@@ -18,6 +18,7 @@ import {
     MeetingRoom as PortariaIcon
 } from '@mui/icons-material';
 import PessoaFoto from '../common/PessoaFoto';
+import { textoOrigemAreas } from '../areas/origemAreas';
 import { cores, tom } from '../../styles/tokens';
 
 // Tudo vem da própria resposta da fiscalização (situação de hoje). Não busca o cadastro: lá a pulseira e
@@ -289,8 +290,13 @@ const FiscalizacaoPessoaModal = ({
                         </Secao>
 
                         <Secao titulo={`Áreas que pode acessar (${areas.length})`} cor={cores.primaria}>
+                            {textoOrigemAreas(pessoa.areas_origem) && (
+                                <Typography variant="caption" sx={{ display: 'block', mb: 1, color: cores.textoSecundario }}>
+                                    {textoOrigemAreas(pessoa.areas_origem)}
+                                </Typography>
+                            )}
                             {areas.length === 0 ? (
-                                <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.6)' }}>Nenhuma área específica cadastrada.</Typography>
+                                <Typography variant="body2" sx={{ color: cores.textoSecundario }}>Nenhuma área restrita: só a área geral.</Typography>
                             ) : (
                                 <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ gap: 1 }}>
                                     {areas.map((area) => {

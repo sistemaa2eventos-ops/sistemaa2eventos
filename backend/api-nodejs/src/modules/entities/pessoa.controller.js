@@ -394,12 +394,13 @@ class PessoaController {
     }
 
     /**
-     * Aprovar pessoa (gera QR Code + sincroniza com dispositivos por área)
+     * Aprovar pessoa (gera QR Code). Os leitores são atualizados pela fila (mudança de status).
+     * Áreas não se escolhem aqui: vêm do tipo de pulseira ou da função (areasAcesso.service).
+     * areas_autorizadas no corpo é ignorado (antes gravava áreas avulsas fora da regra).
      */
     async approve(req, res) {
         try {
             const { id } = req.params;
-            const { areas_autorizadas } = req.body; // Array de UUIDs de áreas selecionadas
             const supabaseClient = req.supabase || supabase;
             const tenantId = req.tenantId || req.event?.id || null;
 
@@ -416,11 +417,6 @@ class PessoaController {
 
             if (findError || !pessoa) {
                 return ApiResponse.error(res, 'Pessoa não encontrado.', 404);
-            }
-
-            // 🔐 REGRA 5: Validar que pessoa tem pelo menos uma área (se áreas estiverem em uso)
-            if (areas_autorizadas && Array.isArray(areas_autorizadas) && areas_autorizadas.length === 0) {
-                return ApiResponse.error(res, 'Atenção: Selecione pelo menos uma área de acesso antes de aprovar.', 400);
             }
 
             // 1. Aprovar na pivottable
@@ -462,64 +458,8 @@ class PessoaController {
                     .eq('id', id);
             }
 
-            // 3. 🆕 VINCULAR ÁREAS DE ACESSO (novo fluxo)
-            if (areas_autorizadas && Array.isArray(areas_autorizadas) && areas_autorizadas.length > 0) {
-                logger.info('Linking authorized areas on approval', {
-                    person_id: pessoa.id,
-                    person_name: pessoa.nome_completo,
-                    area_count: areas_autorizadas.length
-                });
-
-                // Limpar áreas antigas (se houver)
-                await supabaseClient
-                    .from('pessoa_areas_acesso')
-                    .delete()
-                    .eq('pessoa_id', id)
-                    .eq('evento_id', tenantId);
-
-                // Inserir novas áreas
-                const areaVinculos = areas_autorizadas.map(areaId => ({
-                    pessoa_id: id,
-                    area_id: areaId,
-                    evento_id: tenantId,
-                    criado_por: req.user?.id
-                }));
-
-                const { error: vinculoError } = await supabaseClient
-                    .from('pessoa_areas_acesso')
-                    .insert(areaVinculos);
-
-                if (vinculoError) {
-                    logger.error(
-                    { err: vinculoError, person_id: pessoa.id },
-                    'Error linking areas'
-                );
-                    return ApiResponse.error(res, 'Erro ao vincular áreas de acesso', 500);
-                }
-
-                // 4. 🆕 DISPARAR SINCRONIZAÇÃO INTELIGENTE POR ÁREA
-                const syncService = require('../devices/sync.service');
-                setImmediate(async () => {
-                    try {
-                        const result = await syncService.syncEnrollmentByArea(id);
-                        logger.info('Area sync completed on approval', {
-                            registered: result.cadastrados,
-                            removed: result.removidos,
-                            person_id: pessoa.id
-                        });
-                    } catch (err) {
-                        logger.error(
-                            { err, person_id: pessoa.id },
-                            'Error syncing by area on approval'
-                        );
-                    }
-                });
-
-                logger.info('Areas linked and sync started on approval', {
-                    area_count: areas_autorizadas.length,
-                    person_id: pessoa.id,
-                    async: true
-                });
+            if (req.body?.areas_autorizadas !== undefined) {
+                logger.warn({ person_id: id }, 'Aprovação recebeu areas_autorizadas: ignorado (áreas vêm da pulseira ou da função)');
             }
 
             // 5. Notificar por e-mail com QR Code (pessoa e empresa)
@@ -534,15 +474,13 @@ class PessoaController {
             }
 
             await auditService.logEntity(req, 'APPROVE_PERSON', 'PESSOAS', id, {
-                nome: pessoa.nome_completo,
-                areas: areas_autorizadas?.length || 0
+                nome: pessoa.nome_completo
             });
 
             return ApiResponse.success(res, {
                 success: true,
-                message: 'Pessoa aprovada com sucesso e sincronizada aos dispositivos',
-                qr_code: qrCodeGenerated || pessoa.qr_code,
-                areas_sincronizadas: areas_autorizadas?.length || 0
+                message: 'Pessoa aprovada. Os leitores das áreas dela são atualizados em instantes.',
+                qr_code: qrCodeGenerated || pessoa.qr_code
             });
         } catch (error) {
             logger.error(

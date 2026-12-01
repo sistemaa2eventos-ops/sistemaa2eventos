@@ -10,7 +10,7 @@ const AVISO_VENCIMENTO_PADRAO = 15;
 const ORIGENS_SEM_EXIGENCIA = new Set(['interno', 'importacao']);
 
 /** Função normalizada: maiúsculas e espaços simples ("  produtor " → "PRODUTOR"). */
-const normalizarFuncao = (funcao) => String(funcao || '').trim().replace(/\s+/g, ' ').toUpperCase();
+const { normalizarFuncao } = require('../../utils/funcao');
 
 /**
  * Documentos obrigatórios por função e avaliação da situação documental de cada pessoa.
