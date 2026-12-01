@@ -40,8 +40,17 @@ const PURP = cores.secundaria;
 const BG = 'rgba(5,11,24,0.85)';
 
 // ── Helpers visuais
-const statusColor = (s) => s === 'online' ? GREEN : RED;
-const statusLabel = (s) => s === 'online' ? '● Online' : '○ Offline';
+const ORANGE_STATUS = cores.alerta;
+// Um status só por leitor, juntando o que o servidor sabe (status_online) com o teste de alcance de agora (métrica):
+//   Online       = servidor diz online e o teste respondeu (ou ainda não mediu)
+//   Instável     = servidor diz online, mas o teste de agora não respondeu
+//   Sem resposta = servidor diz offline
+// Só apresentação: os botões continuam ligados/desligados pelo status_online, como antes.
+const statusUnico = (statusOnline, metrica) => {
+  if (statusOnline !== 'online') return { rotulo: 'Sem resposta', cor: RED };
+  if (metrica && metrica.online === false) return { rotulo: 'Instável', cor: ORANGE_STATUS };
+  return { rotulo: 'Online', cor: GREEN };
+};
 const queueChip = (s) => ({ sucesso: 'success', erro: 'error', pendente: 'warning', processando: 'info' }[s] ?? 'default');
 
 // Data/hora curta em pt-BR ('nunca' quando vazio)
@@ -425,6 +434,7 @@ export default function DispositivosPage() {
     const isOnline = device.status_online === 'online';
     // A métrica só informa: pinta a borda com o teste de alcance de agora, quando existe.
     const alcanceOk = m ? m.online : isOnline;
+    const status = statusUnico(device.status_online, m);
     const medindoCartao = !m && metricasCarregando;
     const pending = queueCount(device.id);
 
@@ -453,12 +463,12 @@ export default function DispositivosPage() {
               </Box>
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0.5 }}>
                 <Chip
-                  label={statusLabel(device.status_online)}
+                  label={status.rotulo}
                   size="small"
                   sx={{
-                    backgroundColor: `${statusColor(device.status_online)}22`,
-                    color: statusColor(device.status_online),
-                    border: `1px solid ${statusColor(device.status_online)}55`,
+                    backgroundColor: `${status.cor}22`,
+                    color: status.cor,
+                    border: `1px solid ${status.cor}55`,
                     fontWeight: 700, fontSize: '0.75rem'
                   }}
                 />
@@ -508,8 +518,8 @@ export default function DispositivosPage() {
 
             {/* ── Métricas do equipamento */}
             <Box sx={{ mt: 1.2, pt: 1, borderTop: '1px solid rgba(255,255,255,0.06)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.6 }}>
-              <MetricaItem rotulo="Alcance"
-                valor={medindoCartao ? 'medindo...' : !m ? '–' : m.online ? (m.latencia_ms != null ? `${m.latencia_ms} ms` : 'online') : 'sem resposta'}
+              <MetricaItem rotulo="Tempo de resposta"
+                valor={medindoCartao ? 'medindo...' : !m ? '–' : m.online ? (m.latencia_ms != null ? `${m.latencia_ms} ms` : 'respondeu') : 'não respondeu agora'}
                 cor={!m ? cores.textoSecundario : m.online ? GREEN : RED} />
               <MetricaItem rotulo="Último evento" valor={m ? formatarMomento(m.ultimo_evento_at) : '–'} />
               <MetricaItem rotulo="Faces no leitor" valor={m?.faces_sincronizadas ?? '–'} />

@@ -338,11 +338,11 @@ const AJUDAS = {
             '"Usar também como câmera" cria uma câmera com o vídeo do leitor (em Câmeras, escolha IA e gravação dela).',
             'Para entrada e saída pelo rosto (sem pulseira), use "Modo de operação: Bidirecional" e "Fluxo de acesso: Toggle": a primeira passagem do dia é entrada, a seguinte é saída.',
             'Reserve um IP fixo para cada leitor no roteador.',
-            'As métricas do card só informam: um leitor com "sem resposta" no "Alcance" continua com os botões ligados. O que liga e desliga "Sync" e "Câmera" é o status online/offline do leitor.'
+            'Cada leitor tem um status só: Online (respondendo), Instável (o servidor o vê, mas não respondeu ao teste de agora) ou Sem resposta (offline). "Sync" e "Câmera" ficam ligados em Online e Instável e desligados em Sem resposta.'
         ],
         dicas: [
             'A "Fila de Sincronização" mostra os rostos que falharam; use "Reenviar".',
-            'Métricas do card: "Alcance" é o tempo que o leitor levou para responder agora ("sem resposta" = não respondeu); "Último evento" é a última passagem recebida; "Faces no leitor" são os rostos gravados nele; "Erros (24 h)" conta as falhas do dia (passe o mouse para ver a última); "Fila pendente" são envios esperando; "Medido" diz quando foi a medição.',
+            'Métricas do card: "Tempo de resposta" é quanto o leitor levou para responder ao teste de agora ("não respondeu agora" deixa o status Instável); "Último evento" é a última passagem recebida; "Faces no leitor" são os rostos gravados nele; "Erros (24 h)" conta as falhas do dia (passe o mouse para ver a última); "Fila pendente" são envios esperando; "Medido" diz quando foi a medição.',
             'Ao abrir a tela, a lista aparece primeiro e as métricas chegam alguns segundos depois ("medindo..."). "Medir agora" mede todos os equipamentos na hora.',
             '"Integração do equipamento" (no cadastro de leitor facial, catraca ou câmera) diz de onde vem o vídeo: "Canal de vídeo" é a câmera dentro do aparelho (normalmente 1), "Porta RTSP" é a porta do vídeo (normalmente 554) e "Caminho RTSP (opcional)" só se o fabricante pedir outro caminho. Deixe em branco para usar o padrão; a linha "Vídeo" mostra como fica o endereço, com a senha escondida.'
         ]
