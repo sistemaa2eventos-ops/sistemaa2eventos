@@ -44,6 +44,10 @@ import ModoCampoMobile from '../components/producao/ModoCampoMobile';
 import { PAPEIS_PRODUCAO, obterRotuloPapel } from '../components/producao/producaoHelpers';
 import { botaoSecundario, cores, funcao, tamanhos, tom } from '../styles/tokens';
 
+// Ferramentas de demonstração (carregar dados fictícios e simular perfil) só em desenvolvimento/demo.
+// Em produção ficam escondidas: defina VITE_PRODUCAO_DEMO=true no build para mostrar.
+const DEMO_LIGADO = import.meta.env.VITE_PRODUCAO_DEMO === 'true';
+
 const ABAS = [
     'Visão geral',
     'Tarefas e checklist',
@@ -89,7 +93,7 @@ const Producao = () => {
 
     const headersExtra = useMemo(() => {
         const h = {};
-        if (ehAdminMaster && perfilSimulado) {
+        if (ehAdminMaster && DEMO_LIGADO && perfilSimulado) {
             h['x-producao-perfil-simulacao'] = perfilSimulado;
             if (perfilSimulado === 'produtor_area' && areaSimulada) {
                 h['x-producao-area-simulacao'] = areaSimulada;
@@ -269,7 +273,7 @@ const Producao = () => {
                     >
                         {exibirModoCampo ? 'Visão completa' : 'Modo celular (campo)'}
                     </Button>
-                    {ehAdminMaster && (
+                    {ehAdminMaster && DEMO_LIGADO && (
                         <Button
                             variant="outlined"
                             size="small"
@@ -285,7 +289,7 @@ const Producao = () => {
             </Box>
 
             {/* Barra de simulação de perfil para Admin Master validar permissões do servidor */}
-            {ehAdminMaster && resumo && (
+            {ehAdminMaster && DEMO_LIGADO && resumo && (
                 <GlassCard sx={{ p: 1.5, mb: 2.5 }}>
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }}>
                         <Typography sx={{ fontSize: tamanhos.sm, color: cores.textoSecundario, fontWeight: 600, whiteSpace: 'nowrap' }}>
@@ -347,7 +351,7 @@ const Producao = () => {
                             severity="info"
                             sx={{ mb: 2.5 }}
                             action={
-                                ehAdminMaster && (
+                                ehAdminMaster && DEMO_LIGADO && (
                                     <NeonButton size="small" loading={seeding} onClick={handleCarregarSeed}>
                                         Carregar evento de demonstração
                                     </NeonButton>
