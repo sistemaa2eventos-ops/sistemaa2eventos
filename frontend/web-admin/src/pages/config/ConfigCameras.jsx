@@ -279,7 +279,7 @@ const ConfigCameras = ({ abaInicial = null }) => {
                             onClick={() => navigate(`/monitor?evento_id=${eventoId}`)}
                             sx={{ borderColor: cores.sucesso, color: cores.sucesso, fontWeight: 700 }}
                         >
-                            Abrir no monitor CFTV
+                            Abrir no Monitor
                         </Button>
                         {activeTab === 0 && (
                             <NeonButton

@@ -114,7 +114,7 @@ const EventCard = ({ evento, toggleStatus, handleGerenciar, handleOpenDialog, ha
                         startIcon={<StartIcon />}
                         onClick={() => handleGerenciar(evento)}
                     >
-                        Gerenciar
+                        Abrir evento
                     </NeonButton>
                     <Tooltip title="Editar">
                         <IconButton

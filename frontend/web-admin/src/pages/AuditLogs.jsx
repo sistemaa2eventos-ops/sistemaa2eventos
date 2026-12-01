@@ -190,7 +190,7 @@ const AuditLogs = ({ embutido = false }) => {
                             variant="outlined"
                         >
                             <MenuItem value="">Todos</MenuItem>
-                            <MenuItem value="USUARIOS">Usuários</MenuItem>
+                            <MenuItem value="USUARIOS">Operadores</MenuItem>
                             <MenuItem value="PESSOAS">Participantes</MenuItem>
                             <MenuItem value="DOCUMENTOS">Documentos</MenuItem>
                             <MenuItem value="CHECKIN">Operacional</MenuItem>

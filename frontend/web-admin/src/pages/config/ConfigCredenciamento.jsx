@@ -64,7 +64,7 @@ const ConfigCredenciamento = () => {
                 breadcrumbs={[{ text: 'Configurações' }, { text: 'Credenciamento' }]}
             />
 
-            {!eventoId && <Alert severity="warning" sx={{ mt: 2 }}>Selecione um evento ativo (Eventos → Gerenciar) para configurar o formulário.</Alert>}
+            {!eventoId && <Alert severity="warning" sx={{ mt: 2 }}>Selecione um evento ativo (Eventos → Abrir evento) para configurar o formulário.</Alert>}
             {eventoId && !campos && <LinearProgress sx={{ mt: 3 }} />}
 
             {eventoId && campos && (

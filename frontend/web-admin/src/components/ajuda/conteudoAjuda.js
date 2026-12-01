@@ -9,7 +9,7 @@ const AJUDAS = {
         titulo: 'Dashboard',
         objetivo: 'Mostra o evento ativo em tempo real: quem está dentro, entradas e saídas do dia, negados, lotação por área, leitores e o que precisa de atenção agora.',
         passos: [
-            'Confira no topo o evento ativo. Sem evento, clique em "Ir para eventos" e use "Gerenciar" no evento certo.',
+            'Confira no topo o evento ativo. Sem evento, clique em "Ir para eventos" e use "Abrir evento" no evento certo.',
             'Leia o bloco "O que precisa de atenção": cada alerta tem o botão "Abrir", que leva à tela onde se resolve.',
             'Acompanhe "Presentes agora", o fluxo por hora e a lotação por área durante a operação.'
         ],
@@ -25,7 +25,7 @@ const AJUDAS = {
         tituloPassos: 'Ordem para preparar um evento',
         passos: [
             '"Novo evento": preencha nome, datas, "Horário reset diário" e "Capacidade". Ligue "Habilitar impressão de etiquetas" se for imprimir no check-in. "Salvar e ativar".',
-            'Clique em "Gerenciar" para tornar o evento ativo.',
+            'Clique em "Abrir evento" para tornar o evento ativo.',
             'Configurações → Áreas: crie as áreas (com capacidade).',
             'Configurações → Pulseiras: crie os lotes e as zonas liberadas.',
             'Configurações → Credenciamento: escolha os campos do formulário de pré-cadastro.',

@@ -342,7 +342,7 @@ const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu }) => {
             roles: ['admin_master'] 
         },
         { 
-            text: t('sidebar.usuarios', { defaultValue: 'Usuários' }), 
+            text: t('sidebar.usuarios', { defaultValue: 'Operadores' }), 
             icon: <UserIcon />, 
             menuKey: 'usuarios', 
             path: '/usuarios', 

@@ -1156,7 +1156,7 @@ const PermissoesAcesso = () => {
                                             Definir como Modelo Padrão do Sistema
                                         </Typography>
                                         <Typography variant="caption" sx={{ color: cores.textoSecundario }}>
-                                            Novos operadores cadastrados na tela de Usuários herdarão automaticamente este modelo.
+                                            Novos operadores cadastrados na tela de Operadores herdarão automaticamente este modelo.
                                         </Typography>
                                     </Box>
                                 }

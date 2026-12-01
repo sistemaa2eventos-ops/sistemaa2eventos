@@ -11,7 +11,7 @@
         "fiscalizacao": "Area Inspection",
         "monitor": "Live Monitor",
         "auditoria_sistema": "System Audit & Logs",
-        "usuarios": "Users",
+        "usuarios": "Operators",
         "settings": "Settings",
         "logout": "Logout",
         "grupo_evento": "Event",
