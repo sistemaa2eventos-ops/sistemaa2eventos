@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import RegistrationForm from '@/components/RegistrationForm';
+import RegistrationFormNzt from '@/components/RegistrationFormNzt';
 import api from '@/lib/api';
 
 /**
@@ -12,6 +13,20 @@ function RegisterPage({ token }: { token: string }) {
     const [loading, setLoading] = useState<boolean>(Boolean(token));
     const [error, setError] = useState<string | null>(!token ? 'Identificador de convite ausente.' : null);
     const [data, setData] = useState<any>(null);
+    // Visual NZT (guia, modelo D): só com ?direcao=nzt ou com o build NEXT_PUBLIC_VISUAL_NZT=true.
+    // ?tema=claro|escuro força o tema; sem ele, segue o do aparelho.
+    // O primeiro desenho é a tela de carregamento (igual nos dois visuais), então ler a URL aqui não muda a hidratação
+    const [visual] = useState<{ nzt: boolean; tema: 'claro' | 'escuro' | null }>(() => {
+        const padrao = process.env.NEXT_PUBLIC_VISUAL_NZT === 'true';
+        if (typeof window === 'undefined') return { nzt: padrao, tema: null };
+        const q = new URLSearchParams(window.location.search);
+        const direcao = q.get('direcao');
+        const tema = q.get('tema');
+        return {
+            nzt: direcao === 'nzt' ? true : direcao === 'atual' ? false : padrao,
+            tema: tema === 'claro' || tema === 'escuro' ? tema : null
+        };
+    });
 
     useEffect(() => {
         if (!token) return;
@@ -61,7 +76,19 @@ function RegisterPage({ token }: { token: string }) {
     }
 
     const company = data?.company || { nome: 'VISITANTE' };
-    
+
+    if (visual.nzt) {
+        return (
+            <RegistrationFormNzt
+                token={token}
+                company={company}
+                branding={data?.branding}
+                requiredFields={data?.requiredFields}
+                tema={visual.tema}
+            />
+        );
+    }
+
     return (
         <div className="min-h-screen bg-fundo py-12 px-4 sm:px-6 lg:px-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#020617] to-[#020617]">
             <RegistrationForm 
