@@ -1,4 +1,4 @@
-import { cores, tom } from '../../styles/tokens';
+import { cores, tom, direcao } from '../../styles/tokens';
 import React, { useState, useEffect } from 'react';
 import { Box, AppBar, Toolbar, IconButton, useTheme, useMediaQuery, Typography, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, Alert, CircularProgress, Stack } from '@mui/material';
 import { Menu as MenuIcon, Event as EventIcon, LockOpen as LockOpenIcon, Logout as LogoutIcon, Lock as LockIcon } from '@mui/icons-material';
@@ -19,7 +19,9 @@ const MainLayout = ({ children }) => {
     const [menuRecolhido, setMenuRecolhido] = useState(() => localStorage.getItem('nzt_menu_recolhido') === '1');
     useEffect(() => { localStorage.setItem('nzt_menu_recolhido', menuRecolhido ? '1' : '0'); }, [menuRecolhido]);
     useEffect(() => { localStorage.removeItem('nzt_usuario_recolhido'); }, []);
-    const larguraMenu = menuRecolhido ? LARGURA_MENU_RECOLHIDO : LARGURA_MENU;
+    // Visual NZT: o menu do guia não recolhe (a escolha salva continua valendo no visual atual)
+    const recolhido = !direcao.nzt && menuRecolhido;
+    const larguraMenu = recolhido ? LARGURA_MENU_RECOLHIDO : LARGURA_MENU;
     const [eventoNome, setEventoNome] = useState(() => localStorage.getItem('active_evento_nome') || '');
     const [eventoId, setEventoId] = useState(() => localStorage.getItem('active_evento_id') || 'sem-evento');
     const theme = useTheme();
@@ -91,7 +93,9 @@ const MainLayout = ({ children }) => {
                     zIndex: (t) => t.zIndex.drawer + 1,
                     background: `linear-gradient(90deg, ${cores.fundo} 0%, ${cores.superficie} 100%)`,
                     borderBottom: '1px solid rgba(0, 212, 255, 0.15)',
-                    backdropFilter: 'blur(20px)'
+                    backdropFilter: 'blur(20px)',
+                    // Visual NZT: barra lisa na cor do menu, sem brilho
+                    ...(direcao.nzt && { background: cores.lateral, borderBottom: `1px solid ${cores.borda}`, backdropFilter: 'none', boxShadow: 'none', color: cores.texto })
                 }}>
                     <Toolbar sx={{ minHeight: { xs: 56, sm: 60 }, px: { xs: 1.5, sm: 2 }, gap: 1 }}>
                         <IconButton
@@ -143,7 +147,7 @@ const MainLayout = ({ children }) => {
                 <Sidebar
                     open={isMobile ? mobileOpen : true}
                     onClose={() => setMobileOpen(false)}
-                    recolhido={menuRecolhido}
+                    recolhido={recolhido}
                     onAlternarMenu={() => setMenuRecolhido(v => !v)}
                 />
             </Box>
@@ -162,7 +166,7 @@ const MainLayout = ({ children }) => {
                 }}
             >
                 {/* Barra superior (desktop), só com o menu recolhido: evento em foco à esquerda e operador à direita */}
-                {!isMobile && menuRecolhido && (
+                {!isMobile && recolhido && (
                     <Box
                         component="header"
                         className="app-barra"

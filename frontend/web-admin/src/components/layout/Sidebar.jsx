@@ -1,4 +1,4 @@
-import { cores, tom } from '../../styles/tokens';
+import { cores, tom, direcao } from '../../styles/tokens';
 import React, { useState } from 'react';
 import NotificationBell from './NotificationBell';
 import {
@@ -63,11 +63,13 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@mui/material/styles';
 import api from '../../services/api';
 import OperatorSection from './OperatorSection';
+import MenuNzt from './MenuNzt';
 import { ChevronLeft as RecolherIcon, ChevronRight as ExpandirIcon } from '@mui/icons-material';
 import nztEmblem from '../../assets/images/nzt-emblem.png';
 
 // Largura do menu: 280px aberto (padrão da skill), 76px só com ícones
-export const LARGURA_MENU = 280;
+// Visual NZT (guia, seção 5): 248px
+export const LARGURA_MENU = direcao.nzt ? 248 : 280;
 export const LARGURA_MENU_RECOLHIDO = 76;
 import ManualIcon from '@mui/icons-material/MenuBook';
 import nztLogoClean from '../../assets/images/nzt-logo-clean.png';
@@ -529,6 +531,105 @@ const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu }) => {
         );
     };
 
+    // Seletor de eventos (usado pelo menu atual e pelo menu do visual NZT)
+    const menuEventos = (
+        <>
+                {/* Menu seletor de eventos disponíveis */}
+        <Menu
+            anchorEl={eventAnchorEl}
+            open={Boolean(eventAnchorEl)}
+            onClose={() => setEventAnchorEl(null)}
+            PaperProps={{
+                sx: {
+                    background: cores.superficie,
+                    border: '1px solid rgba(0, 212, 255, 0.25)',
+                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.7)',
+                    maxHeight: 300,
+                    minWidth: 220
+                }
+            }}
+        >
+            <Box sx={{ px: 2, py: 1, borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                <Typography variant="caption" sx={{ color: cores.primaria, fontWeight: 700, }}>
+                    {t('operator.select_active_event', { defaultValue: 'Selecionar evento ativo' })}
+                </Typography>
+            </Box>
+            {availableEvents.map(ev => {
+                const isSelected = ev.id === localStorage.getItem('active_evento_id');
+                return (
+                    <MenuItem
+                        key={ev.id}
+                        selected={isSelected}
+                        onClick={() => {
+                            if (changeActiveEvento) {
+                                changeActiveEvento(ev.id, ev.nome);
+                            } else {
+                                localStorage.setItem('active_evento_id', ev.id);
+                                localStorage.setItem('active_evento_nome', ev.nome);
+                                window.dispatchEvent(new Event('storage'));
+                            }
+                            // A URL também carrega o evento (?evento_id=): troca junto, mantendo os outros parâmetros
+                            const params = new URLSearchParams(location.search);
+                            params.set('evento_id', ev.id);
+                            navigate({ pathname: location.pathname, search: `?${params.toString()}` }, { replace: true });
+                            setEventAnchorEl(null);
+                        }}
+                        sx={{
+                            fontSize: '0.875rem',
+                            fontWeight: isSelected ? 700 : 400,
+                            color: isSelected ? cores.primaria : cores.textoForte,
+                            '&.Mui-selected': { background: tom(cores.primaria, 0.15) }
+                        }}
+                    >
+                        <EventIcon sx={{ fontSize: 16, mr: 1, color: isSelected ? cores.primaria : 'text.secondary' }} />
+                        {ev.nome}
+                    </MenuItem>
+                );
+            })}
+        </Menu>
+        </>
+    );
+
+    // Visual NZT: mesma lista filtrada acima (filteredMenu), só agrupada e desenhada pelo guia
+    if (direcao.nzt) {
+        const eventoNomeAtual = localStorage.getItem('active_evento_nome') || availableEvents.find(e => e.id === localStorage.getItem('active_evento_id'))?.nome || '';
+        return (
+            <StyledDrawer
+                variant={isMobile ? "temporary" : "permanent"}
+                open={isMobile ? open : true}
+                onClose={onClose}
+                recolhido={false}
+                ModalProps={{ keepMounted: true }}
+                sx={{ '& .MuiDrawer-paper': { background: cores.lateral || cores.fundo, borderRight: 0, backdropFilter: 'none' } }}
+            >
+                <MenuNzt
+                    operadorId={user?.id}
+                    itens={filteredMenu}
+                    eventoNome={eventoNomeAtual}
+                    podeTrocarEvento={availableEvents.length > 1 || isSuper}
+                    onTrocarEvento={(e) => {
+                        if (availableEvents.length > 1) setEventAnchorEl(e.currentTarget);
+                        else if (isSuper) navigate('/eventos');
+                    }}
+                    caminhoAtual={location.pathname}
+                    estaAtivo={(item) => {
+                        const basePath = (item.path || '').split('?')[0];
+                        const temFilhos = item.children && item.children.length > 0;
+                        return basePath === '/producao'
+                            ? location.pathname.startsWith('/producao')
+                            : location.pathname === basePath || (temFilhos && item.children.some(c => c.path === location.pathname));
+                    }}
+                    filhoAtivo={(c) => location.pathname === c.path}
+                    onNavegar={(path) => {
+                        navigate(comEvento(path));
+                        if (isMobile && onClose) onClose();
+                    }}
+                />
+                {menuEventos}
+            </StyledDrawer>
+        );
+    }
+
     return (
         <StyledDrawer
             variant={isMobile ? "temporary" : "permanent"}
@@ -653,59 +754,7 @@ const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu }) => {
                         </Box>
                     </Box>
 
-                    {/* Menu seletor de eventos disponíveis */}
-                    <Menu
-                        anchorEl={eventAnchorEl}
-                        open={Boolean(eventAnchorEl)}
-                        onClose={() => setEventAnchorEl(null)}
-                        PaperProps={{
-                            sx: {
-                                background: cores.superficie,
-                                border: '1px solid rgba(0, 212, 255, 0.25)',
-                                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.7)',
-                                maxHeight: 300,
-                                minWidth: 220
-                            }
-                        }}
-                    >
-                        <Box sx={{ px: 2, py: 1, borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                            <Typography variant="caption" sx={{ color: cores.primaria, fontWeight: 700, }}>
-                                {t('operator.select_active_event', { defaultValue: 'Selecionar evento ativo' })}
-                            </Typography>
-                        </Box>
-                        {availableEvents.map(ev => {
-                            const isSelected = ev.id === localStorage.getItem('active_evento_id');
-                            return (
-                                <MenuItem
-                                    key={ev.id}
-                                    selected={isSelected}
-                                    onClick={() => {
-                                        if (changeActiveEvento) {
-                                            changeActiveEvento(ev.id, ev.nome);
-                                        } else {
-                                            localStorage.setItem('active_evento_id', ev.id);
-                                            localStorage.setItem('active_evento_nome', ev.nome);
-                                            window.dispatchEvent(new Event('storage'));
-                                        }
-                                        // A URL também carrega o evento (?evento_id=): troca junto, mantendo os outros parâmetros
-                                        const params = new URLSearchParams(location.search);
-                                        params.set('evento_id', ev.id);
-                                        navigate({ pathname: location.pathname, search: `?${params.toString()}` }, { replace: true });
-                                        setEventAnchorEl(null);
-                                    }}
-                                    sx={{
-                                        fontSize: '0.875rem',
-                                        fontWeight: isSelected ? 700 : 400,
-                                        color: isSelected ? cores.primaria : cores.textoForte,
-                                        '&.Mui-selected': { background: tom(cores.primaria, 0.15) }
-                                    }}
-                                >
-                                    <EventIcon sx={{ fontSize: 16, mr: 1, color: isSelected ? cores.primaria : 'text.secondary' }} />
-                                    {ev.nome}
-                                </MenuItem>
-                            );
-                        })}
-                    </Menu>
+                    {menuEventos}
                 </Box>
             )}
 
