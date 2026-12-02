@@ -57,7 +57,8 @@ import { useAuth } from '../contexts/AuthContext';
 import api from '../services/api';
 import { useConfirmacao } from '../contexts/ConfirmacaoContext';
 import TituloModal from '../components/common/TituloModal';
-import { acaoTabela, acaoTabelaPerigo, botaoSecundario, cores, tom } from '../styles/tokens';
+import { acaoTabela, acaoTabelaPerigo, botaoSecundario, cores, tom, direcao } from '../styles/tokens';
+import EmpresasNzt from '../components/empresas/nzt/EmpresasNzt';
 import { formatarCnpj } from '../utils/formatadores';
 import { useRemuneracao } from '../hooks/useRemuneracao';
 import RegrasRemuneracaoDialog from '../components/remuneracao/RegrasRemuneracaoDialog';
@@ -605,6 +606,32 @@ const Empresas = () => {
 
   return (
     <Box sx={{ p: { xs: 2, md: 3 } }}>
+      {/* Visual NZT (?direcao=nzt ou VITE_VISUAL_NZT=true): mesma lista e as mesmas ações/janelas de hoje */}
+      {direcao.nzt ? (
+        <EmpresasNzt
+          empresas={empresas}
+          loading={loading}
+          somenteLeitura={somenteLeituraEmpresas}
+          solicitacoesPendentes={solicitacoesPendentes}
+          eventoNome={localStorage.getItem('active_evento_nome') || ''}
+          acoes={{
+            onNova: handleNew,
+            onSolicitacoes: () => setOpenSolicitacoes(true),
+            onBaixarModelo: baixarModeloEvento,
+            onRegras: () => setOpenRegras(true),
+            onConvidar: (row) => handleGerarConvite(row),
+            onCopiar: copiar,
+            onParticipantes: (row) => { setSelectedEmpresa(row); setOpenParticipantes(true); },
+            onDocumentos: (row) => handleOpenDocsEmpresa(row),
+            onImportar: (row) => { setSelectedEmpresa(row); setOpenImportarPlanilha(true); },
+            onExportar: (row) => exportarEmpresa(row),
+            onCotas: (row) => { setSelectedEmpresa(row); setOpenQuotaDialog(true); },
+            onEditar: (row) => handleOpenEdit(row),
+            onExcluir: (row) => { setEmpresaToDelete(row.id); setOpenDeleteConfirm(true); }
+          }}
+        />
+      ) : (
+      <>
       <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'flex-start' }, mb: 3, gap: 2 }}>
         <PageHeader
           title="Empresas"
@@ -661,6 +688,8 @@ const Empresas = () => {
           }}
         />
       </GlassCard>
+      </>
+      )}
 
       <Dialog 
         open={openDialog} 
