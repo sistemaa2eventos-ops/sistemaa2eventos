@@ -31,6 +31,7 @@ import NeonButton from '../components/common/NeonButton';
 import { useDashboard } from '../hooks/useDashboard';
 import { useConfirmacao } from '../contexts/ConfirmacaoContext';
 import { useTranslation } from 'react-i18next';
+import VisaoEventoNzt from '../components/dashboard/nzt/VisaoEventoNzt';
 
 /**
  * Dashboard: Painel Central de Controle Operacional & Telemetria A2 Eventos.
@@ -89,6 +90,26 @@ const Dashboard = () => {
         return (
             <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60dvh' }}>
                 <CircularProgress sx={{ color: cores.primaria }} />
+            </Box>
+        );
+    }
+
+    // Visual NZT (?direcao=nzt ou VITE_VISUAL_NZT=true): Visão do evento do guia, mesmos dados e ações
+    if (direcao.nzt) {
+        return (
+            <Box sx={{ p: { xs: 1.5, sm: 2.5, md: 3 }, maxWidth: '100%', overflowX: 'hidden' }}>
+                <VisaoEventoNzt
+                    eventoId={eventoId}
+                    stats={stats}
+                    empresasMetricas={empresasMetricas}
+                    terminaisLista={terminaisLista}
+                    recentPessoas={recentPessoas}
+                    operacao={operacao}
+                    refresh={refresh}
+                    refreshing={refreshing}
+                    onReset={confirmDailyReset}
+                    resetting={resetting}
+                />
             </Box>
         );
     }

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box } from '@mui/material';
 import { resultado } from '../../styles/tokens';
 import { t, fonte, raio, tabular } from './base';
@@ -69,41 +69,62 @@ export const Timeline = ({ itens = [], vazio, sx }) => {
  * horas futuras com linha pontilhada. dados: [{ hora: 0..23, entradas, saidas }]
  */
 export const ShiftChart = ({ dados = [], inicioTurno = 6, horaAtual, legenda, altura = 200, sx }) => {
+    // Mede a largura real: o SVG não é esticado, então o texto fica do mesmo tamanho no celular e no monitor
+    const ref = useRef(null);
+    const [larg, setLarg] = useState(672);
+    useEffect(() => {
+        if (!ref.current || typeof ResizeObserver === 'undefined') return undefined;
+        const obs = new ResizeObserver(([e]) => setLarg(Math.max(280, Math.floor(e.contentRect.width))));
+        obs.observe(ref.current);
+        return () => obs.disconnect();
+    }, []);
+
     const porHora = new Map(dados.map((d) => [d.hora, d]));
     const horas = Array.from({ length: 24 }, (_, i) => (inicioTurno + i) % 24);
     const max = Math.max(1, ...dados.map((d) => Math.max(d.entradas || 0, d.saidas || 0)));
     const idxAgora = horaAtual == null ? 23 : horas.indexOf(horaAtual);
-    const larg = 24 * 28;
+    const col = larg / 24;
+    const barra = Math.max(6, Math.min(28, col * 0.62));
+    const passoRotulo = col >= 40 ? 1 : col >= 26 ? 2 : 3; // celular: rótulo a cada 3 h
+    const mostraValor = col >= 26;
     const meio = altura / 2;
-    const escala = (meio - 20) / max;
+    const escala = (meio - 22) / max;
 
     return (
-        <Box sx={{ ...sx }}>
-            <Box component="svg" viewBox={`0 0 ${larg} ${altura + 24}`} role="img"
+        <Box ref={ref} sx={{ ...sx }}>
+            <Box component="svg" width={larg} height={altura + 26} viewBox={`0 0 ${larg} ${altura + 26}`} role="img"
                 aria-label={legenda || 'Entradas e saídas por hora do turno'}
-                sx={{ width: '100%', height: 'auto', display: 'block', overflow: 'visible' }}>
+                sx={{ width: '100%', display: 'block', overflow: 'visible' }}>
                 <line x1={0} x2={larg} y1={meio} y2={meio} stroke={t.regra} strokeWidth={1} />
                 {horas.map((h, i) => {
                     const d = porHora.get(h) || {};
-                    const x = i * 28 + 6;
+                    const x = i * col + (col - barra) / 2;
+                    const cx = i * col + col / 2;
                     const futuro = i > idxAgora;
                     const agora = i === idxAgora && horaAtual != null;
                     const he = (d.entradas || 0) * escala;
                     const hs = (d.saidas || 0) * escala;
+                    // "agora" é mais largo que um rótulo de hora: os vizinhos próximos somem para não encostar
+                    const folga = passoRotulo === 1 ? 0 : passoRotulo === 2 ? 1 : 2;
+                    const rotulo = agora || (i % passoRotulo === 0 && (horaAtual == null || Math.abs(i - idxAgora) > folga));
                     return (
                         <g key={h}>
                             {futuro ? (
-                                <line x1={x} x2={x + 16} y1={meio} y2={meio} stroke={t.apagado} strokeDasharray="2 3" />
+                                <line x1={x} x2={x + barra} y1={meio} y2={meio} stroke={t.apagado} strokeDasharray="2 3" />
                             ) : (
                                 <>
-                                    <rect x={x} y={meio - he} width={16} height={he} rx={2} fill={agora ? t.entradaForte : t.entrada} />
-                                    <rect x={x} y={meio} width={16} height={hs} rx={2} fill={t.barraSaida} />
+                                    <rect x={x} y={meio - he} width={barra} height={he} rx={2} fill={agora ? t.entradaForte : t.entrada} />
+                                    <rect x={x} y={meio} width={barra} height={hs} rx={2} fill={t.barraSaida} />
+                                    {mostraValor && d.entradas > 0 && (
+                                        <text x={cx} y={meio - he - 5} textAnchor="middle" fontSize={11} fill={t.apagado}
+                                            style={{ fontVariantNumeric: 'tabular-nums' }}>{d.entradas}</text>
+                                    )}
                                 </>
                             )}
-                            {(agora || (i % 3 === 0 && Math.abs(i - idxAgora) > 1) || (horaAtual == null && i % 3 === 0)) && (
-                                <text x={x + 8} y={altura + 18} textAnchor="middle" fontSize={11} fill={agora ? t.tinta : t.apagado}
+                            {rotulo && (
+                                <text x={cx} y={altura + 20} textAnchor="middle" fontSize={12} fill={agora ? t.tinta : t.apagado}
                                     fontWeight={agora ? 600 : 400} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                                    {agora ? 'agora' : `${String(h).padStart(2, '0')}:00`}
+                                    {agora ? 'agora' : passoRotulo === 1 ? String(h).padStart(2, '0') : `${String(h).padStart(2, '0')}h`}
                                 </text>
                             )}
                         </g>

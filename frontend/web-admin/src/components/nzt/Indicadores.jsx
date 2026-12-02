@@ -10,13 +10,14 @@ const ponto = (cor) => ({ width: 10, height: 10, borderRadius: '50%', background
  * botão secundário com a ação que resolve. gravidade: 'negado' | 'pendente' | 'neutro'
  */
 export const AlertItem = ({ gravidade = 'pendente', titulo, detalhe, acao, sx }) => (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 2, background: t.superficie, border: `1px solid ${t.regra}`, borderRadius: raio.alerta, ...sx }}>
-        <Box aria-hidden sx={ponto(corDoEstado[gravidade] || t.apagado)} />
-        <Box sx={{ flex: 1, minWidth: 0 }}>
+    <Box sx={{ display: 'flex', flexWrap: { xs: 'wrap', sm: 'nowrap' }, alignItems: { xs: 'flex-start', sm: 'center' }, gap: 1.5, p: 2, background: t.superficie, border: `1px solid ${t.regra}`, borderRadius: raio.alerta, ...sx }}>
+        <Box aria-hidden sx={{ ...ponto(corDoEstado[gravidade] || t.apagado), mt: { xs: '6px', sm: 0 } }} />
+        <Box sx={{ flex: 1, minWidth: { xs: 'calc(100% - 30px)', sm: 0 } }}>
             <Box sx={{ fontWeight: 600, color: t.tinta }}>{titulo}</Box>
             {detalhe && <Box sx={{ fontSize: '0.875rem', color: t.apagado, mt: 0.25 }}>{detalhe}</Box>}
         </Box>
-        {acao && <Button variante="secundario" onClick={acao.onClick}>{acao.rotulo}</Button>}
+        {/* No celular o botão desce para a linha de baixo (o texto não fica espremido) */}
+        {acao && <Button variante="secundario" onClick={acao.onClick} sx={{ ml: { xs: 3, sm: 0 } }}>{acao.rotulo}</Button>}
     </Box>
 );
 
