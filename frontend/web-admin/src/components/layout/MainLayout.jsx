@@ -9,6 +9,8 @@ import AjudaContextual from '../ajuda/AjudaContextual';
 import { useSystemBranding } from '../../hooks/useSystemBranding';
 import { useAuth } from '../../contexts/AuthContext';
 import api from '../../services/api';
+import { useLocation } from 'react-router-dom';
+import MolduraConfiguracao from '../configuracoes/nzt/MolduraConfiguracao';
 
 const MainLayout = ({ children }) => {
     const { user, logout } = useAuth();
@@ -25,6 +27,9 @@ const MainLayout = ({ children }) => {
     const [eventoNome, setEventoNome] = useState(() => localStorage.getItem('active_evento_nome') || '');
     const [eventoId, setEventoId] = useState(() => localStorage.getItem('active_evento_id') || 'sem-evento');
     const theme = useTheme();
+    const { pathname } = useLocation();
+    // Visual NZT: telas /config/* ganham a moldura comum (Auditoria e logs técnicos já tem cabeçalho próprio)
+    const comMolduraConfig = direcao.nzt && pathname.startsWith('/config/') && pathname !== '/config/logs';
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
     // Modo Quiosque / Tela Cheia definido nas permissões do operador
@@ -194,7 +199,9 @@ const MainLayout = ({ children }) => {
                 )}
 
                 {/* key pelo evento: trocar o evento em foco remonta a tela e ela busca os dados do novo evento */}
-                <React.Fragment key={eventoId}>{children}</React.Fragment>
+                <React.Fragment key={eventoId}>
+                    {comMolduraConfig ? <MolduraConfiguracao eventoNome={eventoNome}>{children}</MolduraConfiguracao> : children}
+                </React.Fragment>
                 <AjudaContextual />
 
                 {/* Botão de desbloqueio discreto exclusivo para quando o modo quiosque / tela cheia estiver ativo */}
