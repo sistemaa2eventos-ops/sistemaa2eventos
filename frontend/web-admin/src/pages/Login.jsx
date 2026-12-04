@@ -27,6 +27,7 @@ import NeonButton from '../components/common/NeonButton';
 import nztEmblem from '../assets/images/nzt-emblem.png';
 import { useSystemBranding } from '../hooks/useSystemBranding';
 import { cores, direcao, fontes, sombras, tom } from '../styles/tokens';
+import LoginNzt from '../components/login/nzt/LoginNzt';
 
 // Prévia editorial (direções A, B e C): fundo liso, sem halo nem grade, cartão sóbrio
 const ed = direcao.editorial;
@@ -179,6 +180,23 @@ const Login = () => {
             setLoading(false);
         }
     };
+
+    if (direcao.nzt) {
+        return (
+            <LoginNzt
+                tr={t} logo={customLogoUrl || nztEmblem} nomeSistema={systemName}
+                email={email} setEmail={setEmail} emailError={emailError}
+                password={password} setPassword={setPassword} passwordError={passwordError}
+                showPassword={showPassword} setShowPassword={setShowPassword}
+                rememberMe={rememberMe} setRememberMe={setRememberMe}
+                isForgotMode={isForgotMode} setIsForgotMode={setIsForgotMode}
+                forgotSuccess={forgotSuccess} setForgotSuccess={setForgotSuccess}
+                error={error} setError={setError} loading={loading}
+                podeEnviar={!loading && (isForgotMode ? isForgotFormValid : isMainFormValid)}
+                onSubmit={isForgotMode ? handleForgotSubmit : handleLoginSubmit}
+            />
+        );
+    }
 
     return (
         <LoginContainer>
