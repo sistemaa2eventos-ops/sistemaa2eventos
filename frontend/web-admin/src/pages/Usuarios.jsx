@@ -27,7 +27,8 @@ import { MODULE_ROUTES } from '../components/common/ProtectedRoute';
 import { useAuth } from '../contexts/AuthContext';
 import TituloModal from '../components/common/TituloModal';
 
-import { botaoSecundario, papeis, tom, cores } from '../styles/tokens';
+import { botaoSecundario, direcao, papeis, tom, cores } from '../styles/tokens';
+import UsuariosNzt from '../components/usuarios/nzt/UsuariosNzt';
 const RoleChip = styled(Chip)(({ role }) => ({
     fontWeight: 700, fontSize: '0.75rem', height: 24,
     background: role === 'admin_master' ? tom(cores.primaria, 0.1) : tom(cores.primaria, 0.05),
@@ -277,6 +278,32 @@ const Usuarios = () => {
 
     return (
         <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, maxWidth: 1600, mx: 'auto', width: '100%' }}>
+            {direcao.nzt ? (
+                <UsuariosNzt
+                    usuarios={usuarios}
+                    orfaos={orfaos}
+                    loading={loading}
+                    search={search}
+                    onSearch={setSearch}
+                    isAdmin={isAdmin}
+                    resendingId={resendingId}
+                    acoes={{
+                        onNovo: () => handleOpenDialog(),
+                        onEditar: (row) => handleOpenDialog(row),
+                        onReenviarConvite: handleResendInvite,
+                        onSenha: (row) => { setSelectedUser(row); setOpenPasswordDialog(true); },
+                        onAprovar: (row) => handleApprove(row.id),
+                        onAlternarStatus: (row) => handleToggleStatus(row.id, row.status),
+                        onExcluir: (row) => { setSelectedUser(row); setOpenDeleteConfirm(true); },
+                        onConcluirOrfao: (orfao) => handleOpenDialog(null, orfao),
+                        onRemoverOrfao: (orfao) => {
+                            setSelectedUser({ id: orfao.id, nome_completo: orfao.email, email: orfao.email, isOrfao: true });
+                            setOpenDeleteConfirm(true);
+                        },
+                        nomeDoEvento: getEventoNome
+                    }}
+                />
+            ) : (<>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 3, flexWrap: 'wrap', gap: 2 }}>
                 <PageHeader 
                     title="Operadores" 
@@ -390,6 +417,7 @@ const Usuarios = () => {
                     onPageChange={(e, newPage) => setPage(newPage + 1)}
                 />
             </GlassCard>
+            </>)}
 
             {/* Modal de Criação / Edição de Operador */}
             <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="md" fullWidth>
