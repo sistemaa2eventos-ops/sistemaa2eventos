@@ -66,10 +66,16 @@ import AbaProdutoresPresenca from '../components/producao/AbaProdutoresPresenca'
 import AbaOrcamentosRelatorios from '../components/producao/AbaOrcamentosRelatorios';
 import ModoCampoMobile from '../components/producao/ModoCampoMobile';
 import { obterCorArea, obterNomeArea, obterRotuloPapel } from '../components/producao/producaoHelpers';
-import { botaoSecundario, cores, funcao, tamanhos, tom } from '../styles/tokens';
+import { botaoSecundario, cores, direcao, fontes, funcao, tamanhos, tom, trocarTema } from '../styles/tokens';
 
 const HEADERS_VAZIO = {};
-const LARGURA_MENU_LATERAL = 264;
+const LARGURA_MENU_LATERAL = direcao.nzt ? 248 : 264;
+
+// Visual NZT (guia, seção 7): nomes curtos no menu, sem ícones
+const ROTULO_CURTO = {
+    geral: 'Visão geral', tarefas: 'Tarefas', plantas: 'Projetos e plantas', cronograma: 'Cronograma',
+    materiais: 'Materiais', equipe: 'Equipe', orcamentos: 'Orçamentos'
+};
 
 const PortalProdutor = () => {
     const theme = useTheme();
@@ -504,7 +510,7 @@ const PortalProdutor = () => {
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
-                bgcolor: cores.fundo,
+                bgcolor: direcao.nzt ? (cores.lateral || cores.fundo) : cores.fundo,
                 color: cores.texto
             }}
         >
@@ -595,12 +601,18 @@ const PortalProdutor = () => {
                                     color: selecionado ? cores.textoForte : cores.textoSecundario
                                 }}
                             >
-                                <ListItemIcon sx={{ minWidth: 36, color: selecionado ? cores.primaria : cores.textoSecundario }}>
-                                    {sec.icone}
-                                </ListItemIcon>
+                                {!direcao.nzt && (
+                                    <ListItemIcon sx={{ minWidth: 36, color: selecionado ? cores.primaria : cores.textoSecundario }}>
+                                        {sec.icone}
+                                    </ListItemIcon>
+                                )}
                                 <ListItemText
-                                    primary={sec.rotulo}
-                                    primaryTypographyProps={{
+                                    primary={direcao.nzt ? (ROTULO_CURTO[sec.id] || sec.rotulo) : sec.rotulo}
+                                    primaryTypographyProps={direcao.nzt ? {
+                                        fontSize: '0.9375rem',
+                                        fontWeight: selecionado ? 600 : 500,
+                                        color: cores.texto
+                                    } : {
                                         fontSize: tamanhos.sm,
                                         fontWeight: selecionado ? 700 : 500
                                     }}
@@ -653,6 +665,18 @@ const PortalProdutor = () => {
                     >
                         {exibirModoCampo ? 'Visão completa' : 'Modo celular (campo)'}
                     </Button>
+
+                    {direcao.nzt && (
+                        <Button
+                            fullWidth
+                            size="small"
+                            variant="outlined"
+                            onClick={() => trocarTema(direcao.tema === 'claro' ? 'escuro' : 'claro', sessao?.produtor?.id)}
+                            sx={{ ...botaoSecundario, justifyContent: 'flex-start' }}
+                        >
+                            {direcao.tema === 'claro' ? 'Usar tema escuro' : 'Usar tema claro'}
+                        </Button>
+                    )}
 
                     <Button
                         fullWidth
@@ -762,7 +786,14 @@ const PortalProdutor = () => {
                         )}
                         <Box sx={{ minWidth: 0 }}>
                             <Typography
-                                sx={{
+                                component="h1"
+                                sx={direcao.nzt ? {
+                                    fontFamily: fontes.titulo,
+                                    fontWeight: 700,
+                                    fontSize: { xs: '1.5rem', sm: '1.75rem' },
+                                    color: cores.texto,
+                                    lineHeight: 1.1
+                                } : {
                                     fontWeight: 700,
                                     fontSize: { xs: tamanhos.md, sm: tamanhos.lg },
                                     color: cores.textoForte,

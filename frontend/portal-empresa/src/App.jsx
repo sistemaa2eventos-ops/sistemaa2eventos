@@ -9,7 +9,10 @@ import Participantes from './pages/Participantes';
 import DocumentosEmpresa from './pages/DocumentosEmpresa';
 import DadosEmpresa from './pages/DadosEmpresa';
 import Solicitacoes from './pages/Solicitacoes';
-import { botaoSecundario, cores, fontes } from './styles/tokens';
+import VisaoGeralNzt from './pages/nzt/VisaoGeralNzt';
+import ParticipantesNzt from './pages/nzt/ParticipantesNzt';
+import { AppShell } from './components/nzt';
+import { botaoSecundario, cores, direcao, fontes } from './styles/tokens';
 
 const ABAS = [
     { caminho: '/', rotulo: 'Visão geral' },
@@ -57,9 +60,43 @@ const Portal = () => {
     );
 };
 
+// Visual NZT (guia): mesmo conteúdo das abas, no menu lateral do guia. "Solicitações" aparece como "Pedidos".
+const GRUPOS_NZT = [
+    { titulo: 'Sua equipe', itens: [{ rotulo: 'Visão geral', caminho: '/' }, { rotulo: 'Participantes', caminho: '/participantes' }] },
+    { titulo: 'Sua empresa', itens: [{ rotulo: 'Documentos da empresa', caminho: '/documentos' }, { rotulo: 'Dados da empresa', caminho: '/empresa' }, { rotulo: 'Pedidos', caminho: '/solicitacoes' }] }
+];
+
+const PortalNzt = () => {
+    const { sessao, sair } = useSessao();
+    const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const ativo = ABAS.find(a => a.caminho !== '/' && pathname.startsWith(a.caminho))?.caminho || '/';
+
+    return (
+        <AppShell
+            evento={{ nome: sessao.evento?.nome || 'Evento', subtitulo: 'Portal da empresa' }}
+            grupos={GRUPOS_NZT}
+            ativo={ativo}
+            onNavegar={navigate}
+            operador={{ id: sessao.empresa?.id, nome: sessao.empresa?.nome, turno: 'Responsável pela equipe' }}
+            onSair={sair}
+        >
+            <Routes>
+                <Route path="/" element={<VisaoGeralNzt />} />
+                <Route path="/participantes" element={<ParticipantesNzt />} />
+                <Route path="/documentos" element={<DocumentosEmpresa />} />
+                <Route path="/empresa" element={<DadosEmpresa />} />
+                <Route path="/solicitacoes" element={<Solicitacoes />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+        </AppShell>
+    );
+};
+
 const App = () => {
     const { sessao } = useSessao();
-    return sessao?.token ? <Portal /> : <Login />;
+    if (!sessao?.token) return <Login />;
+    return direcao.nzt ? <PortalNzt /> : <Portal />;
 };
 
 export default App;
