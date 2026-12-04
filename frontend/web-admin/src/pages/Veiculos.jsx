@@ -52,7 +52,8 @@ import { useSearchParams } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-import { botaoSecundario, acaoTabela, acaoTabelaPerigo, cores, tom } from '../styles/tokens';
+import { botaoSecundario, acaoTabela, acaoTabelaPerigo, cores, direcao, tom } from '../styles/tokens';
+import VeiculosNzt from '../components/veiculos/nzt/VeiculosNzt';
 import { comoRotulo } from '../utils/formatadores';
 const Veiculos = () => {
     const { enqueueSnackbar } = useSnackbar();
@@ -729,6 +730,35 @@ const Veiculos = () => {
 
     return (
         <Box sx={{ p: { xs: 1.5, sm: 2.5, md: 3 }, maxWidth: '100%', overflowX: 'hidden' }}>
+            {direcao.nzt ? (
+                <VeiculosNzt
+                    veiculos={veiculos}
+                    loading={loading}
+                    search={search}
+                    onSearch={(valor) => { setSearch(valor); setPage(0); }}
+                    page={page}
+                    rowsPerPage={rowsPerPage}
+                    totalCount={totalCount}
+                    onPage={setPage}
+                    consulta={{
+                        placa: consultaPlaca,
+                        setPlaca: setConsultaPlaca,
+                        onConsultar: handleConsultarPlaca,
+                        consultando,
+                        resultado: resultadoConsulta,
+                        onLimpar: () => setResultadoConsulta(null)
+                    }}
+                    acoes={{
+                        onNovo: () => handleOpenDialog(),
+                        onEditar: handleOpenDialog,
+                        onPassagem: handleOpenPassagem,
+                        onFoto: handleOpenFoto,
+                        onHistorico: handleOpenHistorico,
+                        onAlternarStatus: handleToggleStatus,
+                        onExcluir: handleDelete
+                    }}
+                />
+            ) : (<>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 3, flexWrap: 'wrap', gap: 2 }}>
                 <PageHeader
                     title="Veículos"
@@ -1197,6 +1227,7 @@ const Veiculos = () => {
                     }}
                 />
             </GlassCard>
+            </>)}
 
             {/* Modal Cadastro/Edição */}
             <Dialog 
