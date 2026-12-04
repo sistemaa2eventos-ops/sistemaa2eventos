@@ -20,7 +20,8 @@ import ConfirmDialog from '../components/common/ConfirmDialog';
 import AnexarDocumentoDialog from '../components/documentos/AnexarDocumentoDialog';
 import api from '../services/api';
 import { useSnackbar } from 'notistack';
-import { botaoSecundario, cores, tom } from '../styles/tokens';
+import { botaoSecundario, cores, direcao, tom } from '../styles/tokens';
+import PessoasNzt from '../components/pessoa/nzt/PessoasNzt';
 
 
 const Pessoas = () => {
@@ -132,6 +133,35 @@ const Pessoas = () => {
 
   return (
     <Box sx={{ p: { xs: 1.5, sm: 2.5, md: 3 }, maxWidth: '100%', overflowX: 'hidden' }}>
+      {direcao.nzt ? (
+        <PessoasNzt
+          pessoas={pessoas}
+          loading={loading}
+          search={search}
+          onSearch={setSearch}
+          statusFilter={statusFilter}
+          onStatusFilter={setStatusFilter}
+          page={page}
+          limit={limit}
+          totalCount={totalCount}
+          onPage={setPage}
+          filtrandoEvento={Boolean(eventoIdParam)}
+          isAdmin={isAdmin}
+          isEmpresa={isEmpresa}
+          somenteLeitura={somenteLeituraPessoas}
+          saving={saving}
+          expulsionLoading={expulsionLoading}
+          acoes={{
+            onNovo: () => handleOpenDialog(),
+            onEditar: handleOpenDialog,
+            onDocumentos: handleOpenDocs,
+            onQr: handleViewQR,
+            onBloquear: handleOpenBlock,
+            onExpulsar: handleExpulsar,
+            onExcluir: handleDelete
+          }}
+        />
+      ) : (<>
       <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' }, mb: { xs: 2, sm: 2.5, md: 3 }, gap: 2 }}>
         <PageHeader 
           title="Participantes" 
@@ -217,6 +247,7 @@ const Pessoas = () => {
           onRowsPerPageChange={setLimit}
         />
       </GlassCard>
+      </>)}
 
       <PessoaFormDialog
         open={openDialog}

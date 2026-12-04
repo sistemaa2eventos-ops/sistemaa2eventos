@@ -7,7 +7,7 @@ import { t, fonte, raio } from './base';
  * Somente leitura: fundo "afundado". Repasse value/onChange/name/type como em um input comum.
  */
 const Field = React.forwardRef(function Field(
-    { rotulo, ajuda, erro, somenteLeitura = false, obrigatorio = false, id, sx, inputSx, ...inputProps },
+    { rotulo, ajuda, erro, somenteLeitura = false, obrigatorio = false, id, sx, inputSx, 'aria-label': rotuloAcessivel, ...inputProps },
     ref
 ) {
     const gerado = useId();
@@ -28,7 +28,8 @@ const Field = React.forwardRef(function Field(
                 id={idCampo}
                 readOnly={somenteLeitura}
                 required={obrigatorio}
-                inputProps={{ 'aria-invalid': !!erro, 'aria-describedby': descritores }}
+                // Sem rótulo visível, o aria-label vai no próprio campo (e não na moldura)
+                inputProps={{ 'aria-invalid': !!erro, 'aria-describedby': descritores, 'aria-label': rotuloAcessivel }}
                 sx={{
                     minHeight: 44,
                     px: 1.5,
