@@ -11,6 +11,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import api from '../../services/api';
 import { useLocation } from 'react-router-dom';
 import MolduraConfiguracao from '../configuracoes/nzt/MolduraConfiguracao';
+import CabecalhoCelularNzt from './CabecalhoCelularNzt';
 
 const MainLayout = ({ children }) => {
     const { user, logout } = useAuth();
@@ -103,40 +104,46 @@ const MainLayout = ({ children }) => {
                     ...(direcao.nzt && { background: cores.lateral, borderBottom: `1px solid ${cores.borda}`, backdropFilter: 'none', boxShadow: 'none', color: cores.texto })
                 }}>
                     <Toolbar sx={{ minHeight: { xs: 56, sm: 60 }, px: { xs: 1.5, sm: 2 }, gap: 1 }}>
-                        <IconButton
-                            color="inherit"
-                            onClick={handleDrawerToggle}
-                            aria-label="Abrir menu lateral"
-                            sx={{ color: cores.primaria, p: 1 }}
-                        >
-                            <MenuIcon />
-                        </IconButton>
-
-                        <Box
-                            onClick={handleDrawerToggle}
-                            sx={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 0.75,
-                                minWidth: 0,
-                                flex: 1,
-                                cursor: 'pointer',
-                                py: 0.5,
-                                px: 1,
-                                borderRadius: 1.5,
-                                bgcolor: tom(cores.primaria, 0.06),
-                                border: '1px solid rgba(0, 212, 255, 0.18)'
-                            }}
-                        >
-                            <EventIcon sx={{ fontSize: 16, color: cores.primaria, flexShrink: 0 }} />
-                            <Typography
-                                variant="caption"
-                                noWrap
-                                sx={{ fontWeight: 700, color: cores.textoForte, fontSize: '0.8125rem' }}
+                        {direcao.nzt ? (
+                            <CabecalhoCelularNzt eventoNome={eventoNome || systemName || 'NZT Eventos'} onAbrirMenu={handleDrawerToggle} />
+                        ) : (
+                        <>
+                            <IconButton
+                                color="inherit"
+                                onClick={handleDrawerToggle}
+                                aria-label="Abrir menu lateral"
+                                sx={{ color: cores.primaria, p: 1 }}
                             >
-                                {eventoNome || systemName || 'NZT Eventos'}
-                            </Typography>
-                        </Box>
+                                <MenuIcon />
+                            </IconButton>
+
+                            <Box
+                                onClick={handleDrawerToggle}
+                                sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 0.75,
+                                    minWidth: 0,
+                                    flex: 1,
+                                    cursor: 'pointer',
+                                    py: 0.5,
+                                    px: 1,
+                                    borderRadius: 1.5,
+                                    bgcolor: tom(cores.primaria, 0.06),
+                                    border: '1px solid rgba(0, 212, 255, 0.18)'
+                                }}
+                            >
+                                <EventIcon sx={{ fontSize: 16, color: cores.primaria, flexShrink: 0 }} />
+                                <Typography
+                                    variant="caption"
+                                    noWrap
+                                    sx={{ fontWeight: 700, color: cores.textoForte, fontSize: '0.8125rem' }}
+                                >
+                                    {eventoNome || systemName || 'NZT Eventos'}
+                                </Typography>
+                            </Box>
+                        </>
+                        )}
 
                         <Box sx={{ flexShrink: 0 }}>
                             <NotificationBell />
