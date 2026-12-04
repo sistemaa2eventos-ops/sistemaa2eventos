@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import PageHeader from '../components/common/PageHeader';
 import AuditLogs from './AuditLogs';
 import ConfigLogs from './config/ConfigLogs';
+import AuditoriaLogsNzt from '../components/auditoria/nzt/AuditoriaLogsNzt';
+import { direcao } from '../styles/tokens';
 
 /**
  * Auditoria e logs numa entrada só: ações dos usuários (/audit-logs) e registros técnicos do
@@ -12,12 +14,20 @@ import ConfigLogs from './config/ConfigLogs';
  */
 const AuditoriaELogs = ({ aba = 'acoes' }) => {
     const navigate = useNavigate();
+    const irPara = (v) => navigate(v === 'acoes' ? '/audit-logs' : '/config/logs');
+    if (direcao.nzt) {
+        return (
+            <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, width: '100%' }}>
+                <AuditoriaLogsNzt aba={aba} onAba={irPara} logsTecnicos={<ConfigLogs embutido />} />
+            </Box>
+        );
+    }
     return (
         <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, maxWidth: 1600, mx: 'auto', width: '100%' }}>
             <PageHeader title="Auditoria e logs" subtitle="Quem fez o quê no painel e os registros técnicos do servidor." />
             <Tabs
                 value={aba}
-                onChange={(_, v) => navigate(v === 'acoes' ? '/audit-logs' : '/config/logs')}
+                onChange={(_, v) => irPara(v)}
                 variant="scrollable"
                 sx={{ mb: 2.5, borderBottom: '1px solid rgba(255,255,255,0.08)' }}
             >
