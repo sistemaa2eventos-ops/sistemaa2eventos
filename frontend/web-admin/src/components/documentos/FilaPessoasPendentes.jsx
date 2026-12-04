@@ -6,7 +6,7 @@ import api from '../../services/api';
 import DataTable from '../common/DataTable';
 import ChecklistObrigatorios from './ChecklistObrigatorios';
 import { formatarCpf } from '../../utils/formatadores';
-import { cores } from '../../styles/tokens';
+import { cores, direcao } from '../../styles/tokens';
 
 /**
  * Participantes com documentação pendente, do mais antigo cadastro para o mais novo.
@@ -47,7 +47,7 @@ const FilaPessoasPendentes = ({ search = '', recarregarToken = 0, onAnexar }) =>
             format: (val, row) => (
                 <Box>
                     <Typography variant="body2" sx={{ fontWeight: 700, color: cores.textoForte }}>{val || '—'}</Typography>
-                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)' }}>
+                    <Typography variant="caption" sx={{ color: direcao.nzt ? cores.textoSecundario : 'rgba(255,255,255,0.6)' }}>
                         CPF {row.cpf ? formatarCpf(row.cpf) : '—'} · {row.empresa_nome || 'Sem empresa'}
                     </Typography>
                 </Box>
@@ -81,7 +81,7 @@ const FilaPessoasPendentes = ({ search = '', recarregarToken = 0, onAnexar }) =>
             format: (val, row) => (
                 (row.obrigatorios || []).length > 0
                     ? <ChecklistObrigatorios obrigatorios={row.obrigatorios} compacto />
-                    : <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)' }}>
+                    : <Typography variant="caption" sx={{ color: direcao.nzt ? cores.textoSecundario : 'rgba(255,255,255,0.6)' }}>
                         Sem documento obrigatório para a função
                       </Typography>
             )
@@ -105,7 +105,7 @@ const FilaPessoasPendentes = ({ search = '', recarregarToken = 0, onAnexar }) =>
                 <Typography variant="subtitle1" sx={{ fontWeight: 700, color: cores.textoForte }}>
                     Pendentes de documentação ({total})
                 </Typography>
-                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)' }}>
+                <Typography variant="caption" sx={{ color: direcao.nzt ? cores.textoSecundario : 'rgba(255,255,255,0.6)' }}>
                     Participantes que ainda não têm todos os documentos obrigatórios aprovados. Ficam pendentes até regularizar; o mais antigo aparece primeiro.
                 </Typography>
             </Box>

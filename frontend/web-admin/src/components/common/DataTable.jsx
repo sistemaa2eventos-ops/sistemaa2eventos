@@ -22,7 +22,16 @@ import {
   Checkbox,
   Typography
 } from '@mui/material';
-import { cores, tom } from '../../styles/tokens';
+import { cores, direcao, tom } from '../../styles/tokens';
+
+// Visual NZT (guia): cabeçalho e linhas nas cores do tema (claro ou escuro). No visual atual, os valores de sempre.
+const NZT = direcao.nzt;
+const FUNDO_CABECALHO = NZT ? cores.afundado : '#0A1628';
+const TEXTO_CABECALHO = NZT ? cores.textoSecundario : '#94A3B8';
+const LINHA = NZT ? cores.divisoria : 'rgba(255, 255, 255, 0.05)';
+const CAIXA = NZT ? cores.bordaCampo : 'rgba(255,255,255,0.3)';
+const FUNDO_ACOES = NZT ? cores.superficie : '#0A1628';
+const SOMBRA_ACOES = NZT ? `-1px 0 0 ${cores.divisoria}` : '-4px 0 8px rgba(0,0,0,0.3)';
 
 const DataTable = ({
   columns,
@@ -282,12 +291,12 @@ const DataTable = ({
       >
         <Table stickyHeader component="table" sx={{ minWidth: 'max-content' }}>
           <TableHead>
-            <TableRow sx={{ bgcolor: '#0A1628 !important' }}>
+            <TableRow sx={{ bgcolor: `${FUNDO_CABECALHO} !important` }}>
               {checkboxSelection && (
                 <TableCell 
                   padding="checkbox"
                   sx={{ 
-                    bgcolor: '#0A1628 !important', 
+                    bgcolor: `${FUNDO_CABECALHO} !important`, 
                     zIndex: 11,
                     borderBottom: '2px solid rgba(0, 212, 255, 0.25)' 
                   }}
@@ -296,7 +305,7 @@ const DataTable = ({
                     indeterminate={selected.length > 0 && selected.length < paginatedData.length}
                     checked={paginatedData.length > 0 && selected.length === paginatedData.length}
                     onChange={handleSelectAll}
-                    sx={{ color: 'rgba(255,255,255,0.3)', '&.Mui-checked': { color: cores.primaria }, '&.MuiCheckbox-indeterminate': { color: cores.primaria } }}
+                    sx={{ color: CAIXA, '&.Mui-checked': { color: cores.primaria }, '&.MuiCheckbox-indeterminate': { color: cores.primaria } }}
                   />
                 </TableCell>
               )}
@@ -307,8 +316,8 @@ const DataTable = ({
                     key={column.id}
                     align={column.align || 'left'}
                     sx={{
-                      bgcolor: '#0A1628 !important',
-                      color: '#94A3B8 !important',
+                      bgcolor: `${FUNDO_CABECALHO} !important`,
+                      color: `${TEXTO_CABECALHO} !important`,
                       fontWeight: 600,
                       fontSize: '0.75rem',
                       letterSpacing: '0.06em',
@@ -316,8 +325,8 @@ const DataTable = ({
                       zIndex: ehAcoes ? 12 : 10,
                       position: ehAcoes ? 'sticky' : 'static',
                       right: ehAcoes ? 0 : 'auto',
-                      boxShadow: ehAcoes ? '-4px 0 8px rgba(0,0,0,0.3)' : 'none',
-                      borderBottom: '1px solid rgba(148, 163, 184, 0.16)',
+                      boxShadow: ehAcoes ? SOMBRA_ACOES : 'none',
+                      borderBottom: NZT ? `1px solid ${cores.borda}` : '1px solid rgba(148, 163, 184, 0.16)',
                       minWidth: column.width || column.minWidth || 130,
                       width: column.width,
                       py: 1.5,
@@ -360,12 +369,12 @@ const DataTable = ({
                     onDoubleClick={onRowDoubleClick ? () => onRowDoubleClick(row) : undefined}
                   >
                     {checkboxSelection && (
-                      <TableCell padding="checkbox" role="cell" sx={{ py: 1.2, px: 2, borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                      <TableCell padding="checkbox" role="cell" sx={{ py: 1.2, px: 2, borderBottom: `1px solid ${LINHA}` }}>
                         <Checkbox
                           checked={isItemSelected}
                           onChange={(event) => handleSelectOne(event, row.id)}
                           inputProps={{ 'aria-label': `Selecionar linha ${index + 1}` }}
-                          sx={{ color: 'rgba(255,255,255,0.3)', '&.Mui-checked': { color: cores.primaria }, '&:focus-visible': { outline: '2px solid #00D4FF', outlineOffset: 2 } }}
+                          sx={{ color: CAIXA, '&.Mui-checked': { color: cores.primaria }, '&:focus-visible': { outline: '2px solid #00D4FF', outlineOffset: 2 } }}
                         />
                       </TableCell>
                     )}
@@ -383,10 +392,10 @@ const DataTable = ({
                             px: 2,
                             position: ehAcoes ? 'sticky' : 'static',
                             right: ehAcoes ? 0 : 'auto',
-                            bgcolor: ehAcoes ? '#0A1628' : 'inherit',
+                            bgcolor: ehAcoes ? FUNDO_ACOES : 'inherit',
                             zIndex: ehAcoes ? 2 : 1,
-                            boxShadow: ehAcoes ? '-4px 0 8px rgba(0,0,0,0.3)' : 'none',
-                            borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+                            boxShadow: ehAcoes ? SOMBRA_ACOES : 'none',
+                            borderBottom: `1px solid ${LINHA}`,
                             color: cores.textoSuave,
                             fontSize: '0.8125rem'
                           }}
@@ -412,7 +421,7 @@ const DataTable = ({
         onRowsPerPageChange={handleRowsPerPageChange}
         labelRowsPerPage="Linhas por página"
         sx={{
-          borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+          borderTop: `1px solid ${LINHA}`,
           color: cores.textoSecundario,
           '.MuiTablePagination-select': { color: cores.primaria, fontWeight: 700 },
           '.MuiTablePagination-displayedRows': { color: cores.textoSuave, fontSize: '0.8125rem' }

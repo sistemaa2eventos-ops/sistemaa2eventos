@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Chip, Stack, Typography } from '@mui/material';
-import { cores } from '../../styles/tokens';
+import { cores, direcao } from '../../styles/tokens';
 
 /** Situação de cada documento obrigatório (texto e cor). */
 export const SITUACAO_OBRIGATORIO = {
@@ -23,7 +23,7 @@ const ChecklistObrigatorios = ({ obrigatorios = [], titulo = 'Documentos obrigat
 
     return (
         <Box>
-            <Typography variant="caption" sx={{ display: 'block', color: 'rgba(255,255,255,0.7)', fontWeight: 700, mb: 0.5 }}>
+            <Typography variant="caption" sx={{ display: 'block', color: direcao.nzt ? cores.textoSecundario : 'rgba(255,255,255,0.7)', fontWeight: 700, mb: 0.5 }}>
                 {titulo}{faltam > 0 ? ` · faltam ${faltam}` : ' · completo'}
             </Typography>
             <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap' }}>

@@ -23,7 +23,8 @@ import {
 import PageHeader from '../components/common/PageHeader';
 import GlassCard from '../components/common/GlassCard';
 import KpiCard from '../components/common/KpiCard';
-import { cores, botaoSecundario, tom } from '../styles/tokens';
+import { cores, botaoSecundario, direcao, tom } from '../styles/tokens';
+import DocumentosNzt from '../components/documentos/nzt/DocumentosNzt';
 import NeonButton from '../components/common/NeonButton';
 import DataTable from '../components/common/DataTable';
 import api from '../services/api';
@@ -371,6 +372,58 @@ const AuditoriaDocumental = () => {
 
     return (
         <Box sx={{ p: { xs: 2, md: 3 } }}>
+            {direcao.nzt ? (<>
+            <DocumentosNzt
+                documentos={documentos}
+                loading={loading}
+                stats={stats}
+                search={search}
+                onSearch={setSearch}
+                page={page}
+                rowsPerPage={rowsPerPage}
+                totalCount={totalCount}
+                onPage={setPage}
+                selecionados={selectedDocs}
+                onSelecionados={setSelectedDocs}
+                aba={aba}
+                onAba={setAba}
+                abas={{
+                    colaboradores: <AbaColaboradores onAuditar={(doc, a) => handleOpenAction(doc, a)} recarregarToken={recarregarToken} />,
+                    empresas: <AbaEmpresas onAuditar={(doc, a) => handleOpenAction(doc, a)} recarregarToken={recarregarToken} />,
+                    vencimentos: <AbaVencimentos onAuditar={(doc, a) => handleOpenAction(doc, a)} recarregarToken={recarregarToken} />
+                }}
+                filasPendentes={<>
+                    <GlassCard sx={{ p: 3 }}>
+                        <FilaPessoasPendentes
+                            search={debouncedSearch}
+                            recarregarToken={recarregarToken}
+                            onAnexar={(row) => setAnexarAlvo({ entityType: 'pessoa', entityId: row.id, nome: row.nome_completo })}
+                        />
+                    </GlassCard>
+                    <GlassCard sx={{ p: 3 }}>
+                        <FilaEmpresasPendentes
+                            search={debouncedSearch}
+                            recarregarToken={recarregarToken}
+                            onAnexar={(row) => setAnexarAlvo({ entityType: 'empresa', entityId: row.id, nome: row.nome })}
+                        />
+                    </GlassCard>
+                </>}
+                acoes={{
+                    onAuditar: (doc, a) => handleOpenAction(doc, a),
+                    onAuditarLote: (a) => handleOpenAction(selectedDocs, a, true),
+                    onTelaCheia: handleQuickPreview
+                }}
+            />
+            <AnexarDocumentoDialog
+                open={!!anexarAlvo}
+                onClose={() => setAnexarAlvo(null)}
+                entityType={anexarAlvo?.entityType}
+                entityId={anexarAlvo?.entityId}
+                nomeEntidade={anexarAlvo?.nome}
+                tipos={tiposDocumento}
+                onEnviado={() => { setRecarregarToken(t => t + 1); loadDocumentos(); loadStats(); }}
+            />
+            </>) : (<>
             <PageHeader
                 title="Auditoria de documentos"
                 subtitle="Confira os documentos enviados (ASO, NRs, RG, contratos), aprove ou peça reenvio."
@@ -556,6 +609,7 @@ const AuditoriaDocumental = () => {
                 tipos={tiposDocumento}
                 onEnviado={() => { setRecarregarToken(t => t + 1); loadDocumentos(); loadStats(); }}
             />
+            </>)}
             </>)}
 
             {/* MODAL 1: PREVIEW RÁPIDO COM VISUALIZADOR EMBUTIDO */}
