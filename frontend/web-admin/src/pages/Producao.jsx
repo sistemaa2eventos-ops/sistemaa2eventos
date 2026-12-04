@@ -42,7 +42,9 @@ import AbaProdutoresPresenca from '../components/producao/AbaProdutoresPresenca'
 import AbaOrcamentosRelatorios from '../components/producao/AbaOrcamentosRelatorios';
 import ModoCampoMobile from '../components/producao/ModoCampoMobile';
 import { PAPEIS_PRODUCAO, obterRotuloPapel } from '../components/producao/producaoHelpers';
-import { botaoSecundario, cores, funcao, tamanhos, tom } from '../styles/tokens';
+import { botaoSecundario, cores, direcao, funcao, tamanhos, tom } from '../styles/tokens';
+import { PageHeader as CabecalhoNzt, FilterChips } from '../components/nzt';
+import VisaoProducaoNzt from '../components/producao/nzt/VisaoProducaoNzt';
 
 // Ferramentas de demonstração (carregar dados fictícios e simular perfil) só em desenvolvimento/demo.
 // Em produção ficam escondidas: defina VITE_PRODUCAO_DEMO=true no build para mostrar.
@@ -213,8 +215,83 @@ const Producao = () => {
     const ctx = resumo?.contexto_usuario || {};
     const semDadosAinda = Boolean(resumo && (resumo.areas?.length || 0) === 0 && (resumo.tarefas?.length || 0) === 0);
 
+    // Ações do cabeçalho (mesmas nos dois visuais)
+    const acoesProducao = (
+        <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
+            {!online && (
+                <Chip
+                    icon={<OfflineIcon />}
+                    label="Modo offline ativo"
+                    sx={{ bgcolor: tom(funcao.alerta, 0.16), color: funcao.alerta, fontWeight: 700 }}
+                />
+            )}
+            {pendentesOffline > 0 && (
+                <Button
+                    variant="outlined"
+                    size="small"
+                    startIcon={<SyncIcon />}
+                    disabled={!online || sincronizando}
+                    onClick={handleSincronizarOffline}
+                    sx={botaoSecundario}
+                >
+                    {sincronizando ? 'Sincronizando...' : `Sincronizar pendentes (${pendentesOffline})`}
+                </Button>
+            )}
+            {ctx.papel_producao && (
+                <Chip
+                    icon={<PerfilIcon />}
+                    label={`Visão: ${obterRotuloPapel(ctx.papel_producao)}`}
+                    sx={{ bgcolor: tom(funcao.acao, 0.14), color: funcao.acao, fontWeight: 600 }}
+                />
+            )}
+            <Button
+                variant="outlined"
+                size="small"
+                startIcon={<AbrirPortalIcon />}
+                onClick={() => {
+                    const basePortal = window.location.hostname.endsWith('nzt.app.br')
+                        ? 'https://produtor.nzt.app.br/'
+                        : '/portal-produtor';
+                    const url = `${basePortal}${eventoId ? `?evento_id=${eventoId}` : ''}`;
+                    window.open(url, '_blank', 'noopener,noreferrer');
+                }}
+                sx={botaoSecundario}
+            >
+                Abrir portal dos produtores
+            </Button>
+            <Button
+                variant="outlined"
+                size="small"
+                startIcon={exibirModoCampo ? <MonitorIcon /> : <CelularIcon />}
+                onClick={() => setModoCampoForcado(!exibirModoCampo)}
+                sx={botaoSecundario}
+            >
+                {exibirModoCampo ? 'Visão completa' : 'Modo celular (campo)'}
+            </Button>
+            {ehAdminMaster && DEMO_LIGADO && (
+                <Button
+                    variant="outlined"
+                    size="small"
+                    startIcon={<SeedIcon />}
+                    disabled={seeding || !eventoId}
+                    onClick={handleCarregarSeed}
+                    sx={botaoSecundario}
+                >
+                    {seeding ? 'Gerando...' : 'Carregar demonstração'}
+                </Button>
+            )}
+        </Stack>
+    );
+
     return (
         <Box sx={{ p: { xs: 2, md: 3 } }}>
+            {direcao.nzt ? (
+                <CabecalhoNzt
+                    titulo="Produção"
+                    contexto="Áreas, plantas, tarefas de campo, materiais e equipe de produção."
+                    acoes={acoesProducao}
+                />
+            ) : (<>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' }, flexWrap: 'wrap', gap: 2, mb: 2.5 }}>
                 <PageHeader
                     title="Produção"
@@ -222,71 +299,9 @@ const Producao = () => {
                     sx={{ mb: 0 }}
                 />
 
-                <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
-                    {!online && (
-                        <Chip
-                            icon={<OfflineIcon />}
-                            label="Modo offline ativo"
-                            sx={{ bgcolor: tom(funcao.alerta, 0.16), color: funcao.alerta, fontWeight: 700 }}
-                        />
-                    )}
-                    {pendentesOffline > 0 && (
-                        <Button
-                            variant="outlined"
-                            size="small"
-                            startIcon={<SyncIcon />}
-                            disabled={!online || sincronizando}
-                            onClick={handleSincronizarOffline}
-                            sx={botaoSecundario}
-                        >
-                            {sincronizando ? 'Sincronizando...' : `Sincronizar pendentes (${pendentesOffline})`}
-                        </Button>
-                    )}
-                    {ctx.papel_producao && (
-                        <Chip
-                            icon={<PerfilIcon />}
-                            label={`Visão: ${obterRotuloPapel(ctx.papel_producao)}`}
-                            sx={{ bgcolor: tom(funcao.acao, 0.14), color: funcao.acao, fontWeight: 600 }}
-                        />
-                    )}
-                    <Button
-                        variant="outlined"
-                        size="small"
-                        startIcon={<AbrirPortalIcon />}
-                        onClick={() => {
-                            const basePortal = window.location.hostname.endsWith('nzt.app.br')
-                                ? 'https://produtor.nzt.app.br/'
-                                : '/portal-produtor';
-                            const url = `${basePortal}${eventoId ? `?evento_id=${eventoId}` : ''}`;
-                            window.open(url, '_blank', 'noopener,noreferrer');
-                        }}
-                        sx={botaoSecundario}
-                    >
-                        Abrir portal dos produtores
-                    </Button>
-                    <Button
-                        variant="outlined"
-                        size="small"
-                        startIcon={exibirModoCampo ? <MonitorIcon /> : <CelularIcon />}
-                        onClick={() => setModoCampoForcado(!exibirModoCampo)}
-                        sx={botaoSecundario}
-                    >
-                        {exibirModoCampo ? 'Visão completa' : 'Modo celular (campo)'}
-                    </Button>
-                    {ehAdminMaster && DEMO_LIGADO && (
-                        <Button
-                            variant="outlined"
-                            size="small"
-                            startIcon={<SeedIcon />}
-                            disabled={seeding || !eventoId}
-                            onClick={handleCarregarSeed}
-                            sx={botaoSecundario}
-                        >
-                            {seeding ? 'Gerando...' : 'Carregar demonstração'}
-                        </Button>
-                    )}
-                </Stack>
+                {acoesProducao}
             </Box>
+            </>)}
 
             {/* Barra de simulação de perfil para Admin Master validar permissões do servidor */}
             {ehAdminMaster && DEMO_LIGADO && resumo && (
@@ -378,6 +393,15 @@ const Producao = () => {
                         )
                     ) : (
                         <>
+                            {direcao.nzt ? (
+                                <FilterChips
+                                    rotulo="Seções da produção"
+                                    opcoes={ABAS.map((nome, i) => ({ valor: i, rotulo: nome }))}
+                                    valor={abaAtiva}
+                                    onChange={setAbaAtiva}
+                                    sx={{ mb: 3 }}
+                                />
+                            ) : (
                             <Box sx={{ borderBottom: `1px solid ${cores.borda}`, mb: 3 }}>
                                 <Tabs
                                     value={abaAtiva}
@@ -401,10 +425,18 @@ const Producao = () => {
                                     ))}
                                 </Tabs>
                             </Box>
+                            )}
 
                             {resumo && (
                                 <>
-                                    {abaAtiva === 0 && (
+                                    {abaAtiva === 0 && direcao.nzt && (
+                                        <VisaoProducaoNzt
+                                            resumo={resumo}
+                                            nomeEvento={localStorage.getItem('active_evento_nome') || ''}
+                                            aoTrocarAba={(idx) => setAbaAtiva(idx)}
+                                        />
+                                    )}
+                                    {abaAtiva === 0 && !direcao.nzt && (
                                         <AbaVisaoGeralProducao
                                             resumo={resumo}
                                             aoTrocarAba={(idx) => setAbaAtiva(idx)}
