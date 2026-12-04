@@ -25,7 +25,8 @@ import { ptBR } from 'date-fns/locale';
 
 import GlassCard from '../components/common/GlassCard';
 import KpiCard from '../components/common/KpiCard';
-import { cores, botaoSecundario, tom } from '../styles/tokens';
+import { cores, botaoSecundario, direcao, tom } from '../styles/tokens';
+import { CabecalhoRelatorios, ResumoDiario, AbasRelatorios, frasePeriodo } from '../components/relatorios/nzt/RelatoriosNzt';
 import { Groups as KpiCadastradosIcon, HowToReg as KpiPresentesIcon, Logout as KpiSaidasIcon, PersonOff as KpiAusentesIcon, Timer as KpiTempoIcon } from '@mui/icons-material';
 import PageHeader from '../components/common/PageHeader';
 import DataTable from '../components/common/DataTable';
@@ -620,8 +621,71 @@ const Reports = () => {
         }
     ];
 
+    // Botões de exportação da aba atual (mesmos nos dois visuais)
+    const exportacao = (
+    <Stack direction="row" spacing={1.5} flexWrap="wrap">
+        {tab === 'diario' ? (
+            <>
+                <Button variant="outlined"
+                    startIcon={<ExportIcon />}
+                    onClick={handleExportDiarioXLSX}
+                    sx={botaoSecundario}
+                >
+                    Exportar Excel
+                </Button>
+                <Button variant="outlined"
+                    startIcon={<PdfIcon />}
+                    onClick={handleExportDiarioPDF}
+                    sx={botaoSecundario}
+                >
+                    Exportar PDF
+                </Button>
+            </>
+        ) : tab === 'diarias' ? (
+            <Button variant="outlined"
+                startIcon={<ExportIcon />}
+                onClick={handleExportFechamento}
+                sx={botaoSecundario}
+            >
+                Exportar Excel
+            </Button>
+        ) : tab === 'atendimento' ? null : tab === 'sessoes' ? (
+            <Button variant="outlined"
+                startIcon={<ExportIcon />}
+                onClick={exportarSessoesCSV}
+                sx={botaoSecundario}
+            >
+                Exportar sessões (CSV)
+            </Button>
+        ) : (
+            <>
+                <Button variant="outlined" 
+                    startIcon={<ExportIcon />} 
+                    onClick={() => handleExport(tab, 'excel')}
+                    sx={botaoSecundario}
+                >
+                    Exportar Excel
+                </Button>
+                <Button variant="outlined" 
+                    startIcon={<PdfIcon />} 
+                    onClick={() => handleExportAbaPDF(tab)} 
+                    sx={botaoSecundario}
+                >
+                    Exportar PDF
+                </Button>
+            </>
+        )}
+    </Stack>
+    );
+
     return (
         <Box sx={{ p: { xs: 2, md: 3 } }}>
+            {direcao.nzt ? (
+                <CabecalhoRelatorios
+                    contexto={frasePeriodo({ tab, dataReferencia: dataReferenciaDiario, aoVivo: !selectedFechamentoId, dateStart, dateEnd })}
+                    exportacao={exportacao}
+                />
+            ) : (<>
             {/* CABEÇALHO DA PÁGINA (NZT Relatórios) */}
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 3, flexWrap: 'wrap', gap: 2 }}>
                 <PageHeader
@@ -632,65 +696,17 @@ const Reports = () => {
                 />
 
                 {/* BOTÕES DE EXPORTAÇÃO PADRONIZADOS */}
-                <Stack direction="row" spacing={1.5} flexWrap="wrap">
-                    {tab === 'diario' ? (
-                        <>
-                            <Button variant="outlined"
-                                startIcon={<ExportIcon />}
-                                onClick={handleExportDiarioXLSX}
-                                sx={botaoSecundario}
-                            >
-                                Exportar Excel
-                            </Button>
-                            <Button variant="outlined"
-                                startIcon={<PdfIcon />}
-                                onClick={handleExportDiarioPDF}
-                                sx={botaoSecundario}
-                            >
-                                Exportar PDF
-                            </Button>
-                        </>
-                    ) : tab === 'diarias' ? (
-                        <Button variant="outlined"
-                            startIcon={<ExportIcon />}
-                            onClick={handleExportFechamento}
-                            sx={botaoSecundario}
-                        >
-                            Exportar Excel
-                        </Button>
-                    ) : tab === 'atendimento' ? null : tab === 'sessoes' ? (
-                        <Button variant="outlined"
-                            startIcon={<ExportIcon />}
-                            onClick={exportarSessoesCSV}
-                            sx={botaoSecundario}
-                        >
-                            Exportar sessões (CSV)
-                        </Button>
-                    ) : (
-                        <>
-                            <Button variant="outlined" 
-                                startIcon={<ExportIcon />} 
-                                onClick={() => handleExport(tab, 'excel')}
-                                sx={botaoSecundario}
-                            >
-                                Exportar Excel
-                            </Button>
-                            <Button variant="outlined" 
-                                startIcon={<PdfIcon />} 
-                                onClick={() => handleExportAbaPDF(tab)} 
-                                sx={botaoSecundario}
-                            >
-                                Exportar PDF
-                            </Button>
-                        </>
-                    )}
-                </Stack>
+                {exportacao}
             </Box>
+            </>)}
 
             {/* SEÇÃO DA ABA: RELATÓRIO DIÁRIO */}
             {tab === 'diario' && (
                 <>
                     {/* RESUMO DO DIA */}
+                    {direcao.nzt ? (
+                        <ResumoDiario totais={totaisDiarios} cadastrados={dailyConsolidado.length} />
+                    ) : (
                     <Grid container spacing={2} sx={{ mb: 3 }}>
                         <Grid item xs={6} sm={4} md={2.4}>
                             <KpiCard titulo="Cadastrados" valor={totaisDiarios.total_colaboradores || dailyConsolidado.length} icone={<KpiCadastradosIcon />} />
@@ -715,6 +731,7 @@ const Reports = () => {
                             />
                         </Grid>
                     </Grid>
+                    )}
 
                     {/* FILTROS DO RELATÓRIO DIÁRIO */}
                     <GlassCard sx={{ p: 2.5, mb: 3 }}>
@@ -815,7 +832,7 @@ const Reports = () => {
                                 sx={{
                                     '& .MuiToggleButton-root': {
                                         color: cores.textoSecundario,
-                                        borderColor: 'rgba(255,255,255,0.1)',
+                                        borderColor: direcao.nzt ? cores.borda : 'rgba(255,255,255,0.1)',
                                         py: 0.4,
                                         px: 1.5,
                                         fontSize: '0.75rem',
@@ -902,6 +919,9 @@ const Reports = () => {
 
             {/* ABAS DO MENU DE RELATÓRIOS */}
             <GlassCard sx={{ mb: 3 }}>
+                {direcao.nzt ? (
+                    <AbasRelatorios valor={tab} onChange={(v) => handleTabChange(null, v)} />
+                ) : (
                 <Tabs 
                     value={tab} 
                     onChange={handleTabChange} 
@@ -922,6 +942,7 @@ const Reports = () => {
                     <Tab icon={<JobIcon />} label="Por função" value="funcao" />
                     <Tab icon={<TimeIcon />} label="Por status" value="status" />
                 </Tabs>
+                )}
 
                 <Box sx={{ p: 2 }}>
                     {/* 1. RELATÓRIO DIÁRIO (8 COLUNAS EXIGIDAS) */}
