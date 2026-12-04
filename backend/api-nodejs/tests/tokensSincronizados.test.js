@@ -23,6 +23,13 @@ const temFrontend = fs.existsSync(path.join(frontend, 'web-admin', 'src', 'style
         }
     });
 
+    test.each(['portal-empresa', 'portal-produtor'])('%s tem os mesmos componentes do guia (components/nzt)', (app) => {
+        const arquivos = fs.readdirSync(path.join(frontend, 'web-admin', 'src', 'components', 'nzt'));
+        for (const f of arquivos) {
+            expect(ler(app, 'src', 'components', 'nzt', f)).toBe(ler('web-admin', 'src', 'components', 'nzt', f));
+        }
+    });
+
     test('visual atual (padrão em produção) mantém as cores de hoje', () => {
         // Proteção: o visual NZT é aditivo; o padrão continua 'atual' até o build ligar VITE_VISUAL_NZT
         expect(painel).toMatch(/primaria: '#00D4FF'/);

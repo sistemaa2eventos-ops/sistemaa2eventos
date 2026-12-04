@@ -13,7 +13,7 @@ const LARGURA = 248;
  * à direita em laranja, rodapé com o operador (menu: tema claro/escuro, sair). No celular, menu recolhível.
  *
  * Só apresentação: quem usa decide os grupos/itens (já filtrados pela permissão) e a navegação.
- *   evento: { nome, logoUrl?, cor? }    grupos: [{ titulo, itens: [{ rotulo, caminho, contador? }] }]
+ *   evento: { nome, logoUrl?, cor?, subtitulo? } (subtitulo aparece quando não há onTrocarEvento)    grupos: [{ titulo, itens: [{ rotulo, caminho, contador? }] }]
  *   ativo: caminho atual                operador: { id, nome, turno?, fotoUrl? }
  */
 const AppShell = ({ evento, onTrocarEvento, grupos = [], ativo, onNavegar, operador, onSair, children }) => {
@@ -31,8 +31,8 @@ const AppShell = ({ evento, onTrocarEvento, grupos = [], ativo, onNavegar, opera
     const menu = (
         <Box component="nav" aria-label="Menu principal"
             sx={{ width: LARGURA, height: '100%', display: 'flex', flexDirection: 'column', background: t.lateral, borderRight: `1px solid ${t.regra}` }}>
-            {/* Seletor de evento */}
-            <ButtonBase onClick={onTrocarEvento} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 2, textAlign: 'left', justifyContent: 'flex-start', borderBottom: `1px solid ${t.regra}`, ...foco }}>
+            {/* Seletor de evento (sem onTrocarEvento, ex.: portais, só mostra o evento) */}
+            <Box component={onTrocarEvento ? ButtonBase : 'div'} onClick={onTrocarEvento} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 2, textAlign: 'left', justifyContent: 'flex-start', borderBottom: `1px solid ${t.regra}`, ...(onTrocarEvento ? foco : {}) }}>
                 <Box sx={{ width: 40, height: 40, borderRadius: raio.controle, flexShrink: 0, background: evento?.cor || COR_EVENTO_PADRAO, display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
                     {evento?.logoUrl
                         ? <Box component="img" src={evento.logoUrl} alt="" sx={{ width: '100%', height: '100%', objectFit: 'contain', background: '#FFFFFF' }} />
@@ -40,9 +40,9 @@ const AppShell = ({ evento, onTrocarEvento, grupos = [], ativo, onNavegar, opera
                 </Box>
                 <Box sx={{ minWidth: 0 }}>
                     <Box sx={{ fontWeight: 600, color: t.tinta, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{evento?.nome || 'Escolher evento'}</Box>
-                    <Box sx={{ fontSize: '0.8125rem', color: t.apagado }}>Trocar evento</Box>
+                    <Box sx={{ fontSize: '0.8125rem', color: t.apagado, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{onTrocarEvento ? 'Trocar evento' : evento?.subtitulo}</Box>
                 </Box>
-            </ButtonBase>
+            </Box>
 
             {/* Grupos */}
             <Box sx={{ flex: 1, overflowY: 'auto', px: 1.5, py: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>

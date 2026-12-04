@@ -1,6 +1,13 @@
 import { createTheme } from '@mui/material/styles';
 import { ptBR } from '@mui/material/locale';
-import { cores, fontes, raios, sombras, tamanhos } from './tokens';
+import { cores, direcao, fontes, raios, resultado, sombras, tamanhos } from './tokens';
+
+const pesoTitulo = direcao.pesoTitulo;
+
+// Visual NZT (docs/design/DESIGN_NZT.md): os valores abaixo só mudam quando a direção NZT está ativa.
+// Com o visual atual (padrão em produção) tudo fica exatamente como antes.
+const nzt = direcao.nzt;
+const so = (valorNzt, valorAtual) => (nzt ? valorNzt : valorAtual);
 
 /**
  * Tema do NZT Intelligent Control System.
@@ -8,28 +15,29 @@ import { cores, fontes, raios, sombras, tamanhos } from './tokens';
  */
 const theme = createTheme({
     palette: {
-        mode: 'dark',
+        mode: direcao.modo,
         primary: { main: cores.primaria, light: cores.primariaHover, dark: cores.primariaEscura, contrastText: cores.textoSobrePrimaria },
-        secondary: { main: cores.secundaria, light: cores.secundariaClara, dark: '#5B1F8E', contrastText: '#FFFFFF' },
-        success: { main: cores.sucesso, contrastText: '#000000' },
-        warning: { main: cores.alerta, contrastText: '#000000' },
-        error: { main: cores.erro, contrastText: '#FFFFFF' },
-        info: { main: cores.primaria, contrastText: '#000000' },
+        secondary: { main: cores.secundaria, light: cores.secundariaClara, dark: so(cores.primariaEscura, '#5B1F8E'), contrastText: so(cores.textoSobrePrimaria, '#FFFFFF') },
+        success: { main: cores.sucesso, contrastText: so(resultado?.entrada.texto, '#000000') },
+        warning: { main: cores.alerta, contrastText: so(resultado?.saida.texto, '#000000') },
+        error: { main: cores.erro, contrastText: so(resultado?.negado.texto, '#FFFFFF') },
+        info: { main: cores.primaria, contrastText: so(cores.textoSobrePrimaria, '#000000') },
         background: { default: cores.fundo, paper: cores.superficie },
         text: { primary: cores.texto, secondary: cores.textoSecundario, disabled: cores.textoFraco },
         divider: cores.borda,
     },
     typography: {
         fontFamily: fontes.texto,
-        h1: { fontFamily: fontes.titulo, fontSize: '2.25rem', fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 },
-        h2: { fontFamily: fontes.titulo, fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.015em', lineHeight: 1.25 },
-        h3: { fontFamily: fontes.titulo, fontSize: '1.75rem', fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.3 },
-        h4: { fontFamily: fontes.titulo, fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.3 },
-        h5: { fontFamily: fontes.titulo, fontSize: tamanhos.xl, fontWeight: 700, lineHeight: 1.35 },
-        h6: { fontFamily: fontes.titulo, fontSize: '1.0625rem', fontWeight: 700, lineHeight: 1.4 },
+        h1: { fontFamily: fontes.titulo, fontSize: '2.25rem', fontWeight: pesoTitulo, letterSpacing: '-0.02em', lineHeight: 1.2 },
+        h2: { fontFamily: fontes.titulo, fontSize: '2rem', fontWeight: pesoTitulo, letterSpacing: '-0.015em', lineHeight: 1.25 },
+        h3: { fontFamily: fontes.titulo, fontSize: '1.75rem', fontWeight: pesoTitulo, letterSpacing: '-0.01em', lineHeight: 1.3 },
+        h4: { fontFamily: fontes.titulo, fontSize: '1.5rem', fontWeight: pesoTitulo, letterSpacing: '-0.01em', lineHeight: 1.3 },
+        h5: { fontFamily: fontes.titulo, fontSize: tamanhos.xl, fontWeight: pesoTitulo, lineHeight: 1.35 },
+        h6: { fontFamily: fontes.titulo, fontSize: '1.0625rem', fontWeight: pesoTitulo, lineHeight: 1.4 },
         subtitle1: { fontSize: tamanhos.lg, fontWeight: 600, lineHeight: 1.5 },
         subtitle2: { fontSize: tamanhos.md, fontWeight: 600, lineHeight: 1.5 },
-        body1: { fontSize: tamanhos.md, lineHeight: 1.6 },
+        // Guia NZT: texto corrido 15px, line-height 1.45
+        body1: { fontSize: so('0.9375rem', tamanhos.md), lineHeight: so(1.45, 1.6) },
         body2: { fontSize: tamanhos.sm, lineHeight: 1.55 },
         button: { textTransform: 'none', fontWeight: 600, letterSpacing: '0.01em' },
         caption: { fontSize: tamanhos.xs, letterSpacing: '0.01em', lineHeight: 1.45 },
@@ -45,16 +53,20 @@ const theme = createTheme({
                     background: cores.fundo,
                     minHeight: '100dvh',
                 },
+                ...(nzt ? {
+                    'button, input, select, textarea': { font: 'inherit' },
+                    ':focus-visible': { outline: `2px solid ${cores.foco}`, outlineOffset: '2px' },
+                } : {}),
                 '::-webkit-scrollbar': { width: '8px', height: '8px' },
                 '::-webkit-scrollbar-track': { background: 'transparent' },
-                '::-webkit-scrollbar-thumb': { background: 'rgba(148, 163, 184, 0.25)', borderRadius: '8px' },
-                '::-webkit-scrollbar-thumb:hover': { background: 'rgba(0, 212, 255, 0.45)' },
+                '::-webkit-scrollbar-thumb': { background: so(cores.borda, 'rgba(148, 163, 184, 0.25)'), borderRadius: '8px' },
+                '::-webkit-scrollbar-thumb:hover': { background: so(cores.bordaCampo, 'rgba(0, 212, 255, 0.45)') },
             },
         },
         MuiDrawer: {
             styleOverrides: {
                 paper: {
-                    background: cores.fundo,
+                    background: so(cores.lateral, cores.fundo),
                     borderRight: `1px solid ${cores.borda}`,
                 },
             },
@@ -65,7 +77,7 @@ const theme = createTheme({
                     backgroundImage: 'none',
                     backgroundColor: cores.superficie,
                     border: `1px solid ${cores.borda}`,
-                    borderRadius: raios.cartao,
+                    borderRadius: so('14px', raios.cartao),
                 },
             },
         },
@@ -75,7 +87,7 @@ const theme = createTheme({
                     backgroundImage: 'none',
                     backgroundColor: cores.superficie,
                     border: `1px solid ${cores.borda}`,
-                    borderRadius: raios.cartao,
+                    borderRadius: so('14px', raios.cartao),
                     boxShadow: sombras.cartao,
                 },
             },
@@ -98,11 +110,12 @@ const theme = createTheme({
                 },
                 containedSecondary: {
                     background: cores.secundaria,
-                    '&:hover': { background: cores.secundariaClara },
+                    '&:hover': { background: so(cores.primariaHover, cores.secundariaClara) },
                 },
                 outlined: {
-                    borderColor: cores.bordaDestaque,
-                    '&:hover': { borderColor: cores.primaria, background: 'rgba(0, 212, 255, 0.06)' },
+                    borderColor: so(cores.bordaBotao, cores.bordaDestaque),
+                    ...(nzt ? { color: cores.texto } : {}),
+                    '&:hover': { borderColor: so(cores.bordaCampo, cores.primaria), background: so(cores.afundado, 'rgba(0, 212, 255, 0.06)') },
                 },
             },
         },
@@ -112,11 +125,16 @@ const theme = createTheme({
         MuiOutlinedInput: {
             styleOverrides: {
                 root: {
-                    background: 'rgba(0, 0, 0, 0.22)',
+                    background: so(cores.superficie, 'rgba(0, 0, 0, 0.22)'),
                     borderRadius: raios.controle,
-                    '& fieldset': { borderColor: cores.borda },
-                    '&:hover fieldset': { borderColor: 'rgba(0, 212, 255, 0.4)' },
+                    '& fieldset': { borderColor: so(cores.bordaCampo, cores.borda) },
+                    '&:hover fieldset': { borderColor: so(cores.texto, 'rgba(0, 212, 255, 0.4)') },
                     '&.Mui-focused fieldset': { borderColor: cores.primaria, boxShadow: sombras.focoPrimaria },
+                    // Guia: campo com erro tem borda de 2px na cor de negado; somente leitura no fundo "afundado"
+                    ...(nzt ? {
+                        '&.Mui-error fieldset': { borderColor: cores.erro, borderWidth: 2 },
+                        '&.Mui-disabled': { background: cores.afundado },
+                    } : {}),
                 },
             },
         },
@@ -140,7 +158,7 @@ const theme = createTheme({
                     fontSize: tamanhos.sm,
                     // Algarismos de largura fixa: números, horários e CPFs alinham nas colunas
                     fontVariantNumeric: 'tabular-nums',
-                    borderBottom: '1px solid rgba(148, 163, 184, 0.08)',
+                    borderBottom: so(`1px solid ${cores.divisoria}`, '1px solid rgba(148, 163, 184, 0.08)'),
                 },
             },
         },
@@ -153,7 +171,7 @@ const theme = createTheme({
         },
         MuiChip: {
             styleOverrides: {
-                root: { borderRadius: '6px', fontWeight: 600, fontSize: tamanhos.xs },
+                root: { borderRadius: so('20px', '6px'), fontWeight: 600, fontSize: tamanhos.xs },
             },
         },
         MuiDialog: {
@@ -293,8 +311,13 @@ const theme = createTheme({
                     borderRadius: raios.controle,
                     marginBottom: 2,
                     transition: 'background-color 0.15s ease',
-                    '&:hover': { background: 'rgba(0, 212, 255, 0.06)' },
-                    '&.Mui-selected': {
+                    '&:hover': { background: so(cores.afundado, 'rgba(0, 212, 255, 0.06)') },
+                    // Guia: item ativo com fundo "afundado" e peso 600, sem borda colorida do lado
+                    '&.Mui-selected': nzt ? {
+                        background: cores.afundado,
+                        fontWeight: 600,
+                        '&:hover': { background: cores.afundado },
+                    } : {
                         background: 'rgba(0, 212, 255, 0.12)',
                         boxShadow: `inset 3px 0 0 ${cores.primaria}`,
                         '&:hover': { background: 'rgba(0, 212, 255, 0.16)' },
