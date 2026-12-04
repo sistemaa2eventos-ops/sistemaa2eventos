@@ -32,7 +32,10 @@ import {
 import { FaceValidator } from '../../utils/FaceValidator';
 import FaceCropper from './FaceCropper';
 import { keyframes } from '@mui/material/styles';
-import { cores, tom } from '../../styles/tokens';
+import { cores, direcao, tom } from '../../styles/tokens';
+
+// Visual NZT (guia): moldura lisa nas cores do tema, sem cantos de mira nem sombra pesada
+const NZT = direcao.nzt;
 
 const traduzirErroCamera = (err) => {
     const nome = err?.name || '';
@@ -73,7 +76,8 @@ const FaceMask = ({ active }) => (
         <Box sx={{
             position: 'absolute',
             inset: 0,
-            background: 'rgba(5, 11, 24, 0.55)',
+            display: NZT && !active ? 'none' : 'block',
+            background: NZT ? 'rgba(0, 0, 0, 0.35)' : 'rgba(5, 11, 24, 0.55)',
             WebkitMaskImage: 'radial-gradient(ellipse 62% 72% at 50% 46%, transparent 98%, black 100%)',
             maskImage:        'radial-gradient(ellipse 62% 72% at 50% 46%, transparent 98%, black 100%)',
         }} />
@@ -87,16 +91,18 @@ const FaceMask = ({ active }) => (
             width: '62%',
             paddingTop: '74%',   /* aspect-ratio aproximado de rosto */
             borderRadius: '50%',
-            border: active
-                ? '2px solid rgba(0, 212, 255, 0.9)'
-                : '2px solid rgba(255,255,255,0.25)',
-            boxShadow: active ? '0 0 12px rgba(0,212,255,0.4)' : 'none',
+            border: NZT
+                ? `2px ${active ? 'solid' : 'dashed'} ${active ? '#FFFFFF' : cores.bordaCampo}`
+                : active
+                    ? '2px solid rgba(0, 212, 255, 0.9)'
+                    : '2px solid rgba(255,255,255,0.25)',
+            boxShadow: active && !NZT ? '0 0 12px rgba(0,212,255,0.4)' : 'none',
             transition: 'border-color 0.3s, box-shadow 0.3s',
-            animation: active ? `${pulse} 2s ease-in-out infinite` : 'none',
+            animation: active && !NZT ? `${pulse} 2s ease-in-out infinite` : 'none',
         }} />
 
-        {/* Cantos de enquadramento */}
-        {[
+        {/* Cantos de enquadramento (só no visual atual) */}
+        {!NZT && [
             { top: '6%',  left: '8%',  borderTop: true,  borderLeft: true  },
             { top: '6%',  right: '8%', borderTop: true,  borderRight: true },
             { bottom: '6%', left: '8%', borderBottom: true, borderLeft: true },
@@ -478,11 +484,11 @@ const PhotoCapture = ({ onPhotoCaptured, initialPhoto, modoDocumento = false, au
                 width: '100%',
                 maxWidth: modoDocumento ? 420 : 260,
                 aspectRatio: modoDocumento ? '4 / 3' : '3 / 4',
-                bgcolor: 'rgba(0,0,0,0.4)',
-                borderRadius: 1.5,
-                border: '1px solid rgba(0,212,255,0.15)',
+                bgcolor: NZT ? cores.afundado : 'rgba(0,0,0,0.4)',
+                borderRadius: NZT ? '12px' : 1.5,
+                border: NZT ? `1px solid ${cores.borda}` : '1px solid rgba(0,212,255,0.15)',
                 overflow: 'hidden',
-                boxShadow: '0 4px 24px rgba(0,0,0,0.4)',
+                boxShadow: NZT ? 'none' : '0 4px 24px rgba(0,0,0,0.4)',
             }}>
                 {/* Conteúdo */}
                 {isCameraOpen ? (
@@ -558,7 +564,7 @@ const PhotoCapture = ({ onPhotoCaptured, initialPhoto, modoDocumento = false, au
                         flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: 'rgba(255,255,255,0.12)',
+                        color: NZT ? cores.textoSecundario : 'rgba(255,255,255,0.12)',
                         gap: 1,
                     }}>
                         <svg width="56" height="56" viewBox="0 0 24 24" fill="none"
@@ -566,7 +572,7 @@ const PhotoCapture = ({ onPhotoCaptured, initialPhoto, modoDocumento = false, au
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                             <circle cx="12" cy="7" r="4" />
                         </svg>
-                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.75rem' }}>
+                        <Typography variant="caption" sx={{ color: NZT ? cores.textoSecundario : 'rgba(255,255,255,0.2)', fontSize: '0.75rem' }}>
                             Sem foto
                         </Typography>
                     </Box>

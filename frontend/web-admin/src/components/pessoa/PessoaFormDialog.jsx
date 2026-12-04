@@ -22,7 +22,23 @@ import api from '../../services/api';
 import ChecklistObrigatorios from '../documentos/ChecklistObrigatorios';
 import AreasPrevistas from '../areas/AreasPrevistas';
 
-import { botaoSecundario, cores, tom } from '../../styles/tokens';
+import { botaoSecundario, cores, direcao, tom } from '../../styles/tokens';
+
+// Etapas no visual NZT: número e nome legíveis no tema claro e no escuro
+const ETAPAS_NZT = {
+  '& .MuiStepConnector-line': { borderColor: cores.borda, borderTopWidth: 2 },
+  '& .MuiStepIcon-root': {
+    width: 28, height: 28, color: cores.superficie, border: `2px solid ${cores.bordaCampo}`, borderRadius: '50%',
+    '& .MuiStepIcon-text': { fill: cores.texto, fontWeight: 700, fontSize: '0.75rem' },
+    '&.Mui-active': { color: cores.primaria, borderColor: cores.primaria, '& .MuiStepIcon-text': { fill: cores.textoSobrePrimaria } },
+    '&.Mui-completed': { color: cores.sucesso, borderColor: cores.sucesso, background: cores.superficie }
+  },
+  '& .MuiStepLabel-label': {
+    color: `${cores.textoSecundario} !important`, fontSize: '0.875rem', fontWeight: 500, mt: 0.75,
+    '&.Mui-active': { color: `${cores.texto} !important`, fontWeight: 700 },
+    '&.Mui-completed': { color: `${cores.texto} !important` }
+  }
+};
 
 const normalizarFuncao = (f) => String(f || '').trim().replace(/\s+/g, ' ').toUpperCase();
 const PessoaFormDialog = ({
@@ -122,7 +138,7 @@ const PessoaFormDialog = ({
             p: { xs: 2, sm: 2.5, md: activeStep === 1 ? 2.5 : 4 }, 
             display: 'flex', 
             flexDirection: 'column', 
-            bgcolor: 'rgba(0,0,0,0.2)',
+            bgcolor: direcao.nzt ? cores.afundado : 'rgba(0,0,0,0.2)',
             overflowY: { xs: 'visible', md: 'auto' }, 
             minHeight: 0, 
             height: { xs: 'auto', md: '100%' },
@@ -140,7 +156,7 @@ const PessoaFormDialog = ({
                     initialPhoto={fotoFormUrl}
                   />
                   <Box sx={{ mt: { xs: 1.5, md: 'auto' }, pt: { xs: 1, md: 3 } }}>
-                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', textAlign: 'center', display: 'block', fontStyle: 'italic' }}>
+                    <Typography variant="caption" sx={{ color: direcao.nzt ? cores.textoSecundario : 'rgba(255,255,255,0.4)', textAlign: 'center', display: 'block', fontStyle: direcao.nzt ? 'normal' : 'italic' }}>
                       A qualidade do enquadramento garante a velocidade de identificação nos terminais.
                     </Typography>
                   </Box>
@@ -299,7 +315,7 @@ const PessoaFormDialog = ({
           <Grid item xs={12} md={activeStep === 1 ? 8 : 7} sx={{ p: { xs: 2, sm: 2.5, md: 3 }, pr: { xs: 2, md: 2.5 }, height: { xs: 'auto', md: '100%' }, maxHeight: { xs: 'none', md: '100%' }, overflowY: { xs: 'visible', md: 'auto' }, display: 'flex', flexDirection: 'column', minHeight: 0, '&::-webkit-scrollbar': { width: '6px' }, '&::-webkit-scrollbar-thumb': { background: tom(cores.primaria, 0.4), borderRadius: '8px' }, '&::-webkit-scrollbar-track': { background: 'rgba(255,255,255,0.02)' } }}>
             <Box sx={{ pr: { xs: 0, md: 0.5 }, flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
               {!isEmpresa && (
-              <Stepper activeStep={activeStep} alternativeLabel sx={{
+              <Stepper activeStep={activeStep} alternativeLabel sx={direcao.nzt ? { mb: { xs: 2, sm: 2.5 }, ...ETAPAS_NZT } : {
                 mb: { xs: 2, sm: 2.5 },
                 '& .MuiStepConnector-line': { borderColor: 'rgba(255,255,255,0.05)' },
                 '& .MuiStepIcon-root': {
@@ -648,7 +664,7 @@ const PessoaFormDialog = ({
         </Grid>
       </DialogContent>
       
-      <DialogActions sx={{ p: { xs: 1.5, sm: 2.5 }, px: { xs: 2, sm: 4, md: 5 }, justifyContent: 'space-between', borderTop: '1px solid rgba(255, 255, 255, 0.05)', bgcolor: 'rgba(10, 25, 41, 0.5)' }}>
+      <DialogActions sx={{ p: { xs: 1.5, sm: 2.5 }, px: { xs: 2, sm: 4, md: 5 }, justifyContent: 'space-between', borderTop: direcao.nzt ? `1px solid ${cores.borda}` : '1px solid rgba(255, 255, 255, 0.05)', bgcolor: direcao.nzt ? cores.superficie : 'rgba(10, 25, 41, 0.5)' }}>
         <Button variant="outlined" onClick={onClose} disabled={saving} sx={botaoSecundario}>Cancelar</Button>
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
           {activeStep > 0 && !isEmpresa && <Button variant="outlined" onClick={() => setActiveStep(prev => prev - 1)} sx={botaoSecundario}>Voltar</Button>}
