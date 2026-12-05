@@ -745,6 +745,21 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-12-05 - Deploy d32cce2 (identidade visual do evento, logo/capa com editor, datas no celular, busca de participantes)
+├─ Mudanças: cor_primaria, cor_secundaria e banner_url NÃO são colunas de eventos (salvar dava "schema cache"):
+│            agora em eventos.config.identidade (identidadeEvento.js), API devolve no topo como antes; convite
+│            individual, link da empresa e perfil do portal da empresa pediam essas colunas (quebrados) e passam a
+│            ler identidade:config->identidade; POST /api/eventos/identidade/imagem (admin, bucket avatars);
+│            painel: arrastar/soltar, clique, Ctrl+V ou link + editor (recorte, mover, zoom, girar, espelhar,
+│            estender com fundo, brilho/contraste/saturação), original guardado; cores com código #RRGGBB;
+│            datas das fases em grade (sobrepunham no celular); Participantes: busca mostrava lista vazia
+├─ Migrations: nenhuma
+├─ Status: ✅ OK (GitHub Actions run 47541759407); /eventos 200, /api/ready ok, upload sem login 401
+├─ Testes: backend 895 ✅ (5 novos); lint e build do painel ✅; navegador com API simulada (390 px sem
+│          sobreposição em 78 datas; soltar logo → editor → envio → salvar com identidade; busca "ana")
+│          envio real ao bucket e cadastro público com capa NÃO testados
+└─ Rollback: tag antes-deploy-20261205-evento-identidade (287cbfc)
+
 2026-12-05 - Deploy 4dfe262 (editor de crachás e etiquetas: precisão em mm, encaixe e 8 modelos novos)
 ├─ Mudanças: arraste só após 4 px (clique não move); encaixe ao vivo em papel, centro, margem e outros elementos;
 │            grade em mm; Shift trava eixo, Alt solta; redimensionar encaixa e mantém proporção; papel sem a borda de
