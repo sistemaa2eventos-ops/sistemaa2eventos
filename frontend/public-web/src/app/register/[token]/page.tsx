@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense, use } from 'react';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import RegistrationForm from '@/components/RegistrationForm';
 import RegistrationFormNzt from '@/components/RegistrationFormNzt';
@@ -117,7 +117,8 @@ export default function Page({ params }: { params: Promise<{ token: string }> })
     );
 }
 
-async function RegisterPageInner({ params }: { params: Promise<{ token: string }> }) {
-    const { token } = await params;
+// Componente de cliente não pode ser async: lê os parâmetros com use(), dentro do Suspense acima
+function RegisterPageInner({ params }: { params: Promise<{ token: string }> }) {
+    const { token } = use(params);
     return <RegisterPage token={token} />;
 }
