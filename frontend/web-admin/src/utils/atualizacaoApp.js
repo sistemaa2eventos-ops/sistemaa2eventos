@@ -6,8 +6,6 @@
  */
 
 const CHAVE_RECARGA = 'nzt_recarga_versao_em';
-const OCIOSO_MS = 60 * 1000;
-const VERIFICAR_VERSAO_MS = 30 * 60 * 1000;
 
 /** Recarrega no máximo 1x a cada 30 s (evita laço se o problema for outro). */
 export const recarregarUmaVez = () => {
@@ -23,21 +21,7 @@ export const recarregarUmaVez = () => {
 export const ehErroDeVersao = (error) => /dynamically imported module|Importing a module script failed|error loading dynamically imported|ChunkLoadError|Loading chunk/i
   .test(String(error?.message || error || ''));
 
-let ultimaInteracao = Date.now();
-
-/** Recarrega quando a aba ficar oculta ou o operador parar de mexer por 1 min. */
-const recarregarQuandoOcioso = () => {
-  const tentar = () => {
-    if (document.hidden || Date.now() - ultimaInteracao > OCIOSO_MS) recarregarUmaVez();
-  };
-  document.addEventListener('visibilitychange', tentar);
-  setInterval(tentar, 15000);
-};
-
 export const iniciarAtualizacaoAutomatica = () => {
-  ['keydown', 'pointerdown', 'touchstart'].forEach((evento) =>
-    window.addEventListener(evento, () => { ultimaInteracao = Date.now(); }, { passive: true, capture: true }));
-
   // Arquivo da versão antiga sumiu do servidor ao trocar de tela
   window.addEventListener('vite:preloadError', (event) => {
     event.preventDefault();
