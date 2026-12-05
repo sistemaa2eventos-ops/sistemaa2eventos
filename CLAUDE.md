@@ -745,6 +745,22 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-12-05 - Deploy 62595fd (crachá com fundo branco de novo; NZT claro legível; confirmações do painel)
+├─ Mudanças: ab454be: código de barras e QR do crachá saíam com fundo PRETO desde 05311b4 (27/11, em produção):
+│            `fill={cores.textoForte}` dentro de texto de SVG → cor inválida → preto; etiquetaRender.js e
+│            modelosPreProntos.js voltam às cores fixas, prévia com papel branco. 62595fd: varredura de 47 rotas
+│            x 3 visuais (PC e 375 px); textoSobre/doVisual em corLegada; fundos escuros fixos, texto preto em
+│            botões, rosa/lilás, WhatsApp, planta, régua e definir senha legíveis no NZT claro; 7 window.confirm
+│            e 2 window.prompt viram janela do painel; título 44 px no NZT; cartão do evento com números
+│            inteiros; auditoria não cai sem paginação; mais contraste em 3 pontos do visual atual
+├─ Migrations: nenhuma
+├─ Status: ✅ OK (GitHub Actions run 47519741897); painel, empresa e produtor 200, /api/ready 200; chunk
+│          etiquetaService publicado com os 2 fundos brancos e sem cor do tema no SVG
+├─ Testes: backend 890 ✅ (4 novos: etiquetaCoresFixas); lint e build de painel e portais ✅; varredura de
+│          novo: atual e NZT escuro sem achados, NZT claro só o "REC" sobre vídeo; impressora real NÃO testada
+├─ Atenção: crachás com código de barras/QR impressos entre 27/11 e 05/12 podem não ler
+└─ Rollback: tag antes-deploy-20261205-varredura (7cf229c)
+
 2026-12-05 - Deploy c70f9a2 (Fases 1 e 2 do visual NZT; admin escolhe o visual do painel)
 ├─ Mudanças: 49 commits (fase-1-confianca + fase-2 blocos 1 a 4 + fim da Fase 2): visual NZT claro e escuro em
 │            painel, portais, cadastro público e Central, aditivo; Configurações > Geral > "Visual do painel"
