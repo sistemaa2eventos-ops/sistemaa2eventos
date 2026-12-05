@@ -59,7 +59,8 @@ const AbaVisaoGeralProducao = ({ resumo, aoTrocarAba }) => {
     };
 
     return (
-        <Stack spacing={3}>
+        // Coluna com gap (o Stack zerava a margem negativa das Grids e os cartões passavam da tela à direita)
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             {/* Indicadores principais */}
             <Grid container spacing={2}>
                 <Grid item xs={12} sm={6} md={4} lg={resumo?.orcamentos_restrito ? 2.4 : 2}>
@@ -379,7 +380,7 @@ const AbaVisaoGeralProducao = ({ resumo, aoTrocarAba }) => {
                     </GlassCard>
                 </Grid>
             </Grid>
-        </Stack>
+        </Box>
     );
 };
 
