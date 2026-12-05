@@ -214,7 +214,7 @@ const AbaVisaoGeralProducao = ({ resumo, aoTrocarAba }) => {
                                 p: 1
                             }}
                         >
-                            <svg viewBox="0 0 840 480" style={{ width: '100%', height: 220, display: 'block' }}>
+                            <svg viewBox="0 0 840 480" style={{ width: '100%', height: 'clamp(220px, 18vw, 420px)', display: 'block' }}>
                                 <defs>
                                     <pattern id="grid-mini" width="40" height="40" patternUnits="userSpaceOnUse">
                                         <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(148,163,184,0.08)" strokeWidth="1" />
