@@ -12,7 +12,7 @@ Mesma família do painel (`nzt-design-system`), com mais respiro: o visitante é
 - Next.js 16 (**App Router**) + React 19 + TypeScript + **Tailwind v4**. Ícones: `lucide-react`.
 - Componentes são Server Components por padrão. Use `"use client"` só quando houver estado, evento ou API do navegador.
 - Tokens em `src/app/globals.css`, dentro de `@theme`. Remova as variáveis `--background` e `--foreground` do template e use os tokens abaixo.
-- Fontes via `next/font` (Inter + Space Grotesk), aplicadas por variável CSS. **Nunca** `font-family: Arial` no `body`.
+- Fontes via `next/font`: **Barlow** (texto) e **Barlow Condensed** (títulos), as mesmas do visual NZT, aplicadas por variável CSS (`--font-barlow`, `--font-barlow-condensed`). **Nunca** `font-family: Arial` no `body`.
 - Nunca classe arbitrária de cor (`bg-[#...]`) nem paleta padrão do Tailwind (`cyan-400`, `slate-300`) fora dos tokens.
 - i18n: **i18next + react-i18next**, provedor em `src/components/I18nProvider.tsx`, traduções em `public/locales/{pt-BR,en,es,de}/common.json`.
 - Biblioteca de componentes: **nenhuma**. Componentes próprios em `src/components` (`RegistrationForm`, `PhotoCapture`, `PhotoEditor`, `I18nProvider`).
@@ -35,14 +35,14 @@ Mesma família do painel (`nzt-design-system`), com mais respiro: o visitante é
   --color-texto-secundario: #94A3B8;
   --color-texto-fraco: #7A8BA3;
   --color-sobre-primaria: #000000;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --radius-controle: 8px;
   --radius-cartao: 12px;
 }
 ```
-- Fontes via `next/font` (Inter + Space Grotesk). Sem Arial/Geist.
+- Fontes via `next/font` (Barlow + Barlow Condensed). Sem Arial, Geist, Inter ou Space Grotesk.
 - Escala de texto: 14, 16, 20, 24, 32, 48, 64px (display só em hero). Nada abaixo de 12px.
 - Raios: só 8, 12, 999, 50%. Bordas 1px. Sem sombra colorida.
 - Movimento: 150/200ms, `cubic-bezier(0.4,0,0.2,1)`, só `opacity`/`transform`/cores, com `motion-reduce:` respeitado. Sem animação infinita decorativa.
@@ -76,6 +76,11 @@ Um `h1` por página, hierarquia de títulos, `alt` em imagens, contraste ≥ 4,5
 - Checklist: container único · só tokens · raios 8/12 · sem glow/gradiente decorativo · estados completos · mobile 360px · sem dado inventado · parece do mesmo sistema do painel.
 
 ## 10. Dívida conhecida
-- `body { font-family: Arial }` anula a fonte carregada (Geist). Remover.
 - Fundo `#020617`, ciano `#06B6D4`, `text-cyan-400` e `slate-*`: migrar para os tokens ao tocar em cada página.
 - Raio e espaçamento estão no padrão do Tailwind. Padronizar em 8/12/999 e na escala da seção 3.
+
+## 11. Formulário de cadastro no visual NZT (Fase 2, em prévia)
+- O cadastro por convite (`/register/[token]`) tem duas versões: `RegistrationForm` (visual atual, cores da seção 3) e `RegistrationFormNzt` + `cadastro-nzt.module.css` (modelo D do guia: faixa do evento no topo, cartão com etapas, coluna "Depois de enviar", rodapé "Credenciamento por NZT").
+- Liga com `?direcao=nzt` (e `?direcao=atual` volta) ou com o build `NEXT_PUBLIC_VISUAL_NZT=true`. O tema segue `prefers-color-scheme` do visitante; `?tema=claro|escuro` força um deles.
+- As duas versões usam o mesmo `useRegistrationForm` (mesmos campos, validação e envio). Mudança de regra vai no hook, não na tela.
+- Cores, raios e textos da versão NZT seguem a seção 12 do `nzt-design-system` e o guia `docs/design/DESIGN_NZT.md`. Campos com 48–56px de altura e fonte de 16px.
