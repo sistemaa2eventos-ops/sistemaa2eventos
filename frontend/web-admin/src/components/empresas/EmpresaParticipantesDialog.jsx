@@ -160,7 +160,7 @@ const EmpresaParticipantesDialog = ({ open, onClose, empresa }) => {
       <DialogContent sx={{ p: { xs: 2, md: 3 } }}>
         {carregando && <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}><CircularProgress /></Box>}
         {!carregando && dados && (
-          <Stack spacing={2.5}>
+          <Stack spacing={2.5} useFlexGap>
             <Grid container spacing={1.5}>
               {METRICAS.map(m => (
                 <Grid item xs={6} sm={4} md={2} key={m.key}>

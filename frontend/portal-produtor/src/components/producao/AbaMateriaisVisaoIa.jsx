@@ -915,7 +915,7 @@ const AbaMateriaisVisaoIa = ({ resumo, headersExtra, aoAtualizar, apiClient }) =
             <GlassCard sx={{ p: 2.5 }}>
                 <Grid container spacing={2.5} alignItems="flex-start">
                     <Grid item xs={12} lg={7}>
-                        <Stack spacing={1.5}>
+                        <Stack spacing={1.5} useFlexGap>
                             <Box sx={{ borderRadius: 1.5, overflow: 'hidden', border: `1px solid ${iaRodando ? cores.primaria : cores.borda}`, bgcolor: cores.fundo }}>
                                 <video
                                     ref={videoIaRef}
@@ -1926,7 +1926,7 @@ const AbaMateriaisVisaoIa = ({ resumo, headersExtra, aoAtualizar, apiClient }) =
                     onFechar={() => setModalConferenciaAberto(false)}
                 />
                 <DialogContent dividers>
-                    <Stack spacing={2} sx={{ pt: 0.5 }}>
+                    <Stack spacing={2} sx={{ pt: 0.5 }} useFlexGap>
                         <Grid container spacing={1.5}>
                             <Grid item xs={12} sm={6}>
                                 <TextField fullWidth size="small" label="Número do romaneio ou NF" value={formConferencia.numero_nota_romaneio} onChange={(e) => setFormConferencia({ ...formConferencia, numero_nota_romaneio: e.target.value })} />

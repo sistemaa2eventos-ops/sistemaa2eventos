@@ -347,7 +347,7 @@ const AbaTarefasChecklist = ({ eventoId, resumo, headersExtra, aoAtualizar, apiC
     };
 
     return (
-        <Stack spacing={2.5}>
+        <Stack spacing={2.5} useFlexGap>
             {/* Filtros e ação principal */}
             <GlassCard sx={{ p: 2 }}>
                 <Grid container spacing={1.5} alignItems="center">
@@ -528,7 +528,7 @@ const AbaTarefasChecklist = ({ eventoId, resumo, headersExtra, aoAtualizar, apiC
                 />
                 <DialogContent dividers>
                     {tarefaAtiva && (
-                        <Stack spacing={2.5}>
+                        <Stack spacing={2.5} useFlexGap>
                             <Typography variant="body2" sx={{ color: cores.textoSuave }}>
                                 {tarefaAtiva.objetivo}
                             </Typography>
@@ -741,7 +741,7 @@ const AbaTarefasChecklist = ({ eventoId, resumo, headersExtra, aoAtualizar, apiC
                     onFechar={() => setModalNovaAberto(false)}
                 />
                 <DialogContent dividers>
-                    <Stack spacing={2} sx={{ pt: 0.5 }}>
+                    <Stack spacing={2} sx={{ pt: 0.5 }} useFlexGap>
                         <TextField
                             fullWidth
                             label="Título da tarefa"

@@ -659,7 +659,7 @@ const PermissoesAcesso = () => {
 
             {/* ABA 1: EQUIPE DE PRODUÇÃO (PORTAL DO PRODUTOR) */}
             {abaPrincipal === 1 && (
-                <Stack spacing={3}>
+                <Stack spacing={3} useFlexGap>
                     <Alert severity="info" sx={{ bgcolor: tom(cores.primaria, 0.08), color: cores.textoForte, border: '1px solid rgba(0, 212, 255, 0.2)' }}>
                         <b>Isolamento de Segurança por Evento:</b> Os produtores possuem credenciais isoladas cadastradas diretamente na aba de <b>Produção</b> de cada evento. Eles acessam o <b>Portal do Produtor</b> (mobile-first) e não possuem acesso às telas administrativas nem a dados globais do sistema.
                     </Alert>
@@ -803,7 +803,7 @@ const PermissoesAcesso = () => {
 
             {/* ABA 2: CENTRAL DE MONITORAMENTO (CFTV LOCAL) */}
             {abaPrincipal === 2 && (
-                <Stack spacing={3}>
+                <Stack spacing={3} useFlexGap>
                     <Alert severity="info" sx={{ bgcolor: tom(cores.primaria, 0.08), color: cores.textoForte, border: '1px solid rgba(0, 212, 255, 0.2)' }}>
                         <b>Posto Físico Local & Operação Offline:</b> Os operadores da Central de Monitoramento acessam o software instalado diretamente no computador físico do evento. Eles não possuem conta no painel web. Cada ação realizada no CFTV (assistir, movimentar joystick PTZ, ouvir ou falar) é registrada individualmente para conformidade LGPD e segurança do evento.
                     </Alert>
@@ -927,7 +927,7 @@ const PermissoesAcesso = () => {
 
             {/* ABA 3: PORTAL DE EMPRESAS & PRESTADORES */}
             {abaPrincipal === 3 && (
-                <Stack spacing={3}>
+                <Stack spacing={3} useFlexGap>
                     <Alert severity="info" sx={{ bgcolor: tom(cores.primaria, 0.08), color: cores.textoForte, border: '1px solid rgba(0, 212, 255, 0.2)' }}>
                         <b>Portal das Empresas (empresa.nzt.app.br):</b> Os responsáveis das empresas contratadas acessam um portal exclusivo via e-mail e chave de acesso cifrada (AES-256-GCM / scrypt). As solicitações de alteração de equipe passam por aprovação de operadores autorizados no painel.
                     </Alert>
@@ -979,7 +979,7 @@ const PermissoesAcesso = () => {
                                 <Typography variant="h6" sx={{ fontWeight: 700, color: cores.textoForte, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <ShieldIcon sx={{ color: cores.primaria }} /> Travas & Regras do Portal de Empresas
                                 </Typography>
-                                <Stack spacing={2.5} sx={{ flex: 1 }}>
+                                <Stack spacing={2.5} sx={{ flex: 1 }} useFlexGap>
                                     <FormControlLabel
                                         control={
                                             <Switch
@@ -1424,7 +1424,7 @@ const PermissoesAcesso = () => {
                             />
 
                             {formModelo.restricoes_horario?.ativo && (
-                                <Stack spacing={2.5} sx={{ pl: { xs: 0, sm: 2 }, borderLeft: '2px solid rgba(0, 212, 255, 0.3)' }}>
+                                <Stack spacing={2.5} sx={{ pl: { xs: 0, sm: 2 }, borderLeft: '2px solid rgba(0, 212, 255, 0.3)' }} useFlexGap>
                                     <FormControl fullWidth size="small">
                                         <InputLabel>Janela de Datas Autorizadas</InputLabel>
                                         <Select

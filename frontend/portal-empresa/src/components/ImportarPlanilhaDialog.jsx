@@ -61,7 +61,7 @@ const ImportarPlanilhaDialog = ({ open, onClose, onImportado }) => {
                         </Button>
                     </Box>
                     {resultado && (
-                        <Stack spacing={1.5}>
+                        <Stack spacing={1.5} useFlexGap>
                             <Grid container spacing={1.5}>
                                 <Grid item xs={6} sm={3}><Numero valor={resultado.criados} rotulo="Novos" cor={cores.sucesso} /></Grid>
                                 <Grid item xs={6} sm={3}><Numero valor={resultado.atualizados} rotulo="Atualizados" cor={cores.primaria} /></Grid>

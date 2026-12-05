@@ -119,7 +119,7 @@ const DashboardContagemMateriais = ({
     const dashOffset = circunferencia * (1 - metricas.percentualGeral / 100);
 
     return (
-        <Stack spacing={2.5}>
+        <Stack spacing={2.5} useFlexGap>
             {/* Linha 1: KPIs + Anel de progresso estilo SensorTech */}
             <Grid container spacing={2}>
                 <Grid item xs={12} md={4}>

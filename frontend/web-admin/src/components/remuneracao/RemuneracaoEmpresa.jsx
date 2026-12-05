@@ -80,7 +80,7 @@ const RemuneracaoEmpresa = ({ formData, setFormData, regras, disponivel, empresa
                         <Typography variant="caption" sx={{ color: cores.textoSecundario, fontWeight: 700, display: 'block', mb: 1 }}>
                             Regras diferentes por função (opcional)
                         </Typography>
-                        <Stack spacing={1}>
+                        <Stack spacing={1} useFlexGap>
                             {Object.entries(porFuncao).map(([funcao, regraId]) => (
                                 <Grid container spacing={1} alignItems="center" key={funcao}>
                                     <Grid item xs={5}>

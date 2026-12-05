@@ -62,7 +62,7 @@ const CameraFormDialog = ({ open, camera, areas = [], eventoId, onClose, onSalvo
                 {camera?.id ? 'Editar câmera' : 'Cadastrar câmera'}
             </DialogTitle>
             <DialogContent sx={{ pt: 2.5 }}>
-                <Stack spacing={2.5} sx={{ pt: 1 }}>
+                <Stack spacing={2.5} sx={{ pt: 1 }} useFlexGap>
                     <TextField id="camera-nome" label="Nome da câmera" fullWidth required
                         placeholder="Ex.: Portão 1 - entrada principal"
                         value={cam.nome || ''} onChange={(e) => mudar({ nome: e.target.value })} />
@@ -197,7 +197,7 @@ const CameraFormDialog = ({ open, camera, areas = [], eventoId, onClose, onSalvo
                         Opções avançadas
                     </Button>
                     <Collapse in={avancado} unmountOnExit>
-                        <Stack spacing={2.5}>
+                        <Stack spacing={2.5} useFlexGap>
                             <Grid container spacing={2}>
                                 <Grid item xs={12} sm={6}>
                                     <FormControl fullWidth disabled={cam.gravacao_modo === 'desligada'}>

@@ -171,7 +171,7 @@ const AbaOrcamentosRelatorios = ({ resumo, headersExtra, aoAtualizar, apiClient 
     };
 
     return (
-        <Stack spacing={3}>
+        <Stack spacing={3} useFlexGap>
             {/* Orçamentos (Restrito no Servidor) */}
             <GlassCard sx={{ p: 2.5 }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 2 }}>
@@ -310,7 +310,7 @@ const AbaOrcamentosRelatorios = ({ resumo, headersExtra, aoAtualizar, apiClient 
                         <Typography variant="body2" sx={{ color: cores.textoSecundario, mb: 2 }}>
                             Defina cabeçalho, rodapé, marca d&apos;água e envio automático diário.
                         </Typography>
-                        <Stack spacing={1.75}>
+                        <Stack spacing={1.75} useFlexGap>
                             <TextField
                                 fullWidth
                                 size="small"
@@ -468,7 +468,7 @@ const AbaOrcamentosRelatorios = ({ resumo, headersExtra, aoAtualizar, apiClient 
             <Dialog open={modalOrcAberto} onClose={() => setModalOrcAberto(false)} maxWidth="sm" fullWidth>
                 <TituloModal titulo="Novo lançamento orçamentário" subtitulo="Comparativo previsto e realizado por área." onFechar={() => setModalOrcAberto(false)} />
                 <DialogContent dividers>
-                    <Stack spacing={2} sx={{ pt: 0.5 }}>
+                    <Stack spacing={2} sx={{ pt: 0.5 }} useFlexGap>
                         <TextField fullWidth label="Descrição do orçamento" value={formOrc.titulo} onChange={(e) => setFormOrc({ ...formOrc, titulo: e.target.value })} />
                         <Grid container spacing={1.5}>
                             <Grid item xs={12} sm={6}>

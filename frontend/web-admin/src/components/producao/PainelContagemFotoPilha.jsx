@@ -387,7 +387,7 @@ const PainelContagemFotoPilha = ({
                 </Grid>
 
                 <Grid item xs={12} lg={5}>
-                    <Stack spacing={1.5}>
+                    <Stack spacing={1.5} useFlexGap>
                         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                             <Button component="label" variant="outlined" size="small" startIcon={<UploadIcon />} sx={botaoSecundario}>
                                 Subir foto da pilha

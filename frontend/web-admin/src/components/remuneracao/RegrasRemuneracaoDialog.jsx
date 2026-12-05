@@ -73,7 +73,7 @@ const FormularioRegra = ({ regra, setRegra }) => {
     const prefixo = (t) => ({ startAdornment: <InputAdornment position="start">{t}</InputAdornment> });
 
     return (
-        <Stack spacing={2.5} sx={{ pt: 1 }}>
+        <Stack spacing={2.5} sx={{ pt: 1 }} useFlexGap>
             <TextField label="Nome da regra" placeholder='Ex.: "Padrão 8h", "Segurança 12x36"' {...campo('nome')} autoFocus />
 
             <Grid container spacing={2}>

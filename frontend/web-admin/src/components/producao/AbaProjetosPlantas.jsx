@@ -2267,7 +2267,7 @@ const AbaProjetosPlantas = ({ resumo, headersExtra, aoAtualizar, apiClient }) =>
                     onFechar={() => setModalImportarAberto(false)}
                 />
                 <DialogContent dividers>
-                    <Stack spacing={2} sx={{ pt: 0.5 }}>
+                    <Stack spacing={2} sx={{ pt: 0.5 }} useFlexGap>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
                             <NeonButton component="label" startIcon={<ArquivoIcon />} disabled={processandoArquivo}>
                                 {arquivoInspecionado ? 'Trocar arquivo' : 'Selecionar PDF, PNG, JPG ou SVG'}
@@ -2367,7 +2367,7 @@ const AbaProjetosPlantas = ({ resumo, headersExtra, aoAtualizar, apiClient }) =>
                                 {/* Controles específicos de PDF multipágina */}
                                 {arquivoInspecionado.tipo === 'pdf' && arquivoInspecionado.totalPaginas > 1 && (
                                     <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: cores.superficieElevada, border: `1px solid ${cores.borda}` }}>
-                                        <Stack spacing={1.25}>
+                                        <Stack spacing={1.25} useFlexGap>
                                             <Typography sx={{ fontSize: tamanhos.sm, fontWeight: 700, color: cores.textoForte }}>
                                                 PDF com {arquivoInspecionado.totalPaginas} páginas detectadas
                                             </Typography>
@@ -2553,7 +2553,7 @@ const AbaProjetosPlantas = ({ resumo, headersExtra, aoAtualizar, apiClient }) =>
                     onFechar={() => setModalTarefaItemAberto(false)}
                 />
                 <DialogContent dividers>
-                    <Stack spacing={2} sx={{ pt: 0.5 }}>
+                    <Stack spacing={2} sx={{ pt: 0.5 }} useFlexGap>
                         <TextField
                             fullWidth
                             label="Título da atividade"
@@ -2655,7 +2655,7 @@ const AbaProjetosPlantas = ({ resumo, headersExtra, aoAtualizar, apiClient }) =>
                     onFechar={() => setModalProjetoAberto(false)}
                 />
                 <DialogContent dividers>
-                    <Stack spacing={2} sx={{ pt: 0.5 }}>
+                    <Stack spacing={2} sx={{ pt: 0.5 }} useFlexGap>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
                             <Button variant="outlined" component="label" startIcon={<ArquivoIcon />} disabled={processandoArquivo} sx={botaoSecundario}>
                                 Selecionar arquivo (PDF, PNG, SVG)
@@ -2771,7 +2771,7 @@ const AbaProjetosPlantas = ({ resumo, headersExtra, aoAtualizar, apiClient }) =>
                     onFechar={() => { setModalSetorAberto(false); setSetorEditandoId(null); }}
                 />
                 <DialogContent dividers>
-                    <Stack spacing={2} sx={{ pt: 0.5 }}>
+                    <Stack spacing={2} sx={{ pt: 0.5 }} useFlexGap>
                         <TextField fullWidth label="Nome do setor" value={formSetor.nome} onChange={(e) => setFormSetor({ ...formSetor, nome: e.target.value })} />
                         <Grid container spacing={1.5}>
                             <Grid item xs={12} sm={6}>

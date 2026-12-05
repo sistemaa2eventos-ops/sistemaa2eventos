@@ -658,7 +658,7 @@ const AbaProdutoresPresenca = ({ eventoId, resumo, headersExtra, aoAtualizar, ap
                     onFechar={() => { setModalProdutorAberto(false); setProdutorEditando(null); }}
                 />
                 <DialogContent dividers>
-                    <Stack spacing={2} sx={{ pt: 0.5 }}>
+                    <Stack spacing={2} sx={{ pt: 0.5 }} useFlexGap>
                         <TextField fullWidth label="Nome completo" value={formProdutor.nome} onChange={(e) => setFormProdutor({ ...formProdutor, nome: e.target.value })} />
                         <Grid container spacing={1.5}>
                             <Grid item xs={12} sm={6}>

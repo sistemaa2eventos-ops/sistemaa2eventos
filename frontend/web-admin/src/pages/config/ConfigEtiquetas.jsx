@@ -1124,7 +1124,7 @@ const ConfigEtiquetas = () => {
 
                     {/* Propriedades Específicas */}
                     {(el.type === 'shape' || el.type === 'circle') && (
-                        <Stack spacing={1.25} sx={{ p: 1.25, borderRadius: '8px', bgcolor: 'rgba(0,0,0,0.25)', border: `1px solid ${cores.borda}` }}>
+                        <Stack spacing={1.25} sx={{ p: 1.25, borderRadius: '8px', bgcolor: 'rgba(0,0,0,0.25)', border: `1px solid ${cores.borda}` }} useFlexGap>
                             <Secao>Estilo do Elemento / Contorno</Secao>
                             <FormControl fullWidth size="small">
                                 <InputLabel id="forma-label">Forma</InputLabel>
@@ -1162,7 +1162,7 @@ const ConfigEtiquetas = () => {
                     )}
 
                     {el.type === 'text' && (
-                        <Stack spacing={1.5}>
+                        <Stack spacing={1.5} useFlexGap>
                             <Secao>Conteúdo do Texto</Secao>
                             <TextField label="Texto ou Marcador" fullWidth size="small" value={el.content} onChange={e => updateElement(el.id, { content: e.target.value })} />
                             
@@ -1236,7 +1236,7 @@ const ConfigEtiquetas = () => {
                     )}
 
                     {el.type === 'foto' && (
-                        <Stack spacing={1.25}>
+                        <Stack spacing={1.25} useFlexGap>
                             <Secao>Formato da Foto</Secao>
                             <SwitchLinha
                                 checked={Boolean(el.circular)}
@@ -1419,7 +1419,7 @@ const ConfigEtiquetas = () => {
                     <Box sx={{ p: 2, overflowY: 'auto', flex: 1 }}>
                         {sidebarTab === 0 && (
                             <Stack spacing={2.5}>
-                                <Stack spacing={1.5}>
+                                <Stack spacing={1.5} useFlexGap>
                                     <Secao>Papel / crachá</Secao>
                                     <FormControl fullWidth size="small">
                                         <InputLabel id="preset-label">Padrão / impressora</InputLabel>
@@ -1473,7 +1473,7 @@ const ConfigEtiquetas = () => {
                         )}
 
                         {sidebarTab === 1 && (
-                            <Stack spacing={2}>
+                            <Stack spacing={2} useFlexGap>
                                 <Secao>Dados do participante</Secao>
                                 <Grid container spacing={1}>
                                     <Grid item xs={6}><BotaoAdicionar icone={TextIcon} rotulo="Texto / dado" onClick={() => addElement('text')} /></Grid>

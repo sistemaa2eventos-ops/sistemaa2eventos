@@ -177,7 +177,7 @@ const AbaCronogramaPrazos = ({ resumo, headersExtra = {}, aoAtualizar, apiClient
     const criticasCount = tarefas.filter((t) => t.eh_caminho_critico).length;
 
     return (
-        <Stack spacing={3}>
+        <Stack spacing={3} useFlexGap>
             {/* Métricas de cronograma */}
             <Grid container spacing={2}>
                 <Grid item xs={12} sm={6} md={3}>
