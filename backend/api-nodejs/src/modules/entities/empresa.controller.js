@@ -44,10 +44,18 @@ class EmpresaController {
             const eventoId = req.event?.id;
             if (!eventoId) return res.status(400).json({ error: 'Selecione um evento para continuar.' });
 
-            const { data, error } = await supabase
+            let query = supabase
                 .from('empresas')
                 .select('*')
                 .eq('evento_id', eventoId);
+
+            // Busca opcional da tela de Empresas; sem ela a lista sai inteira (cadastro de pessoas e veículos usam assim)
+            const termo = termoSeguro(req.query.search);
+            if (termo) {
+                query = query.or(`nome.ilike.%${termo}%,cnpj.ilike.%${termo}%,responsavel.ilike.%${termo}%`);
+            }
+
+            const { data, error } = await query;
 
             if (error) throw error;
             res.json({ success: true, data });

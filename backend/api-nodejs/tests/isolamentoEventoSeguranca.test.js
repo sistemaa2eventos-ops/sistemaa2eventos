@@ -132,6 +132,23 @@ describe('Empresas: operações por id limitadas ao evento da requisição', () 
         expect(filtro.split(',')).toHaveLength(2);
         expect(filtro).not.toMatch(/\)/);
     });
+
+    it('lista: busca opcional filtra por nome, CNPJ e responsável sem mudar o filtro .or()', async () => {
+        const res = resposta();
+        await empresaController.list(req(undefined, { query: { search: 'acme,id.eq.1)' } }), res);
+        const filtro = mockLog.ors.find(o => o.tabela === 'empresas').filtro;
+        expect(filtro.split(',')).toHaveLength(3);
+        expect(filtro).toMatch(/^nome\.ilike\..*cnpj\.ilike\..*responsavel\.ilike\./);
+        expect(filtro).not.toMatch(/\)/);
+        expect(res.corpo.data.map(e => e.id)).toEqual(['emp-A']);
+    });
+
+    it('lista sem busca sai inteira, só do evento da requisição', async () => {
+        const res = resposta();
+        await empresaController.list(req(undefined), res);
+        expect(mockLog.ors).toHaveLength(0);
+        expect(res.corpo.data.map(e => e.id)).toEqual(['emp-A']);
+    });
 });
 
 describe('Usuários', () => {
