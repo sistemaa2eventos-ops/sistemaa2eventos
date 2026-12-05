@@ -727,7 +727,7 @@
                 // Sem confiança para alerta (rosto pequeno ou semelhança baixa): "possível", em amarelo e sem alarme
                 const alvo = alvoMarcado && p.alerta_ok !== false;
                 const possivel = alvoMarcado && !alvo;
-                const cor = alvo ? '#FF3366' : possivel ? '#FFB800' : p ? '#00E08A' : cx.qualidade === 'optimal' ? '#FFD400' : '#94A3B8';
+                const cor = alvo ? '#F08A80' : possivel ? '#E7A867' : p ? '#6CC592' : cx.qualidade === 'optimal' ? '#E8ECE7' : '#A3ADA7';
                 const rx = ax + x1 * aw;
                 const ry = ay + y1 * ah;
                 const rw = (x2 - x1) * aw;
@@ -736,9 +736,9 @@
                 ctx.strokeStyle = cor;
                 ctx.strokeRect(rx, ry, rw, rh);
                 let txt;
-                if (possivel) txt = `POSSÍVEL ${p.watchlist ? 'ALVO' : 'BLOQUEADO'} · ${p.nome}`;
-                else if (p && p.watchlist) txt = `WATCHLIST · ${p.nome}`;
-                else if (p && p.bloqueado) txt = `BLOQUEADO · ${p.nome}`;
+                if (possivel) txt = `Possível ${p.watchlist ? 'alvo' : 'bloqueado'} · ${p.nome}`;
+                else if (p && p.watchlist) txt = `Watchlist · ${p.nome}`;
+                else if (p && p.bloqueado) txt = `Bloqueado · ${p.nome}`;
                 else if (p) txt = `${p.nome} ${Math.round((p.semelhanca || 0) * 100)}%`;
                 else txt = ({ profile_view: 'De lado', low_resolution: 'Distante', blurry: 'Em movimento' })[cx.qualidade] || 'Desconhecido';
                 const tw = ctx.measureText(txt).width + 10;
@@ -1125,23 +1125,31 @@
             // Possível alvo (sem confiança para alerta): entra na lista de reconhecimentos, sem alarme
             const alvo = marcado && p.alerta_ok !== false;
             const possivel = marcado && !alvo;
-            const item = el('div', `item${alvo ? ' alvo' : ''}`);
+            const lista = alvo ? $('alertas') : $('reconhecimentos');
+            // Guia: reconhecimentos agrupados por pessoa. A mesma pessoa de novo atualiza o item (sobe para o topo);
+            // alerta de alvo continua um item por ocorrência.
+            const chave = !alvo && (p.id || p.nome) ? `${possivel ? 'p' : 'r'}:${p.id || p.nome}` : null;
+            const anterior = chave ? [...lista.children].find((x) => x.dataset && x.dataset.chave === chave) : null;
+            const vezes = anterior ? Number(anterior.dataset.vezes || 1) + 1 : 1;
+            if (anterior) anterior.remove();
+            const item = el('div', `item${alvo ? ' alvo' : possivel ? ' possivel' : ''}`);
+            if (chave) { item.dataset.chave = chave; item.dataset.vezes = String(vezes); }
             const img = el('img');
             img.alt = '';
             if (p.rosto) img.src = imagem(p.rosto);
             const txt = el('div', 'txt');
             txt.append(
                 el('div', 'n', possivel ? `Possível ${p.watchlist ? 'alvo' : 'bloqueado'} · ${p.nome}`
-                    : p.watchlist ? `WATCHLIST · ${p.nome}` : p.bloqueado ? `BLOQUEADO · ${p.nome}` : p.nome),
+                    : p.watchlist ? `Watchlist · ${p.nome}` : p.bloqueado ? `Bloqueado · ${p.nome}` : p.nome),
                 el('div', 'd', `${it.camera} · ${hora(it.ts)} · ${Math.round((p.semelhanca || 0) * 100)}%`)
             );
             item.append(img, txt);
+            if (vezes > 1) item.append(el('span', 'vezes', `${vezes} vezes`));
             item.addEventListener('click', () => {
                 fecharPaineis();
                 if (alvo) abrirAlerta({ pessoa: p, camera_id: it.camera_id, camera: it.camera, ts: it.ts, quadro: it.quadro, rosto: p.rosto });
                 else if (st.tiles.has(it.camera_id) || st.cameras.some(c => c.id === it.camera_id)) { st.foco = it.camera_id; montarGrade(); }
             });
-            const lista = alvo ? $('alertas') : $('reconhecimentos');
             lista.querySelector('.vazio')?.remove();
             lista.prepend(item);
             while (lista.children.length > MAX_ITENS) lista.lastChild.remove();
@@ -1195,7 +1203,7 @@
 
     function preencherModal(a) {
         const p = a.pessoa;
-        $('modalTitulo').textContent = p.watchlist ? 'ALVO DA WATCHLIST LOCALIZADO' : 'PESSOA BLOQUEADA DETECTADA';
+        $('modalTitulo').textContent = p.watchlist ? 'Alvo da watchlist localizado' : 'Pessoa bloqueada detectada';
         $('modalNome').textContent = p.nome || 'Sem nome';
         $('modalMotivo').textContent = p.watchlist?.motivo || '';
         $('modalCamera').textContent = a.camera || '';

@@ -8,7 +8,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Central NZT">
-    <meta name="theme-color" content="#0b1119">
+    <meta name="theme-color" content="#161B19">
     <title>Central de Monitoramento</title>
     <link rel="stylesheet" href="/central/central.css">
 </head>
@@ -84,7 +84,7 @@
 
     <div class="modal" id="modal" hidden>
         <div class="modal-caixa" role="alertdialog" aria-labelledby="modalTitulo">
-            <div class="modal-topo"><span id="modalTitulo">ALVO DA WATCHLIST LOCALIZADO</span></div>
+            <div class="modal-topo"><span id="modalTitulo">Alvo da watchlist localizado</span></div>
             <div class="modal-corpo">
                 <img id="modalQuadro" alt="Cena do reconhecimento">
                 <div class="modal-info">
@@ -108,7 +108,7 @@
 
     <div class="modal" id="modalTrocaOperador" hidden>
         <div class="modal-caixa modal-caixa-pequena">
-            <div class="modal-topo"><span id="modalTrocaTitulo">ASSUMIR POSTO / TROCA DE TURNO</span></div>
+            <div class="modal-topo"><span id="modalTrocaTitulo">Assumir posto ou trocar de turno</span></div>
             <form id="formTrocaOperador" class="modal-form">
                 <p>Aproxime o crachá ou digite o <b>PIN rápido</b> (4 a 6 números) do operador:</p>
                 <div class="campo-pin">
@@ -121,7 +121,7 @@
                 <button type="button" id="btnAlternarLogin" class="link-secundario">Entrar com login e senha</button>
                 <p id="erroTrocaOp" class="erro" hidden></p>
                 <div class="modal-acoes">
-                    <button type="submit" class="botao destaque">Assumir Posto</button>
+                    <button type="submit" class="botao destaque">Assumir posto</button>
                     <button type="button" id="btnCancelarTrocaOp" class="botao">Cancelar</button>
                 </div>
             </form>
@@ -131,7 +131,7 @@
     <div class="bloqueio-inatividade" id="bloqueioInatividade" hidden>
         <div class="bloqueio-caixa">
             <div class="bloqueio-icone">🔒</div>
-            <h2>Central Bloqueada</h2>
+            <h2>Central bloqueada</h2>
             <p class="bloqueio-desc">Tela protegida por inatividade prolongada.</p>
             <div class="bloqueio-operador">Operador ativo: <strong id="bloqueioNomeOp">--</strong></div>
             <form id="formDesbloqueio" class="bloqueio-form">
@@ -139,7 +139,7 @@
                 <p id="erroDesbloqueio" class="erro" hidden></p>
                 <div class="bloqueio-acoes">
                     <button type="submit" class="botao destaque">Desbloquear</button>
-                    <button type="button" id="btnBloqueioTrocarOp" class="botao">Trocar Operador</button>
+                    <button type="button" id="btnBloqueioTrocarOp" class="botao">Trocar operador</button>
                 </div>
             </form>
         </div>
