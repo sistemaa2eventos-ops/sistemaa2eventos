@@ -24,6 +24,7 @@ import api from '../../services/api';
 import useFecharComVoltar from '../../hooks/useFecharComVoltar';
 import { cores, tom } from '../../styles/tokens';
 import { textoOrigemAreas } from '../areas/origemAreas';
+import { branco, preto } from '../../utils/corLegada';
 
 const PessoaCardDialog = ({
   open,
@@ -158,9 +159,9 @@ const PessoaCardDialog = ({
             position: 'absolute',
             top: 16,
             right: 16,
-            color: 'rgba(255,255,255,0.7)',
-            bgcolor: 'rgba(255,255,255,0.05)',
-            '&:hover': { bgcolor: 'rgba(255,255,255,0.15)', color: cores.textoForte }
+            color: branco(0.7),
+            bgcolor: branco(0.05),
+            '&:hover': { bgcolor: branco(0.15), color: cores.textoForte }
           }}
         >
           <CloseIcon fontSize="small" />
@@ -178,7 +179,7 @@ const PessoaCardDialog = ({
                 borderRadius="18px"
                 accentColor={accentColor}
                 borderWidth="3px"
-                boxShadow={`0 10px 30px rgba(0,0,0,0.7), 0 0 25px ${accentColor}35`}
+                boxShadow={`0 10px 30px ${preto(0.7)}, 0 0 25px ${accentColor}35`}
               />
 
               <Stack direction="row" spacing={1} mt={2.5} flexWrap="wrap" justifyContent="center" gap={1}>
@@ -200,9 +201,9 @@ const PessoaCardDialog = ({
                     label={`PULSEIRA #${pulseira}`}
                     size="small"
                     sx={{
-                      bgcolor: 'rgba(255,255,255,0.08)',
+                      bgcolor: branco(0.08),
                       color: cores.textoForte,
-                      border: '1px solid rgba(255,255,255,0.2)',
+                      border: `1px solid ${branco(0.2)}`,
                       fontWeight: 700,
                       height: 26
                     }}
@@ -225,26 +226,26 @@ const PessoaCardDialog = ({
               <Stack spacing={1.2} mt={2}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
                   <CpfIcon sx={{ color: accentColor, fontSize: 20 }} />
-                  <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.6)' }}>CPF:</Typography>
+                  <Typography variant="body2" sx={{ color: branco(0.6) }}>CPF:</Typography>
                   <Typography variant="body2" fontWeight={700} color={cores.textoForte}>{cpf}</Typography>
                 </Box>
 
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
                   <CompanyIcon sx={{ color: accentColor, fontSize: 20 }} />
-                  <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.6)' }}>Empresa:</Typography>
+                  <Typography variant="body2" sx={{ color: branco(0.6) }}>Empresa:</Typography>
                   <Typography variant="body2" fontWeight={700} color={cores.textoForte}>{empresa}</Typography>
                 </Box>
 
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
                   <BadgeIcon sx={{ color: accentColor, fontSize: 20 }} />
-                  <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.6)' }}>Função:</Typography>
+                  <Typography variant="body2" sx={{ color: branco(0.6) }}>Função:</Typography>
                   <Typography variant="body2" fontWeight={700} color={cores.textoForte}>{funcao}</Typography>
                 </Box>
 
                 {telefone && (
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
                     <PhoneIcon sx={{ color: accentColor, fontSize: 20 }} />
-                    <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.6)' }}>Telefone:</Typography>
+                    <Typography variant="body2" sx={{ color: branco(0.6) }}>Telefone:</Typography>
                     <Typography variant="body2" fontWeight={700} color={cores.textoForte}>{telefone}</Typography>
                   </Box>
                 )}
@@ -252,7 +253,7 @@ const PessoaCardDialog = ({
                 {email && (
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
                     <EmailIcon sx={{ color: accentColor, fontSize: 20 }} />
-                    <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.6)' }}>E-mail:</Typography>
+                    <Typography variant="body2" sx={{ color: branco(0.6) }}>E-mail:</Typography>
                     <Typography variant="body2" fontWeight={700} color={cores.textoForte}>{email}</Typography>
                   </Box>
                 )}
@@ -260,7 +261,7 @@ const PessoaCardDialog = ({
                 {dataCadastro && (
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
                     <EventIcon sx={{ color: accentColor, fontSize: 20 }} />
-                    <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.6)' }}>Cadastrado em:</Typography>
+                    <Typography variant="body2" sx={{ color: branco(0.6) }}>Cadastrado em:</Typography>
                     <Typography variant="body2" fontWeight={700} color={cores.textoForte}>{dataCadastro}</Typography>
                   </Box>
                 )}
@@ -292,8 +293,8 @@ const PessoaCardDialog = ({
 
               {/* CARD DETALHADO DO ÚLTIMO REGISTRO OU STATUS DE PRESENÇA */}
               {sit && (
-                <Box sx={{ mb: 2, p: 1.5, borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.1)', bgcolor: 'rgba(255,255,255,0.03)' }}>
-                  <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', letterSpacing: 1, display: 'block', mb: 1, fontWeight: 700 }}>
+                <Box sx={{ mb: 2, p: 1.5, borderRadius: 1.5, border: `1px solid ${branco(0.1)}`, bgcolor: branco(0.03) }}>
+                  <Typography variant="caption" sx={{ color: branco(0.5), letterSpacing: 1, display: 'block', mb: 1, fontWeight: 700 }}>
                     SITUAÇÃO DE HOJE
                   </Typography>
                   <Stack spacing={0.6}>
@@ -319,12 +320,12 @@ const PessoaCardDialog = ({
                   sx={{
                     mt: 3,
                     p: 2,
-                    bgcolor: 'rgba(255,255,255,0.03)',
+                    bgcolor: branco(0.03),
                     borderRadius: 1.5,
-                    border: '1px solid rgba(255,255,255,0.08)'
+                    border: `1px solid ${branco(0.08)}`
                   }}
                 >
-                  <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', letterSpacing: 1, display: 'block', mb: 1.2, fontWeight: 700 }}>
+                  <Typography variant="caption" sx={{ color: branco(0.5), letterSpacing: 1, display: 'block', mb: 1.2, fontWeight: 700 }}>
                     Último acesso registrado
                   </Typography>
 
@@ -402,7 +403,7 @@ const PessoaCardDialog = ({
                     <Typography variant="caption" sx={{ color: accentColor, fontWeight: 700, display: 'block' }}>
                       Status de presença
                     </Typography>
-                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.7)' }}>
+                    <Typography variant="caption" sx={{ color: branco(0.7) }}>
                       Nenhum registro de acesso hoje • Aguardando primeira entrada na portaria
                     </Typography>
                   </Box>

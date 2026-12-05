@@ -2,6 +2,7 @@ import React from 'react';
 import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
 import { LockOpen as LiberarIcon } from '@mui/icons-material';
 import { cores } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 /**
  * Aviso de entrada bloqueada pelo rosto (sem ficha aberta). Mesma mensagem e mesmo botão
@@ -19,7 +20,7 @@ const AvisoEntradaBloqueada = ({ bloqueio, podeLiberar = false, liberando = fals
             sx={{ mb: { xs: 1.5, sm: 2 }, color: cores.alerta, borderColor: 'rgba(255, 184, 0, 0.5)', bgcolor: 'rgba(255, 184, 0, 0.06)', '& .MuiAlert-icon': { color: cores.alerta }, '& .MuiAlert-action .MuiIconButton-root': { color: cores.alerta } }}
         >
             {nome && (
-                <Typography variant="caption" sx={{ display: 'block', color: 'rgba(255,255,255,0.75)', fontWeight: 700 }}>
+                <Typography variant="caption" sx={{ display: 'block', color: branco(0.75), fontWeight: 700 }}>
                     {nome}
                 </Typography>
             )}
@@ -42,12 +43,12 @@ const AvisoEntradaBloqueada = ({ bloqueio, podeLiberar = false, liberando = fals
                 </Button>
             )}
             {liberavel && !podeLiberar && (
-                <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'rgba(255,255,255,0.75)' }}>
+                <Typography variant="caption" sx={{ display: 'block', mt: 1, color: branco(0.75) }}>
                     Peça ao controlador da área para liberar a reentrada.
                 </Typography>
             )}
             {!liberavel && (
-                <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'rgba(255,255,255,0.75)' }}>
+                <Typography variant="caption" sx={{ display: 'block', mt: 1, color: branco(0.75) }}>
                     Para registrar a saída, use o Check-out.
                 </Typography>
             )}

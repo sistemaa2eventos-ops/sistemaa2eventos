@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, useId } from 'react';
 import {
     Box, TextField, Typography, Stack, Chip, InputAdornment,
     CircularProgress, Tooltip, Fade, IconButton, Button, Alert
@@ -11,7 +11,21 @@ import {
     Close as ClearIcon,
     CameraAlt as CameraAltIcon
 } from '@mui/icons-material';
-import { cores } from '../../styles/tokens';
+import { cores, direcao } from '../../styles/tokens';
+import { t as tNzt, fonte as fonteNzt, raio as raioNzt } from '../nzt/base';
+
+// Visual NZT (guia): cores do tema claro/escuro; sem ele, as cores de hoje (feitas para o fundo escuro).
+// Só a aparência muda: leitura, fila e confirmação são as mesmas.
+const NZT = direcao.nzt;
+const P = NZT ? {
+    fraco: tNzt.apagado, icone: tNzt.apagado, hover: tNzt.afundado, limparHover: tNzt.tinta,
+    sobreAcento: '#FFFFFF', lido: tNzt.entrada, lidoFundo: 'transparent', aviso: tNzt.tinta, avisoFundo: tNzt.superficie,
+    erro: tNzt.tinta, erroFundo: tNzt.superficie
+} : {
+    fraco: 'rgba(255, 255, 255, 0.55)', icone: 'rgba(255,255,255,0.4)', hover: 'rgba(255,255,255,0.08)', limparHover: cores.textoForte,
+    sobreAcento: '#000000', lido: cores.sucesso, lidoFundo: 'rgba(0, 255, 136, 0.15)', aviso: '#FFD27A', avisoFundo: 'rgba(255, 184, 0, 0.12)',
+    erro: '#FFB3C6', erroFundo: 'rgba(255, 51, 102, 0.12)'
+};
 
 /**
  * UniversalPulseiraInput
@@ -84,6 +98,7 @@ export const UniversalPulseiraInput = ({
     onFilaChange
 }) => {
     const inputRef = useRef(null);
+    const idCampo = useId();
     const keyTimestampsRef = useRef([]);
     const ultimaTeclaRef = useRef(0);
     const autoScanTimerRef = useRef(null);
@@ -355,7 +370,11 @@ export const UniversalPulseiraInput = ({
             <Box sx={{ mb: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}>
                 <Typography
                     variant="caption"
-                    sx={{
+                    component="label"
+                    htmlFor={idCampo}
+                    sx={NZT ? {
+                        color: tNzt.tinta, fontFamily: fonteNzt.texto, fontWeight: 600, fontSize: '0.9375rem'
+                    } : {
                         color: accentColor,
                         fontWeight: 700,
                         fontSize: { xs: '0.8125rem', sm: '0.875rem' },
@@ -364,7 +383,7 @@ export const UniversalPulseiraInput = ({
                         gap: 0.8
                     }}
                 >
-                    <BarcodeIcon sx={{ fontSize: 18, color: accentColor }} />
+                    {!NZT && <BarcodeIcon sx={{ fontSize: 18, color: accentColor }} />}
                     {label}
                 </Typography>
 
@@ -408,16 +427,16 @@ export const UniversalPulseiraInput = ({
                     {codigoLidoBadge && (
                         <Fade in>
                             <Chip
-                                icon={<FlashIcon sx={{ fontSize: '13px !important', color: '#00FF88 !important' }} />}
+                                icon={<FlashIcon sx={{ fontSize: '13px !important', color: `${P.lido} !important` }} />}
                                 label={`Código lido: ${codigoLidoBadge}`}
                                 size="small"
                                 sx={{
-                                    bgcolor: 'rgba(0, 255, 136, 0.15)',
-                                    color: cores.sucesso,
+                                    bgcolor: P.lidoFundo,
+                                    color: P.lido,
                                     fontWeight: 700,
                                     fontSize: '0.75rem',
                                     height: 22,
-                                    border: '1px solid rgba(0, 255, 136, 0.4)'
+                                    border: NZT ? `1px solid ${P.lido}` : '1px solid rgba(0, 255, 136, 0.4)'
                                 }}
                             />
                         </Fade>
@@ -428,6 +447,7 @@ export const UniversalPulseiraInput = ({
             <Box sx={{ display: 'flex', gap: { xs: 1, sm: 1.5 }, alignItems: 'stretch', width: '100%' }}>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                     <TextField
+                id={idCampo}
                 inputRef={inputRef}
                 fullWidth
                 value={value}
@@ -462,7 +482,7 @@ export const UniversalPulseiraInput = ({
                                                 sx={{
                                                     width: 40, height: 40, ml: -1.25,
                                                     color: 'inherit',
-                                                    '&:hover': { bgcolor: 'rgba(255,255,255,0.08)' }
+                                                    '&:hover': { bgcolor: P.hover }
                                                 }}
                                             >
                                                 {mostrarBotaoCamera
@@ -496,7 +516,7 @@ export const UniversalPulseiraInput = ({
                                                 size="small"
                                                 onClick={handleClear}
                                                 disabled={disabled}
-                                                sx={{ color: 'rgba(255,255,255,0.5)', '&:hover': { color: cores.textoForte } }}
+                                                sx={{ color: P.fraco, '&:hover': { color: P.limparHover } }}
                                             >
                                                 <ClearIcon fontSize="small" />
                                             </IconButton>
@@ -515,7 +535,7 @@ export const UniversalPulseiraInput = ({
                                                     fontSize: '0.78rem',
                                                     borderRadius: 1,
                                                     bgcolor: accentColor,
-                                                    color: '#000000',
+                                                    color: P.sobreAcento,
                                                     boxShadow: 'none',
                                                     '&:hover': { bgcolor: accentColor, filter: 'brightness(1.1)', boxShadow: 'none' }
                                                 }}
@@ -529,7 +549,22 @@ export const UniversalPulseiraInput = ({
                         </InputAdornment>
                     )
                 }}
-                sx={{
+                sx={NZT ? {
+                    // Guia: campo de leitura grande, borda na cor da operação, sem brilho
+                    '& .MuiOutlinedInput-root': {
+                        bgcolor: tNzt.superficie,
+                        color: tNzt.tinta,
+                        fontFamily: fonteNzt.texto,
+                        fontSize: { xs: '1.0625rem', sm: '1.25rem' },
+                        fontWeight: 600,
+                        borderRadius: raioNzt.controle,
+                        height: { xs: 52, sm: 60 },
+                        border: `2px solid ${pulseAnimation ? tNzt.entrada : accentColor}`,
+                        '& input::placeholder': { fontSize: { xs: '0.9375rem', sm: '1rem' }, fontWeight: 400, color: tNzt.apagado, opacity: 1 },
+                        '& fieldset': { border: 'none' },
+                        '&.Mui-focused': { outline: `2px solid ${tNzt.foco}`, outlineOffset: '2px' }
+                    }
+                } : {
                     '& .MuiOutlinedInput-root': {
                         bgcolor: 'rgba(0, 0, 0, 0.35)',
                         color: cores.textoForte,
@@ -565,7 +600,7 @@ export const UniversalPulseiraInput = ({
             </Box>
 
             {pendentes > LIMITE_FILA_AVISO && (
-                <Alert severity="warning" sx={{ mt: 1, py: 0, bgcolor: 'rgba(255, 184, 0, 0.12)', color: '#FFD27A' }}>
+                <Alert severity="warning" sx={{ mt: 1, py: 0, bgcolor: P.avisoFundo, color: P.aviso, ...(NZT ? { border: `1px solid ${tNzt.regra}`, borderLeft: `4px solid ${cores.alerta}` } : {}) }}>
                     {`${pendentes} leituras na fila. Cada uma será processada em ordem; nenhuma foi perdida.`}
                 </Alert>
             )}
@@ -577,7 +612,7 @@ export const UniversalPulseiraInput = ({
                             key={r.id}
                             severity="error"
                             onClose={() => setRecusas(prev => prev.filter(x => x.id !== r.id))}
-                            sx={{ py: 0, bgcolor: 'rgba(255, 51, 102, 0.12)', color: '#FFB3C6', fontSize: '0.8125rem' }}
+                            sx={{ py: 0, bgcolor: P.erroFundo, color: P.erro, fontSize: '0.8125rem', ...(NZT ? { border: `1px solid ${tNzt.regra}`, borderLeft: `4px solid ${tNzt.negado}` } : {}) }}
                         >
                             <strong>Recusado: {r.codigo}</strong> — {r.motivo}
                         </Alert>
@@ -587,8 +622,8 @@ export const UniversalPulseiraInput = ({
 
             {/* Sub-informações e instrução de confirmação */}
             <Stack direction="row" justifyContent="space-between" alignItems="center" mt={0.85} px={0.5}>
-                <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.55)', display: 'flex', alignItems: 'center', gap: 0.6, fontSize: '0.75rem', lineHeight: 1.3 }}>
-                    <KeyboardIcon sx={{ fontSize: 15, color: 'rgba(255,255,255,0.4)', flexShrink: 0 }} />
+                <Typography variant="caption" sx={{ color: P.fraco, display: 'flex', alignItems: 'center', gap: 0.6, fontSize: NZT ? '0.8125rem' : '0.75rem', lineHeight: 1.3 }}>
+                    <KeyboardIcon sx={{ fontSize: 15, color: P.icone, flexShrink: 0 }} />
                     {helperText || 'Pressione Enter ↵ após bipe ou digitação para confirmar'}
                 </Typography>
             </Stack>

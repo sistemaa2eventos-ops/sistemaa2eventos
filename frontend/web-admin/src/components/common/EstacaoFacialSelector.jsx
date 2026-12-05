@@ -20,6 +20,7 @@ import {
 import NeonButton from './NeonButton';
 import GlassCard from './GlassCard';
 import { cores } from '../../styles/tokens';
+import { branco, neon, preto } from '../../utils/corLegada';
 
 /**
  * Estação do operador (check-in / check-out): quem identifica a pessoa. Pode ser um leitor facial,
@@ -102,7 +103,7 @@ export const EstacaoFacialSelector = ({
 
     const dispositivoAtivo = sessaoAtiva?.dispositivos_acesso;
     const camerasAtivas = sessaoAtiva?.cameras || [];
-    const corStatus = sessaoAtiva ? cores.sucesso : 'rgba(255, 255, 255, 0.45)';
+    const corStatus = sessaoAtiva ? cores.sucesso : branco(0.45);
     // "Leitor X · câmeras Y, Z" — o que identifica a pessoa nesta estação
     const fontesAtivas = [
         dispositivoAtivo ? `leitor ${dispositivoAtivo.nome || 'facial'}` : null,
@@ -121,9 +122,9 @@ export const EstacaoFacialSelector = ({
                     sx={{
                         display: 'flex', alignItems: 'center', gap: 1, px: 1.5, py: 0.75,
                         borderRadius: 1.5,
-                        border: `1px solid ${sessaoAtiva ? 'rgba(0, 255, 136, 0.4)' : 'rgba(255, 255, 255, 0.15)'}`,
-                        bgcolor: sessaoAtiva ? 'rgba(0, 255, 136, 0.08)' : 'rgba(255, 255, 255, 0.03)',
-                        '&:focus-visible': { outline: '2px solid #00D4FF', outlineOffset: 2 }
+                        border: `1px solid ${sessaoAtiva ? 'rgba(0, 255, 136, 0.4)' : branco(0.15)}`,
+                        bgcolor: sessaoAtiva ? 'rgba(0, 255, 136, 0.08)' : branco(0.03),
+                        '&:focus-visible': { outline: `2px solid ${neon('#00D4FF')}`, outlineOffset: 2 }
                     }}
                 >
                     {sessaoAtiva
@@ -132,7 +133,7 @@ export const EstacaoFacialSelector = ({
                     <Typography variant="body2" fontWeight={600} sx={{ color: cores.textoForte, whiteSpace: 'nowrap' }}>
                         {sessaoAtiva ? (sessaoAtiva.estacao_nome || 'Estação') : 'Sem identificação facial'}
                     </Typography>
-                    {sessaoAtiva && <ExpandMoreIcon sx={{ fontSize: 18, color: 'rgba(255,255,255,0.6)' }} />}
+                    {sessaoAtiva && <ExpandMoreIcon sx={{ fontSize: 18, color: branco(0.6) }} />}
                 </ButtonBase>
             </Tooltip>
             <Menu anchorEl={menuAnchor} open={!!menuAnchor} onClose={() => setMenuAnchor(null)}>
@@ -160,10 +161,10 @@ export const EstacaoFacialSelector = ({
                     flexWrap: 'wrap',
                     gap: 1.5,
                     borderRadius: 1.5,
-                    border: sessaoAtiva ? '1px solid rgba(0, 255, 136, 0.4)' : '1px solid rgba(255, 255, 255, 0.1)',
+                    border: sessaoAtiva ? '1px solid rgba(0, 255, 136, 0.4)' : `1px solid ${branco(0.1)}`,
                     background: sessaoAtiva 
-                        ? 'linear-gradient(90deg, rgba(0, 255, 136, 0.08) 0%, rgba(0, 0, 0, 0.4) 100%)' 
-                        : 'rgba(255, 255, 255, 0.03)',
+                        ? `linear-gradient(90deg, rgba(0, 255, 136, 0.08) 0%, ${preto(0.4)} 100%)` 
+                        : branco(0.03),
                     mb: 2
                 }}
             >
@@ -176,15 +177,15 @@ export const EstacaoFacialSelector = ({
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            backgroundColor: sessaoAtiva ? 'rgba(0, 255, 136, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-                            border: `2px solid ${sessaoAtiva ? cores.sucesso : 'rgba(255, 255, 255, 0.2)'}`,
+                            backgroundColor: sessaoAtiva ? 'rgba(0, 255, 136, 0.15)' : branco(0.05),
+                            border: `2px solid ${sessaoAtiva ? cores.sucesso : branco(0.2)}`,
                             boxShadow: sessaoAtiva ? '0 0 12px rgba(0, 255, 136, 0.5)' : 'none'
                         }}
                     >
                         {sessaoAtiva ? (
                             <SensorsIcon sx={{ color: cores.sucesso, fontSize: 24 }} />
                         ) : (
-                            <SensorsOffIcon sx={{ color: 'rgba(255, 255, 255, 0.4)', fontSize: 24 }} />
+                            <SensorsOffIcon sx={{ color: branco(0.4), fontSize: 24 }} />
                         )}
                     </Box>
 
@@ -203,13 +204,13 @@ export const EstacaoFacialSelector = ({
                                         fontWeight: 700,
                                         backgroundColor: 'rgba(0, 255, 136, 0.2)',
                                         color: cores.sucesso,
-                                        border: '1px solid #00FF88'
+                                        border: `1px solid ${neon('#00FF88')}`
                                     }}
                                 />
                             )}
                         </Stack>
 
-                        <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.6)' }}>
+                        <Typography variant="caption" sx={{ color: branco(0.6) }}>
                             {sessaoAtiva ? (
                                 `Identificação por: ${fontesAtivas || 'estação'} • A conferência abre automaticamente`
                             ) : (
@@ -257,12 +258,12 @@ export const EstacaoFacialSelector = ({
                             Identificação desta estação
                         </Typography>
                     </Stack>
-                    <IconButton onClick={handleClose} sx={{ color: 'rgba(255, 255, 255, 0.5)' }}>
+                    <IconButton onClick={handleClose} sx={{ color: branco(0.5) }}>
                         <CloseIcon />
                     </IconButton>
                 </DialogTitle>
 
-                <DialogContent dividers sx={{ borderColor: 'rgba(255, 255, 255, 0.1)', py: 2 }}>
+                <DialogContent dividers sx={{ borderColor: branco(0.1), py: 2 }}>
                     <Stack spacing={2}>
                         <TextField
                             label="Nome da estação"
@@ -274,14 +275,14 @@ export const EstacaoFacialSelector = ({
                             sx={{
                                 '& .MuiOutlinedInput-root': {
                                     color: cores.textoForte,
-                                    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                                    backgroundColor: branco(0.05),
                                     borderRadius: 1.5,
-                                    '& fieldset': { borderColor: 'rgba(255, 255, 255, 0.2)' },
+                                    '& fieldset': { borderColor: branco(0.2) },
                                     '&:hover fieldset': { borderColor: cores.primaria },
                                     '&.Mui-focused fieldset': { borderColor: cores.primaria }
                                 },
-                                '& .MuiInputLabel-root': { color: 'rgba(255, 255, 255, 0.6)' },
-                                '& .MuiFormHelperText-root': { color: 'rgba(255, 255, 255, 0.4)' }
+                                '& .MuiInputLabel-root': { color: branco(0.6) },
+                                '& .MuiFormHelperText-root': { color: branco(0.4) }
                             }}
                         />
 
@@ -298,11 +299,11 @@ export const EstacaoFacialSelector = ({
                             </Stack>
 
                             {dispositivos.length === 0 ? (
-                                <Box sx={{ p: 2, textAlign: 'center', backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 1.5 }}>
-                                    <Typography variant="body2" color="rgba(255, 255, 255, 0.5)">
+                                <Box sx={{ p: 2, textAlign: 'center', backgroundColor: branco(0.02), borderRadius: 1.5 }}>
+                                    <Typography variant="body2" color={branco(0.5)}>
                                         Nenhum leitor facial neste evento.
                                     </Typography>
-                                    <Typography variant="caption" color="rgba(255, 255, 255, 0.4)">
+                                    <Typography variant="caption" color={branco(0.4)}>
                                         Use as câmeras abaixo, ou cadastre leitores em Leitores e dispositivos.
                                     </Typography>
                                 </Box>
@@ -326,11 +327,11 @@ export const EstacaoFacialSelector = ({
                                                     sx={{
                                                         borderRadius: 1.5,
                                                         border: isSelected 
-                                                            ? '1px solid #00D4FF' 
-                                                            : '1px solid rgba(255, 255, 255, 0.08)',
+                                                            ? `1px solid ${neon('#00D4FF')}` 
+                                                            : `1px solid ${branco(0.08)}`,
                                                         backgroundColor: isSelected 
                                                             ? 'rgba(0, 229, 255, 0.12) !important' 
-                                                            : 'rgba(255, 255, 255, 0.03)',
+                                                            : branco(0.03),
                                                         '&:hover': {
                                                             backgroundColor: 'rgba(0, 229, 255, 0.06)'
                                                         }
@@ -340,7 +341,7 @@ export const EstacaoFacialSelector = ({
                                                         {isSelected ? (
                                                             <CheckCircleIcon sx={{ color: cores.primaria }} />
                                                         ) : (
-                                                            <UncheckedIcon sx={{ color: 'rgba(255, 255, 255, 0.3)' }} />
+                                                            <UncheckedIcon sx={{ color: branco(0.3) }} />
                                                         )}
                                                     </Box>
 
@@ -377,7 +378,7 @@ export const EstacaoFacialSelector = ({
                                                             </Stack>
                                                         }
                                                         secondary={
-                                                            <Typography variant="caption" color="rgba(255, 255, 255, 0.5)">
+                                                            <Typography variant="caption" color={branco(0.5)}>
                                                                 IP: {dev.ip_address || 'N/A'} • {dev.modelo || dev.fabricante || 'Intelbras Facial'}
                                                             </Typography>
                                                         }
@@ -394,15 +395,15 @@ export const EstacaoFacialSelector = ({
                             <Typography variant="subtitle2" fontWeight={700} color={cores.textoForte} sx={{ mb: 0.5 }}>
                                 Câmeras com IA
                             </Typography>
-                            <Typography variant="caption" color="rgba(255, 255, 255, 0.5)" sx={{ display: 'block', mb: 1 }}>
+                            <Typography variant="caption" color={branco(0.5)} sx={{ display: 'block', mb: 1 }}>
                                 Ao reconhecer alguém, a câmera faz o mesmo que o leitor: abre a conferência no check-in e dá a saída no check-out.
                             </Typography>
                             {cameras.length === 0 ? (
-                                <Box sx={{ p: 2, textAlign: 'center', backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 1.5 }}>
-                                    <Typography variant="body2" color="rgba(255, 255, 255, 0.5)">
+                                <Box sx={{ p: 2, textAlign: 'center', backgroundColor: branco(0.02), borderRadius: 1.5 }}>
+                                    <Typography variant="body2" color={branco(0.5)}>
                                         Nenhuma câmera com IA ligada neste evento.
                                     </Typography>
-                                    <Typography variant="caption" color="rgba(255, 255, 255, 0.4)">
+                                    <Typography variant="caption" color={branco(0.4)}>
                                         Em Câmeras e IA facial, escolha &ldquo;IA 24 h&rdquo; na câmera da estação.
                                     </Typography>
                                 </Box>
@@ -417,20 +418,20 @@ export const EstacaoFacialSelector = ({
                                                     onClick={() => alternarCamera(cam.id)}
                                                     sx={{
                                                         borderRadius: 1.5,
-                                                        border: marcada ? '1px solid #00D4FF' : '1px solid rgba(255, 255, 255, 0.08)',
-                                                        backgroundColor: marcada ? 'rgba(0, 229, 255, 0.12) !important' : 'rgba(255, 255, 255, 0.03)',
+                                                        border: marcada ? `1px solid ${neon('#00D4FF')}` : `1px solid ${branco(0.08)}`,
+                                                        backgroundColor: marcada ? 'rgba(0, 229, 255, 0.12) !important' : branco(0.03),
                                                         '&:hover': { backgroundColor: 'rgba(0, 229, 255, 0.06)' }
                                                     }}
                                                 >
                                                     <Box sx={{ mr: 1.5, display: 'flex' }}>
                                                         {marcada
                                                             ? <CaixaMarcadaIcon sx={{ color: cores.primaria }} />
-                                                            : <CaixaVaziaIcon sx={{ color: 'rgba(255, 255, 255, 0.3)' }} />}
+                                                            : <CaixaVaziaIcon sx={{ color: branco(0.3) }} />}
                                                     </Box>
                                                     <ListItemText
                                                         primary={
                                                             <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">
-                                                                <CameraIcon sx={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }} />
+                                                                <CameraIcon sx={{ fontSize: 16, color: branco(0.6) }} />
                                                                 <Typography fontWeight={700} color={cores.textoForte}>{cam.nome}</Typography>
                                                                 {cam.ocupada && (
                                                                     <Chip label={`Na estação ${cam.estacao_nome || 'de outro operador'}`} size="small"
@@ -439,7 +440,7 @@ export const EstacaoFacialSelector = ({
                                                             </Stack>
                                                         }
                                                         secondary={
-                                                            <Typography variant="caption" color={cam.ia_24h ? 'rgba(255, 255, 255, 0.5)' : cores.alerta}>
+                                                            <Typography variant="caption" color={cam.ia_24h ? branco(0.5) : cores.alerta}>
                                                                 {cam.area_nome ? `${cam.area_nome} • ` : ''}
                                                                 {cam.ia_24h ? 'IA 24 h' : 'IA ao assistir: só identifica com a câmera aberta no Monitor'}
                                                             </Typography>
@@ -461,9 +462,9 @@ export const EstacaoFacialSelector = ({
                     </Stack>
                 </DialogContent>
 
-                <DialogActions sx={{ px: 2.5, py: 1.5, borderColor: 'rgba(255, 255, 255, 0.1)' }}>
+                <DialogActions sx={{ px: 2.5, py: 1.5, borderColor: branco(0.1) }}>
                     <NeonButton
-                        neonColor="rgba(255, 255, 255, 0.4)"
+                        neonColor={branco(0.4)}
                         onClick={handleClose}
                         disabled={saving}
                         sx={{ minHeight: 38 }}

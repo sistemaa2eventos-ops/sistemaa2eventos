@@ -30,6 +30,7 @@ import { SITUACAO_DOCUMENTAL, MOTIVO_PENDENCIA } from '../documentos/documentosU
 
 import { comoRotulo } from '../../utils/formatadores';
 import { cores, tom } from '../../styles/tokens';
+import { branco, preto, sobreCor } from '../../utils/corLegada';
 export const ModalCredenciamento = ({
     open,
     pessoa,
@@ -379,8 +380,8 @@ export const ModalCredenciamento = ({
                     sx={{
                         p: { xs: 1.75, sm: 2.5, md: 3.5 },
                         borderRadius: 1.5,
-                        border: '1px solid rgba(255, 255, 255, 0.08)',
-                        background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, rgba(0, 212, 255, 0.03) 100%)'
+                        border: `1px solid ${branco(0.08)}`,
+                        background: `linear-gradient(135deg, ${branco(0.02)} 0%, rgba(0, 212, 255, 0.03) 100%)`
                     }}
                 >
                     {/* Top bar do modal */}
@@ -391,7 +392,7 @@ export const ModalCredenciamento = ({
                             </Typography>
                         </Stack>
 
-                        <IconButton onClick={onClose} disabled={loading} sx={{ color: 'rgba(255, 255, 255, 0.6)', '&:hover': { color: cores.erro } }}>
+                        <IconButton onClick={onClose} disabled={loading} sx={{ color: branco(0.6), '&:hover': { color: cores.erro } }}>
                             <CloseIcon />
                         </IconButton>
                     </Box>
@@ -438,7 +439,7 @@ export const ModalCredenciamento = ({
                                         {registrandoSaida ? 'Registrando saída...' : 'Registrar saída'}
                                     </Button>
                                 ) : (
-                                    <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'rgba(255,255,255,0.75)' }}>
+                                    <Typography variant="caption" sx={{ display: 'block', mt: 1, color: branco(0.75) }}>
                                         Sem pulseira em uso: a saída só é registrada pela leitura da pulseira.
                                     </Typography>
                                 )
@@ -476,12 +477,12 @@ export const ModalCredenciamento = ({
                             <Typography variant="body1" sx={{ fontWeight: 800, color: cores.textoForte, mb: 0.5 }}>
                                 DOCUMENTAÇÃO PENDENTE: ENTRADA NÃO PERMITIDA
                             </Typography>
-                            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.9)' }}>
+                            <Typography variant="body2" sx={{ color: branco(0.9) }}>
                                 {statusDocumentalComLiberacao.pendencias?.length
                                     ? `Falta: ${statusDocumentalComLiberacao.pendencias.join(', ')}.`
                                     : 'A documentação exigida para a função não está aprovada.'}
                             </Typography>
-                            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.7)', display: 'block', mt: 0.5, mb: 1.25 }}>
+                            <Typography variant="caption" sx={{ color: branco(0.7), display: 'block', mt: 0.5, mb: 1.25 }}>
                                 Para deixar entrar mesmo assim, libere só hoje informando o motivo. Amanhã a pessoa volta a ser barrada.
                             </Typography>
                             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ sm: 'center' }}>
@@ -492,7 +493,7 @@ export const ModalCredenciamento = ({
                                     value={motivoLiberarHoje}
                                     onChange={(e) => setMotivoLiberarHoje(e.target.value)}
                                     disabled={liberandoHoje}
-                                    sx={{ '& .MuiOutlinedInput-root': { color: cores.textoForte, bgcolor: 'rgba(0,0,0,0.25)', '& fieldset': { borderColor: 'rgba(255,51,102,0.4)' } } }}
+                                    sx={{ '& .MuiOutlinedInput-root': { color: cores.textoForte, bgcolor: preto(0.25), '& fieldset': { borderColor: 'rgba(255,51,102,0.4)' } } }}
                                 />
                                 <Button
                                     variant="outlined"
@@ -517,7 +518,7 @@ export const ModalCredenciamento = ({
                             <Typography variant="body2" sx={{ fontWeight: 700, color: cores.textoForte }}>
                                 Documentação pendente, entrada liberada hoje
                             </Typography>
-                            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.75)', display: 'block' }}>
+                            <Typography variant="caption" sx={{ color: branco(0.75), display: 'block' }}>
                                 {statusDocumentalComLiberacao.motivo_liberacao ? `Motivo: ${statusDocumentalComLiberacao.motivo_liberacao}` : 'Entrada permitida apenas hoje.'}
                             </Typography>
                         </Alert>
@@ -634,7 +635,7 @@ export const ModalCredenciamento = ({
 
                             {/* Áreas Autorizadas */}
                             <Box mb={2}>
-                                <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.5)', fontWeight: 700, letterSpacing: '1px' }}>
+                                <Typography variant="caption" sx={{ color: branco(0.5), fontWeight: 700, letterSpacing: '1px' }}>
                                     Áreas autorizadas:
                                 </Typography>
                                 <Box mt={0.5}>
@@ -642,7 +643,7 @@ export const ModalCredenciamento = ({
                                 </Box>
                             </Box>
 
-                            <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.08)', my: 1.75 }} />
+                            <Divider sx={{ borderColor: branco(0.08), my: 1.75 }} />
 
                             {/* Campo de Atribuição de Pulseira Universal com Seletor de Fase e Lote */}
                             <Box sx={{ mt: 1.5 }}>
@@ -650,7 +651,7 @@ export const ModalCredenciamento = ({
                                     {/* Seletor Manual de Fase/Etapa (Montagem / Evento / Desmontagem) */}
                                     <Grid item xs={6}>
                                         <FormControl fullWidth size="small">
-                                            <InputLabel id="fase-pulseira-select" sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.8rem' }}>
+                                            <InputLabel id="fase-pulseira-select" sx={{ color: branco(0.7), fontSize: '0.8rem' }}>
                                                 Etapa / Fase
                                             </InputLabel>
                                             <Select
@@ -667,7 +668,7 @@ export const ModalCredenciamento = ({
                                                     }
                                                 }}
                                                 sx={{
-                                                    bgcolor: 'rgba(0,0,0,0.3)',
+                                                    bgcolor: preto(0.3),
                                                     color: cores.textoForte,
                                                     borderRadius: 1.5,
                                                     fontSize: '0.82rem',
@@ -685,7 +686,7 @@ export const ModalCredenciamento = ({
                                     {/* Seletor do Lote de Pulseira */}
                                     <Grid item xs={6}>
                                         <FormControl fullWidth size="small">
-                                            <InputLabel id="tipo-pulseira-select" sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.8rem' }}>
+                                            <InputLabel id="tipo-pulseira-select" sx={{ color: branco(0.7), fontSize: '0.8rem' }}>
                                                 Lote / Tipo
                                             </InputLabel>
                                             <Select
@@ -694,7 +695,7 @@ export const ModalCredenciamento = ({
                                                 label="Lote / Tipo"
                                                 onChange={(e) => setSelectedTipoPulseira(e.target.value)}
                                                 sx={{
-                                                    bgcolor: 'rgba(0,0,0,0.3)',
+                                                    bgcolor: preto(0.3),
                                                     color: cores.textoForte,
                                                     borderRadius: 1.5,
                                                     fontSize: '0.82rem',
@@ -733,7 +734,7 @@ export const ModalCredenciamento = ({
                                 {/* Pulseira em uso (TODAY) */}
                                 {statusPulseira?.emUso && devolvidaId !== pessoa.id && desfeitaInfo?.id !== pessoa.id && (
                                     <Box sx={{ mt: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', bgcolor: tom(cores.primaria, 0.05), p: 1, borderRadius: 1.5, border: '1px solid rgba(0, 212, 255, 0.15)' }}>
-                                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.8)' }}>
+                                        <Typography variant="caption" sx={{ color: branco(0.8) }}>
                                             Pulseira em uso: <strong>{statusPulseira.emUso}</strong>
                                         </Typography>
                                         <Button
@@ -779,7 +780,7 @@ export const ModalCredenciamento = ({
                                         <Typography variant="body2" sx={{ fontWeight: 700, color: cores.textoForte, mb: 1 }}>
                                             ⚠️ PULSEIRA {statusPulseira.pendencia.numero} PENDENTE DESDE {new Date(statusPulseira.pendencia.dataCheckin).toLocaleDateString('pt-BR')}
                                         </Typography>
-                                        <Typography variant="caption" sx={{ display: 'block', color: 'rgba(255,255,255,0.9)', mb: 1 }}>
+                                        <Typography variant="caption" sx={{ display: 'block', color: branco(0.9), mb: 1 }}>
                                             Pessoa não descredenciou em {new Date(statusPulseira.pendencia.dataCheckin).toLocaleDateString('pt-BR')}.
                                             {statusPulseira.pendencia.motivo && (
                                                 <>
@@ -799,7 +800,7 @@ export const ModalCredenciamento = ({
                                                     onChange={(e) => setMotivoDevolucao(e.target.value)}
                                                     placeholder="ex: Esqueceu de devolver, perdeu a pulseira, etc"
                                                     fullWidth
-                                                    sx={{ mt: 1, mb: 1, '& .MuiOutlinedInput-root': { color: cores.textoForte }, '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.7)' } }}
+                                                    sx={{ mt: 1, mb: 1, '& .MuiOutlinedInput-root': { color: cores.textoForte }, '& .MuiInputLabel-root': { color: branco(0.7) } }}
                                                 />
                                                 <Button
                                                     size="small"
@@ -833,7 +834,7 @@ export const ModalCredenciamento = ({
                     </Grid>
 
                     {/* Rodapé de Ações */}
-                    <Box sx={{ mt: { xs: 2.5, sm: 4 }, pt: 2, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+                    <Box sx={{ mt: { xs: 2.5, sm: 4 }, pt: 2, borderTop: `1px solid ${branco(0.08)}` }}>
                         <Grid container spacing={1.5}>
                             <Grid item xs={12} sm={7}>
                                 <NeonButton
@@ -845,14 +846,14 @@ export const ModalCredenciamento = ({
                                 >
                                     <LoginIcon sx={{ mr: 1, fontSize: 22 }} />
                                     {numeroPulseira ? 'Vincular pulseira & autorizar' : 'Confirmar entrada sem pulseira'}
-                                    {loading && <CircularProgress size={20} sx={{ ml: 2, color: '#000000' }} />}
+                                    {loading && <CircularProgress size={20} sx={{ ml: 2, color: sobreCor() }} />}
                                 </NeonButton>
                             </Grid>
 
                             <Grid item xs={12} sm={5}>
                                 <NeonButton
                                     fullWidth
-                                    neonColor="rgba(255, 255, 255, 0.4)"
+                                    neonColor={branco(0.4)}
                                     onClick={onClose}
                                     disabled={loading}
                                     sx={{ height: { xs: 46, sm: 56 }, fontSize: '0.8125rem', borderRadius: 1.5 }}
@@ -895,7 +896,7 @@ export const ModalCredenciamento = ({
                     <Typography variant="h6" sx={{ fontWeight: 700 }}>
                         Documentos de {pessoa?.nome_completo || pessoa?.nome}
                     </Typography>
-                    <IconButton size="small" onClick={() => setOpenDocsModal(false)} sx={{ color: 'rgba(255,255,255,0.6)' }}>
+                    <IconButton size="small" onClick={() => setOpenDocsModal(false)} sx={{ color: branco(0.6) }}>
                         <CloseIcon />
                     </IconButton>
                 </DialogTitle>

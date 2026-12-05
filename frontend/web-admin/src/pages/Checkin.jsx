@@ -29,7 +29,11 @@ import AcoesPulseiraCheckin from '../components/checkin/AcoesPulseiraCheckin';
 import RecusadosSincronizacao from '../components/checkin/RecusadosSincronizacao';
 import PassagensRecusadas from '../components/checkin/PassagensRecusadas';
 import RelogioSincronizado from '../components/common/RelogioSincronizado';
-import { cores, tom } from '../styles/tokens';
+import { cores, tom, direcao } from '../styles/tokens';
+import { CabecalhoPortaria, ResultadoPortaria, ListaPassagens, FaixaResultadoTela } from '../components/checkin/nzt/PortariaNzt';
+import ResultadosBuscaNzt from '../components/checkin/nzt/ResultadosBuscaNzt';
+import { Contador } from '../components/nzt';
+import { t as tNzt } from '../components/nzt/base';
 
 // Tela inteira acima da ficha da pessoa (Dialog = zIndex.modal) e abaixo dos avisos (snackbar).
 // Não captura clique nem foco: o leitor continua digitando no campo da ficha enquanto ela aparece.
@@ -179,6 +183,152 @@ const Checkin = () => {
     }
     return resultado;
   };
+
+  // Janelas da operação: iguais nos dois visuais
+  const janelas = (
+    <>
+      {/* Saída de um dia anterior: confirmar o horário */}
+      <CorrigirTurnoDialog turno={turnoAnterior} onConfirmar={confirmarTurnoAnterior} onCancelar={cancelarTurnoAnterior} />
+
+      {/* Saída de pulseira entregue fora do horário: o motivo é obrigatório */}
+      <MotivoPulseiraDialog motivo={motivoPulseira} onConfirmar={confirmarMotivoPulseira} onCancelar={cancelarMotivoPulseira} />
+
+      {/* MODAL DE CREDENCIAMENTO E ACESSO RÁPIDO */}
+      <ModalCredenciamento
+          open={!!selectedPessoa}
+          pessoa={selectedPessoa}
+          onClose={() => setSelectedPessoa(null)}
+          onConfirmar={handleConfirmarCredenciamento}
+          pulseiraTypes={pulseiraTypes}
+          eventAreas={eventAreas}
+          loading={manualSaving || loading}
+          permitirCamera
+          bloqueioEntrada={selectedPessoa ? bloqueioEntrada : null}
+          onLiberarReentrada={liberarReentrada}
+          liberandoReentrada={liberandoReentrada}
+          podeLiberarReentrada={podeLiberarReentrada}
+          onRegistrarSaida={registrarSaidaLimpandoCodigo}
+      />
+
+      <LeitorQrCamera
+          open={lendoCamera}
+          onClose={() => setLendoCamera(false)}
+          titulo="Entrada pela câmera"
+          instrucao="Aponte a câmera para o QR Code ou código de barras da pulseira ou do crachá — o check-in será concluído automaticamente."
+          onLeitura={(cod) => {
+              setLendoCamera(false);
+              processarCheckinCodigo(cod, 'camera');
+          }}
+      />
+
+      {/* MODAL DE PRÉ-VISUALIZAÇÃO DA ETIQUETA / CARTÃO */}
+      <PreviewEtiquetaDialog
+          open={!!previewEtiquetaPessoaId}
+          pessoaId={previewEtiquetaPessoaId}
+          eventoId={eventoId}
+          onClose={() => setPreviewEtiquetaPessoaId(null)}
+      />
+
+      {/* DIALOG DETALHADO DO CARD DO PARTICIPANTE */}
+      <PessoaCardDialog
+          open={!!cardLog}
+          log={cardLog}
+          onClose={() => setCardLog(null)}
+          accentColor={cores.primaria}
+      />
+    </>
+  );
+
+  if (direcao.nzt) {
+    const areaNome = eventAreas.find((a) => a.id === areaId)?.nome_area;
+    const local = [sessaoAtiva?.estacao_nome, areaNome ? `área ${areaNome}` : 'todas as áreas'].filter(Boolean).join(', ');
+    return (
+      <Box sx={{ p: modoQuiosque ? 2 : { xs: 1.5, sm: 2, md: 3 }, minHeight: modoQuiosque ? '100dvh' : 'auto', display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <CabecalhoPortaria
+            titulo="Check-in"
+            contexto={<>{local.charAt(0).toUpperCase() + local.slice(1)}. Operando: {user?.nome || 'operador'}. <RelogioSincronizado /></>}
+            cor={tNzt.entrada}
+            imprimirAtivo={imprimirAtivo}
+            onToggleImprimir={handleToggleImprimir}
+            estacao={{
+                sessaoAtiva,
+                dispositivos: dispositivosDisponiveis,
+                cameras: camerasDisponiveis,
+                loading: loadingSessao,
+                onVincular: vincularLeitor,
+                onDesvincular: desvincularLeitor,
+                onRecarregar: carregarDispositivosDisponiveis
+            }}
+            areas={eventAreas}
+            areaId={areaId}
+            onAreaChange={changeAreaId}
+            modoQuiosque={modoQuiosque}
+            onToggleQuiosque={toggleQuiosque}
+        />
+
+        {!selectedPessoa && bloqueioEntrada && (
+            <AvisoEntradaBloqueada bloqueio={bloqueioEntrada} podeLiberar={podeLiberarReentrada} liberando={liberandoReentrada} onLiberar={liberarReentrada} onFechar={cancelarBloqueioEntrada} />
+        )}
+
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) 380px' }, gap: 3, alignItems: 'start' }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+            <Box>
+              <UniversalPulseiraInput
+                  value={barcodeValue}
+                  onChange={(val) => { setBarcodeValue(val); handleSearch(val); }}
+                  onClear={() => { setBarcodeValue(''); handleSearch(''); }}
+                  accentColor={tNzt.entrada}
+                  label="Bipe a pulseira, use a câmera ou digite nome ou CPF"
+                  placeholder="Pulseira, nome ou CPF"
+                  helperText="Bipe ou câmera abrem a ficha de conferência. Nome, CPF ou número digitado: Enter."
+                  pulseiraTypes={pulseiraTypes}
+                  ultimoCodigoLido={ultimoCodigoLido}
+                  onConfirm={confirmarCampo}
+                  loading={loading}
+                  autoFocus={!modoQuiosque}
+                  onAbrirCamera={() => setLendoCamera(true)}
+              />
+              <ResultadosBuscaNzt
+                  resultados={searchResults}
+                  buscando={searchLoading}
+                  termo={searchQuery}
+                  onEscolher={(p) => { setSelectedPessoa(p); setBarcodeValue(''); }}
+                  acaoExtra={(p) => p.numero_pulseira
+                      ? <AcoesPulseiraCheckin pessoa={{ id: p.id, nome: p.nome, numero_pulseira: p.numero_pulseira }} onAtualizado={() => handleSearch(searchQuery)} />
+                      : null}
+              />
+            </Box>
+
+            <ResultadoPortaria
+                status={checkinResult}
+                mensagem={resultMessage}
+                tipoSucesso="entrada"
+                textoNegado="Entrada negada"
+                ultimo={recentLogs[0]}
+                rotuloUltimo="Última entrada"
+                onAbrirFicha={abrirCardLog}
+            />
+
+            <PassagensRecusadas eventoId={eventoId} />
+            <RecusadosSincronizacao />
+
+            {!modoQuiosque && (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                    <Contador valor={realtimeStats?.presentes ?? 0} rotulo="dentro do evento agora" />
+                    <Contador valor={realtimeStats?.checkins_hoje ?? 0} rotulo="entradas hoje no evento" />
+                    {offlineCount > 0 && <Contador valor={offlineCount} rotulo="aguardando envio (sem internet)" cor={tNzt.saida} />}
+                </Box>
+            )}
+          </Box>
+
+          <ListaPassagens logs={recentLogs} titulo="Entradas" onSelect={abrirCardLog} tipoJanela="checkin" vazio="Nenhuma entrada registrada ainda." />
+        </Box>
+
+        <FaixaResultadoTela status={checkinResult} mensagem={resultMessage} tipoSucesso="entrada" textoNegado="Entrada negada" />
+        {janelas}
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{
@@ -358,12 +508,6 @@ const Checkin = () => {
         </Grid>
       </Grid>
 
-      {/* Saída de um dia anterior: confirmar o horário */}
-      <CorrigirTurnoDialog turno={turnoAnterior} onConfirmar={confirmarTurnoAnterior} onCancelar={cancelarTurnoAnterior} />
-
-      {/* Saída de pulseira entregue fora do horário: o motivo é obrigatório */}
-      <MotivoPulseiraDialog motivo={motivoPulseira} onConfirmar={confirmarMotivoPulseira} onCancelar={cancelarMotivoPulseira} />
-
       {/* FEEDBACK OVERLAY GLOBAL */}
       {checkinResult && (
           <FeedbackOverlay status={checkinResult}>
@@ -384,49 +528,7 @@ const Checkin = () => {
           </FeedbackOverlay>
       )}
 
-      {/* MODAL DE CREDENCIAMENTO E ACESSO RÁPIDO */}
-      <ModalCredenciamento
-          open={!!selectedPessoa}
-          pessoa={selectedPessoa}
-          onClose={() => setSelectedPessoa(null)}
-          onConfirmar={handleConfirmarCredenciamento}
-          pulseiraTypes={pulseiraTypes}
-          eventAreas={eventAreas}
-          loading={manualSaving || loading}
-          permitirCamera
-          bloqueioEntrada={selectedPessoa ? bloqueioEntrada : null}
-          onLiberarReentrada={liberarReentrada}
-          liberandoReentrada={liberandoReentrada}
-          podeLiberarReentrada={podeLiberarReentrada}
-          onRegistrarSaida={registrarSaidaLimpandoCodigo}
-      />
-
-      <LeitorQrCamera
-          open={lendoCamera}
-          onClose={() => setLendoCamera(false)}
-          titulo="Entrada pela câmera"
-          instrucao="Aponte a câmera para o QR Code ou código de barras da pulseira ou do crachá — o check-in será concluído automaticamente."
-          onLeitura={(cod) => {
-              setLendoCamera(false);
-              processarCheckinCodigo(cod, 'camera');
-          }}
-      />
-
-      {/* MODAL DE PRÉ-VISUALIZAÇÃO DA ETIQUETA / CARTÃO */}
-      <PreviewEtiquetaDialog
-          open={!!previewEtiquetaPessoaId}
-          pessoaId={previewEtiquetaPessoaId}
-          eventoId={eventoId}
-          onClose={() => setPreviewEtiquetaPessoaId(null)}
-      />
-
-      {/* DIALOG DETALHADO DO CARD DO PARTICIPANTE */}
-      <PessoaCardDialog
-          open={!!cardLog}
-          log={cardLog}
-          onClose={() => setCardLog(null)}
-          accentColor={cores.primaria}
-      />
+      {janelas}
 
     </Box>
   );

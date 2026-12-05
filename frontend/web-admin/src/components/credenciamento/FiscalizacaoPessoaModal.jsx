@@ -20,6 +20,7 @@ import {
 import PessoaFoto from '../common/PessoaFoto';
 import { textoOrigemAreas } from '../areas/origemAreas';
 import { cores, tom } from '../../styles/tokens';
+import { branco, neon, preto } from '../../utils/corLegada';
 
 // Tudo vem da própria resposta da fiscalização (situação de hoje). Não busca o cadastro: lá a pulseira e
 // o check-in podem ser de outro dia e misturariam dados antigos com os de agora.
@@ -55,7 +56,7 @@ const rotuloCredencial = (status) => ({
     checkout_feito: 'Credenciado',
 }[status] || status || '—');
 
-const Secao = ({ titulo, cor = 'rgba(255,255,255,0.5)', children }) => (
+const Secao = ({ titulo, cor = branco(0.5), children }) => (
     <Box sx={{ mb: 2.5 }}>
         <Typography variant="caption" sx={{ color: cor, fontWeight: 700, letterSpacing: '1px', display: 'block', mb: 1.1 }}>
             {titulo.toUpperCase()}
@@ -66,7 +67,7 @@ const Secao = ({ titulo, cor = 'rgba(255,255,255,0.5)', children }) => (
 
 const Linha = ({ rotulo, valor }) => (
     <Box sx={{ mb: 0.75 }}>
-        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', display: 'block' }}>{rotulo}</Typography>
+        <Typography variant="caption" sx={{ color: branco(0.5), display: 'block' }}>{rotulo}</Typography>
         <Typography variant="body2" sx={{ color: cores.textoForte, fontWeight: 700 }}>{valor}</Typography>
     </Box>
 );
@@ -134,7 +135,7 @@ const FiscalizacaoPessoaModal = ({
                 <IconButton
                     onClick={onClose}
                     aria-label="Fechar ficha"
-                    sx={{ position: 'absolute', top: 16, right: 16, color: 'rgba(255,255,255,0.7)', bgcolor: 'rgba(255,255,255,0.06)', '&:hover': { bgcolor: 'rgba(255,255,255,0.18)', color: cores.textoForte } }}
+                    sx={{ position: 'absolute', top: 16, right: 16, color: branco(0.7), bgcolor: branco(0.06), '&:hover': { bgcolor: branco(0.18), color: cores.textoForte } }}
                 >
                     <CloseIcon fontSize="small" />
                 </IconButton>
@@ -155,7 +156,7 @@ const FiscalizacaoPessoaModal = ({
                             borderRadius="16px"
                             accentColor={corDecisao}
                             borderWidth="3px"
-                            boxShadow={`0 12px 35px rgba(0,0,0,0.8), 0 0 25px ${corDecisao}40`}
+                            boxShadow={`0 12px 35px ${preto(0.8)}, 0 0 25px ${corDecisao}40`}
                         />
 
                         <Box sx={{ mt: 2.5, p: 1.5, borderRadius: 1.5, bgcolor: `${corDecisao}22`, border: `1px solid ${corDecisao}`, display: 'flex', alignItems: 'center', gap: 1, justifyContent: 'center' }}>
@@ -164,14 +165,14 @@ const FiscalizacaoPessoaModal = ({
                         </Box>
 
                         <Box sx={{ mt: 2, p: 1.5, borderRadius: 1.5, bgcolor: tom(cores.primaria, 0.08), border: '1px solid rgba(0, 212, 255, 0.25)', textAlign: 'center' }}>
-                            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.8 }}>
+                            <Typography variant="caption" sx={{ color: branco(0.6), fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.8 }}>
                                 <PulseiraIcon sx={{ fontSize: 16, color: cores.primaria }} />
                                 Pulseira em uso hoje
                             </Typography>
                             {pulseira ? (
                                 <>
                                     <Typography variant="h6" sx={{ color: cores.primaria, fontWeight: 800, letterSpacing: '1px', mt: 0.5 }}>{pulseira.numero}</Typography>
-                                    {pulseira.tipo_nome && <Chip size="small" label={pulseira.tipo_nome} sx={{ fontWeight: 700, bgcolor: pulseira.cor_hex ? `${pulseira.cor_hex}33` : 'rgba(255,255,255,0.08)', color: pulseira.cor_hex || cores.textoForte, border: `1px solid ${pulseira.cor_hex || 'rgba(255,255,255,0.2)'}`, mt: 0.5 }} />}
+                                    {pulseira.tipo_nome && <Chip size="small" label={pulseira.tipo_nome} sx={{ fontWeight: 700, bgcolor: pulseira.cor_hex ? `${pulseira.cor_hex}33` : branco(0.08), color: pulseira.cor_hex || cores.textoForte, border: `1px solid ${pulseira.cor_hex || branco(0.2)}`, mt: 0.5 }} />}
                                     <Typography variant="caption" sx={{ color: cores.textoSuave, display: 'block', mt: 0.75 }}>
                                         Colocada em {dataHora(pulseira.colocada_em) || '—'}
                                         {pulseira.forma ? ` · ${pulseira.forma}` : ''}
@@ -211,11 +212,11 @@ const FiscalizacaoPessoaModal = ({
                             {nome}
                         </Typography>
                         <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ gap: 1, mb: 2.5 }}>
-                            <Chip icon={<BadgeIcon sx={{ fontSize: 16, color: '#FFFFFF !important' }} />} label={pessoa.funcao || 'Participante'} sx={{ bgcolor: 'rgba(255,255,255,0.08)', color: cores.textoForte, fontWeight: 700 }} />
-                            <Chip icon={<CompanyIcon sx={{ fontSize: 16, color: '#00D4FF !important' }} />} label={empresa} sx={{ bgcolor: tom(cores.primaria, 0.08), color: cores.primaria, border: '1px solid rgba(0,212,255,0.2)', fontWeight: 700 }} />
+                            <Chip icon={<BadgeIcon sx={{ fontSize: 16, color: `${branco(1)} !important` }} />} label={pessoa.funcao || 'Participante'} sx={{ bgcolor: branco(0.08), color: cores.textoForte, fontWeight: 700 }} />
+                            <Chip icon={<CompanyIcon sx={{ fontSize: 16, color: `${neon('#00D4FF')} !important` }} />} label={empresa} sx={{ bgcolor: tom(cores.primaria, 0.08), color: cores.primaria, border: '1px solid rgba(0,212,255,0.2)', fontWeight: 700 }} />
                         </Stack>
 
-                        <Divider sx={{ borderColor: 'rgba(255,255,255,0.08)', mb: 2.5 }} />
+                        <Divider sx={{ borderColor: branco(0.08), mb: 2.5 }} />
 
                         <Secao titulo="Dados cadastrais">
                             <Grid container spacing={2}>
@@ -241,7 +242,7 @@ const FiscalizacaoPessoaModal = ({
                                 <Typography sx={{ color: pessoa.credenciado ? cores.sucesso : cores.erro, fontWeight: 800 }}>
                                     {pessoa.credenciado ? 'CREDENCIADO' : 'NÃO CREDENCIADO'}
                                 </Typography>
-                                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.7)', display: 'block' }}>
+                                <Typography variant="caption" sx={{ color: branco(0.7), display: 'block' }}>
                                     Situação no cadastro: {rotuloCredencial(pessoa.status_acesso)}
                                 </Typography>
                                 {!pessoa.credenciado && pessoa.motivo_nao_credenciado && pessoa.motivo_nao_credenciado !== `Situação: ${pessoa.status_acesso}` && (
@@ -308,9 +309,9 @@ const FiscalizacaoPessoaModal = ({
                                                 label={atual ? `★ ${area.nome_area} (POSTO ATUAL)` : area.nome_area}
                                                 size="small"
                                                 sx={{
-                                                    bgcolor: atual ? 'rgba(0, 255, 136, 0.25)' : 'rgba(255,255,255,0.06)',
+                                                    bgcolor: atual ? 'rgba(0, 255, 136, 0.25)' : branco(0.06),
                                                     color: atual ? cores.sucesso : cores.textoForte,
-                                                    border: atual ? '1.5px solid #00FF88' : '1px solid rgba(255,255,255,0.15)',
+                                                    border: atual ? `1.5px solid ${neon('#00FF88')}` : `1px solid ${branco(0.15)}`,
                                                     fontWeight: atual ? 900 : 600,
                                                 }}
                                             />
@@ -329,8 +330,8 @@ const FiscalizacaoPessoaModal = ({
                     </Grid>
                 </Grid>
 
-                <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid rgba(255,255,255,0.08)', display: 'flex', justifyContent: 'flex-end' }}>
-                    <Button variant="outlined" onClick={onClose} sx={{ height: 38, color: cores.textoForte, borderColor: 'rgba(255,255,255,0.2)', fontWeight: 700, borderRadius: '8px', px: 3, '&:hover': { bgcolor: 'rgba(255,255,255,0.08)', borderColor: cores.textoForte } }}>
+                <Box sx={{ mt: 3, pt: 2, borderTop: `1px solid ${branco(0.08)}`, display: 'flex', justifyContent: 'flex-end' }}>
+                    <Button variant="outlined" onClick={onClose} sx={{ height: 38, color: cores.textoForte, borderColor: branco(0.2), fontWeight: 700, borderRadius: '8px', px: 3, '&:hover': { bgcolor: branco(0.08), borderColor: cores.textoForte } }}>
                         Fechar ficha
                     </Button>
                 </Box>

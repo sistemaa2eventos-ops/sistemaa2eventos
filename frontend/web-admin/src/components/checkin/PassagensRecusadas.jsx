@@ -5,6 +5,7 @@ import { ErrorOutline as RecusaIcon } from '@mui/icons-material';
 import api from '../../services/api';
 import { parseLocalDate } from '../../utils/dateUtils';
 import { cores } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 const INTERVALO_ATUALIZACAO_MS = 30000;
 // Códigos de recusa que o backend já usa; o resto aparece legível (ou como veio)
@@ -95,7 +96,7 @@ const PassagensRecusadas = ({ eventoId, cor = cores.erro }) => {
             <Typography variant="body2" fontWeight={700} sx={{ color: '#FFB3C6', display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.75 }}>
                 <RecusaIcon sx={{ fontSize: 18 }} /> Passagens recusadas ({itens.length})
             </Typography>
-            <Typography variant="caption" sx={{ display: 'block', color: 'rgba(255,255,255,0.6)', mb: 0.75 }}>
+            <Typography variant="caption" sx={{ display: 'block', color: branco(0.6), mb: 0.75 }}>
                 O servidor não aceitou estas passagens. Confira com a pessoa e resolva.
             </Typography>
             {erro && (
@@ -111,7 +112,7 @@ const PassagensRecusadas = ({ eventoId, cor = cores.erro }) => {
                         alignItems="center"
                         justifyContent="space-between"
                         spacing={1}
-                        sx={{ py: 0.5, borderTop: '1px solid rgba(255,255,255,0.06)' }}
+                        sx={{ py: 0.5, borderTop: `1px solid ${branco(0.06)}` }}
                     >
                         <Box sx={{ minWidth: 0 }}>
                             <Typography variant="body2" fontWeight={700} noWrap>

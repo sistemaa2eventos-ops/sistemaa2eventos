@@ -6,6 +6,7 @@ import GlassCard from '../common/GlassCard';
 import PessoaFoto from '../common/PessoaFoto';
 import UniversalPulseiraInput from '../common/UniversalPulseiraInput';
 import { tom, cores } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 /**
  * Diz se a leitura é a pulseira desta pessoa. Só ela registra a saída (CPF, QR do crachá ou nome não valem).
@@ -102,7 +103,7 @@ export const ConferenciaSaidaDialog = ({
                             onClick={() => onCloseRef.current?.()}
                             disabled={!podeFechar}
                             aria-label="Fechar conferência"
-                            sx={{ color: 'rgba(255, 255, 255, 0.6)', '&:hover': { color: cores.erro } }}
+                            sx={{ color: branco(0.6), '&:hover': { color: cores.erro } }}
                         >
                             <CloseIcon />
                         </IconButton>
@@ -120,7 +121,7 @@ export const ConferenciaSaidaDialog = ({
                             />
                             <Box sx={{ minWidth: 0 }}>
                                 <Typography fontWeight={700} noWrap sx={{ fontSize: '1.1rem', lineHeight: 1.25 }}>{nome}</Typography>
-                                <Typography variant="body2" noWrap sx={{ color: 'rgba(255, 255, 255, 0.7)' }}>{linhaDados}</Typography>
+                                <Typography variant="body2" noWrap sx={{ color: branco(0.7) }}>{linhaDados}</Typography>
                                 <Typography variant="body2" sx={{ color: pessoa.numero_pulseira ? accentColor : cores.alerta, fontWeight: 700 }}>
                                     {pessoa.numero_pulseira ? `Pulseira ${pessoa.numero_pulseira}` : 'Sem pulseira cadastrada'}
                                 </Typography>
@@ -154,7 +155,7 @@ export const ConferenciaSaidaDialog = ({
                         variant="outlined"
                         onClick={() => onCloseRef.current?.()}
                         disabled={!podeFechar}
-                        sx={{ mt: 2.5, height: 44, textTransform: 'none', fontWeight: 700, borderColor: 'rgba(255,255,255,0.2)', color: cores.textoForte }}
+                        sx={{ mt: 2.5, height: 44, textTransform: 'none', fontWeight: 700, borderColor: branco(0.2), color: cores.textoForte }}
                     >
                         Fechar
                     </Button>

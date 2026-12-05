@@ -4,6 +4,7 @@ import { ErrorOutline as RecusaIcon } from '@mui/icons-material';
 
 import localCheckinService from '../../services/LocalCheckinService';
 import { cores } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 const ROTULO_TIPO = { checkout: 'Saída', checkin: 'Entrada' };
 
@@ -69,13 +70,13 @@ const RecusadosSincronizacao = ({ cor = cores.erro }) => {
                     Dispensar todos
                 </Button>
             </Stack>
-            <Typography variant="caption" sx={{ display: 'block', color: 'rgba(255,255,255,0.6)', mb: 0.75 }}>
+            <Typography variant="caption" sx={{ display: 'block', color: branco(0.6), mb: 0.75 }}>
                 Feitos sem internet e não aceitos pelo servidor (ou sem resposta em 3 tentativas). Confira na pessoa e dispense.
             </Typography>
             <Stack spacing={0.6}>
                 {itens.map((item) => (
                     <Stack key={item.id} direction="row" alignItems="center" justifyContent="space-between" spacing={1}
-                        sx={{ py: 0.5, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+                        sx={{ py: 0.5, borderTop: `1px solid ${branco(0.06)}` }}>
                         <Box sx={{ minWidth: 0 }}>
                             <Typography variant="body2" fontWeight={700} noWrap>
                                 {ROTULO_TIPO[item.payload?.tipo] || 'Acesso'}: {descreverCodigo(item.payload)}

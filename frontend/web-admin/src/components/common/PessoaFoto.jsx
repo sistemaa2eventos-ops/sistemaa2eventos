@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography } from '@mui/material';
 import useFotoPessoa from '../../hooks/useFotoPessoa';
-import { cores } from '../../styles/tokens';
+import { cores, direcao } from '../../styles/tokens';
+import { t as tNzt, fonte as fonteNzt } from '../nzt/base';
+
+// Visual NZT (guia): sem foto, iniciais apagadas sobre fundo afundado; sem sombra nem brilho
+const NZT = direcao.nzt;
 
 /**
  * PessoaFoto: Componente padrão profissional para exibição de fotos de pessoas.
@@ -27,11 +31,13 @@ const PessoaFoto = ({
   const [hasError, setHasError] = useState(false);
   // Linha reaproveitada com outra pessoa: a foto nova não pode herdar o erro da anterior
   useEffect(() => { setHasError(false); }, [url]);
-  const initial = (nome || '').trim().charAt(0).toUpperCase() || '?';
+  const initial = NZT
+    ? (nome || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?'
+    : (nome || '').trim().charAt(0).toUpperCase() || '?';
 
   const defaultShadow = boxShadow !== undefined 
     ? boxShadow 
-    : `0 4px 14px rgba(0,0,0,0.4), 0 0 12px ${accentColor}25`;
+    : (NZT ? 'none' : `0 4px 14px rgba(0,0,0,0.4), 0 0 12px ${accentColor}25`);
 
   const calculatedHeight = height || (typeof width === 'number' ? Math.round((width * 4) / 3) : undefined);
 
@@ -53,11 +59,11 @@ const PessoaFoto = ({
         borderRadius,
         border: `${borderWidth} solid ${accentColor}60`,
         boxShadow: defaultShadow,
-        bgcolor: 'rgba(15, 23, 42, 0.85)',
+        bgcolor: NZT ? tNzt.afundado : 'rgba(15, 23, 42, 0.85)',
         overflow: 'hidden',
         cursor: onClick ? 'pointer' : 'default',
         transition: 'background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-        '&:hover': onClick ? {
+        '&:hover': onClick && !NZT ? {
           transform: 'translateY(-2px) scale(1.02)',
           borderColor: accentColor,
           boxShadow: `0 6px 20px rgba(0,0,0,0.6), 0 0 18px ${accentColor}55`,
@@ -91,17 +97,17 @@ const PessoaFoto = ({
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            background: `linear-gradient(145deg, rgba(255,255,255,0.06) 0%, ${accentColor}18 100%)`,
-            color: cores.textoForte,
+            background: NZT ? tNzt.afundado : `linear-gradient(145deg, rgba(255,255,255,0.06) 0%, ${accentColor}18 100%)`,
+            color: NZT ? tNzt.apagado : cores.textoForte,
             userSelect: 'none'
           }}
         >
           <Typography
             sx={{
               fontWeight: 700,
-              fontSize: typeof width === 'number' ? `${Math.max(16, Math.round(width * 0.42))}px` : '1.5rem',
-              color: cores.textoForte,
-              textShadow: `0 0 10px ${accentColor}80`
+              fontSize: typeof width === 'number' ? `${Math.max(14, Math.round(width * (NZT ? 0.3 : 0.42)))}px` : '1.5rem',
+              color: NZT ? tNzt.apagado : cores.textoForte,
+              ...(NZT ? { fontFamily: fonteNzt.condensada } : { textShadow: `0 0 10px ${accentColor}80` })
             }}
           >
             {initial}
