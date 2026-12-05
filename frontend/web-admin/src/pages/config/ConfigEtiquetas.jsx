@@ -58,7 +58,12 @@ import {
     DashboardCustomize as TemplateIcon,
     BookmarkAdd as BookmarkAddIcon,
     Star as IconeShapeIcon,
-    CheckCircleOutline as SafeMarginIcon
+    CheckCircleOutline as SafeMarginIcon,
+    Undo as DesfazerIcon,
+    Redo as RefazerIcon,
+    RotateRight as GirarDireitaIcon,
+    RotateLeft as GirarEsquerdaIcon,
+    ContentPaste as ColarIcon
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import { Rnd } from 'react-rnd';
@@ -70,6 +75,9 @@ import PageHeader from '../../components/common/PageHeader';
 import { montarHtmlEtiqueta, imprimirHtml, limparCacheEtiqueta } from '../../services/etiquetaService';
 import {
     ESCALA_EDITOR,
+    elementosHtml,
+    estiloFundoPapel,
+    unidadePx,
     enriquecerDados,
     FONTES,
     FORMAS,
@@ -84,6 +92,11 @@ import {
 import ReguaEditor from './etiquetas/ReguaEditor';
 import ElementoVisual from './etiquetas/ElementoVisual';
 import { doVisual, textoSobre } from '../../utils/corLegada';
+import {
+    PX_POR_MM, arred, mmParaPx, pxParaMm, pxParaPt, ptParaPx, lerNumero,
+    LIMIAR_ARRASTE_TELA, TOLERANCIA_TELA, linhasDeEncaixe, encaixarCaixa, encaixarBordas,
+    dentroDoPapel, girar90, CORES_IMPRESSAO, GRADES_MM
+} from './etiquetas/precisao';
 import {
     MODELOS_SISTEMA,
     lerModelosSalvos,
@@ -104,7 +117,7 @@ const DADOS_EXEMPLO = {
     data: new Date().toLocaleDateString('pt-BR'),
     qr_code: 'EXEMPLO-102488',
     qr_imagem: null,
-    foto_url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&auto=format&fit=crop&q=80',
+    foto_url: null, // sem foto de exemplo externa: aparece a silhueta, igual à impressão de quem não tem foto
     exemplo: true
 };
 
@@ -118,23 +131,33 @@ const PRESETS = [
     { label: 'Customizado...', width: 100, height: 150, value: 'custom' }
 ];
 
-const CORES_PALETA = [
-    { label: 'Preto', hex: '#000000' },
-    { label: 'Branco', hex: cores.textoForte },
-    { label: 'Ciano Neon', hex: cores.primaria },
-    { label: 'Verde Neon', hex: cores.sucesso },
-    { label: 'Rosa Neon', hex: '#FF0077' },
-    { label: 'Amarelo Ouro', hex: '#FFD700' },
-    { label: 'Azul Escuro', hex: cores.superficie },
-    { label: 'Cinza', hex: '#666666' }
+// Paleta rápida: cores de IMPRESSÃO, fixas (não seguem o tema do painel)
+const CORES_PALETA = CORES_IMPRESSAO;
+
+const MARGEM_PADRAO_MM = 3;
+
+// Campos que viram o dado da pessoa na impressão (os derivados vêm de enriquecerDados)
+const CAMPOS_TEXTO = [
+    { tag: '{nome_pessoa}', label: 'Nome do crachá' },
+    { tag: '{nome_completo}', label: 'Nome completo' },
+    { tag: '{primeiro_nome}', label: 'Primeiro nome' },
+    { tag: '{ultimo_nome}', label: 'Último nome' },
+    { tag: '{iniciais}', label: 'Iniciais' },
+    { tag: '{funcao}', label: 'Função' },
+    { tag: '{empresa}', label: 'Empresa' },
+    { tag: '{evento}', label: 'Evento' },
+    { tag: '{cpf}', label: 'CPF' },
+    { tag: '{cpf_parcial}', label: 'CPF parcial (LGPD)' },
+    { tag: '{pulseira}', label: 'Nº da pulseira' },
+    { tag: '{data}', label: 'Data da impressão' },
+    { tag: '{hora}', label: 'Hora da impressão' }
 ];
 
-const _CORES_GRADE = [
-    { label: 'Azul', hex: '#0080FF' },
-    { label: 'Magenta', hex: '#FF0077' },
-    { label: 'Branca', hex: cores.textoForte },
-    { label: 'Preta', hex: '#000000' }
-];
+const pesoNumerico = (fw) => {
+    if (fw === 'bold') return 700;
+    if (!fw || fw === 'normal') return 400;
+    return Number(fw) || 400;
+};
 
 const TIPO_ROTULO = {
     text: 'Texto', qrcode: 'QR Code', barcode: 'Cód. barras', foto: 'Foto',
@@ -184,6 +207,8 @@ const alcasDeRedimensionar = (cor, redondo) => {
     };
 };
 const ALCAS_SIMPLES = alcasDeRedimensionar(cores.primaria, false);
+// Classe nas alças: o arraste ignora o clique que começa numa alça (é redimensionar)
+const ALCAS_CLASSES = Object.fromEntries(['top', 'right', 'bottom', 'left', 'topRight', 'bottomRight', 'bottomLeft', 'topLeft'].map(k => [k, 'etq-alca']));
 const ALCAS_GRUPO = alcasDeRedimensionar(cores.sucesso, true);
 
 const PREFS_KEY = 'nzt_etiquetas_editor_prefs';
@@ -210,6 +235,70 @@ const idDoNo = (node) => {
     return classe ? classe.slice(7) : null;
 };
 
+/**
+ * Campo numérico em medida real (mm, pt, %, °). Aceita vírgula, só grava ao sair do campo, com Enter
+ * ou nas setinhas; enquanto digita não perde o foco nem "pula" o valor.
+ */
+const comVirgula = (v) => (v == null || v === '' ? '' : String(v).replace('.', ','));
+const CampoNumero = ({ rotulo, valor, unidade, passo = 0.1, min, max, onCommit, disabled }) => {
+    const [texto, setTexto] = useState(comVirgula(valor));
+    const [editando, setEditando] = useState(false);
+    useEffect(() => { if (!editando) setTexto(comVirgula(valor)); }, [valor, editando]);
+    const gravar = (bruto) => {
+        let v = lerNumero(bruto);
+        if (v === null) { setTexto(comVirgula(valor)); return; }
+        if (min != null) v = Math.max(min, v);
+        if (max != null) v = Math.min(max, v);
+        if (v !== valor) onCommit(v);
+        setTexto(comVirgula(v));
+    };
+    const passoDe = (e) => (e.shiftKey ? passo * 10 : passo);
+    return (
+        <TextField
+            label={rotulo}
+            size="small"
+            fullWidth
+            disabled={disabled}
+            value={texto}
+            onFocus={() => setEditando(true)}
+            onChange={(e) => setTexto(e.target.value)}
+            onBlur={(e) => { setEditando(false); gravar(e.target.value); }}
+            onKeyDown={(e) => {
+                if (e.key === 'Enter') { e.target.blur(); return; }
+                if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    const base = lerNumero(texto) ?? valor ?? 0;
+                    const prox = Math.round((base + (e.key === 'ArrowUp' ? 1 : -1) * passoDe(e)) * 100) / 100;
+                    setTexto(comVirgula(prox));
+                    gravar(prox);
+                }
+            }}
+            inputProps={{ inputMode: 'decimal', style: { fontVariantNumeric: 'tabular-nums' } }}
+            InputProps={unidade ? { endAdornment: <Typography component="span" sx={{ fontSize: '0.75rem', color: cores.textoSecundario, ml: 0.5 }}>{unidade}</Typography> } : undefined}
+        />
+    );
+};
+
+/** Miniatura do modelo, desenhada com o mesmo código da impressão (cabe em 140 × 140 px). */
+const MiniaturaModelo = ({ modelo, dados }) => {
+    const w = (Number(modelo.papel_config?.width) || 100) * ESCALA_EDITOR;
+    const h = (Number(modelo.papel_config?.height) || 150) * ESCALA_EDITOR;
+    const fator = Math.min(140 / w, 140 / h);
+    const html = useMemo(
+        () => `<div style="position:absolute;inset:0;${estiloFundoPapel(modelo.papel_config)}">${elementosHtml(modelo, dados, unidadePx(fator))}</div>`,
+        [modelo, dados, fator]
+    );
+    return (
+        <Box sx={{ height: 156, display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'rgba(127, 127, 127, 0.12)', borderRadius: '6px', mb: 1.5 }}>
+            <Box
+                aria-hidden
+                sx={{ position: 'relative', width: w * fator, height: h * fator, overflow: 'hidden', borderRadius: '3px', boxShadow: '0 1px 6px rgba(0,0,0,0.35)' }}
+                dangerouslySetInnerHTML={{ __html: html }}
+            />
+        </Box>
+    );
+};
+
 // UI Helpers
 const Secao = ({ children, sx }) => (
     <Typography
@@ -227,6 +316,8 @@ const BotaoFerramenta = ({ titulo, onClick, disabled, ativo, cor, children }) =>
                 size="small"
                 onClick={onClick}
                 disabled={disabled}
+                aria-label={titulo}
+                aria-pressed={ativo === undefined ? undefined : Boolean(ativo)}
                 sx={{
                     width: 34,
                     height: 34,
@@ -308,9 +399,12 @@ const ConfigEtiquetas = () => {
     // Preferências gráficas
     const prefs = useMemo(lerPrefs, []);
     const [showGrid, setShowGrid] = useState(prefs.showGrid ?? true);
-    const [gridSize, _setGridSize] = useState(prefs.gridSize ?? 10);
+    // Grade em milímetros reais (antes: 10 px = 3,33 mm). Preferência antiga em px é convertida.
+    const [gridMm, setGridMm] = useState(prefs.gridMm ?? (prefs.gridSize ? Math.max(0.5, Math.round(prefs.gridSize / PX_POR_MM)) : 1));
+    const gridSize = mmParaPx(gridMm);
+    const [encaixeAtivo, setEncaixeAtivo] = useState(prefs.encaixeAtivo ?? true);
     const [gridColor, _setGridColor] = useState(prefs.gridColor ?? '#0080FF');
-    const [gridIntensity, _setGridIntensity] = useState(prefs.gridIntensity ?? 0.6);
+    const [gridIntensity, _setGridIntensity] = useState(prefs.gridIntensity ?? 0.35);
     const [snapToGrid, setSnapToGrid] = useState(prefs.snapToGrid ?? false);
     const [showRulers, setShowRulers] = useState(prefs.showRulers ?? true);
     const [showGuides, setShowGuides] = useState(prefs.showGuides ?? true);
@@ -331,9 +425,67 @@ const ConfigEtiquetas = () => {
 
     useEffect(() => {
         localStorage.setItem(PREFS_KEY, JSON.stringify({
-            showGrid, gridSize, gridColor, gridIntensity, snapToGrid, showRulers, showGuides
+            showGrid, gridMm, gridColor, gridIntensity, snapToGrid, showRulers, showGuides, encaixeAtivo
         }));
-    }, [showGrid, gridSize, gridColor, gridIntensity, snapToGrid, showRulers, showGuides]);
+    }, [showGrid, gridMm, gridColor, gridIntensity, snapToGrid, showRulers, showGuides, encaixeAtivo]);
+
+    // ---------- Desfazer / refazer ----------
+    // Guarda "fotos" do layout (elementos + papel) quando a edição assenta (300 ms sem mudança, ou ao soltar o arraste).
+    const historicoRef = useRef({ passado: [], futuro: [], atual: null, aplicando: false });
+    const configRef = useRef(config);
+    const [versaoHistorico, setVersaoHistorico] = useState(0);
+    const [fimArraste, setFimArraste] = useState(0);
+    useEffect(() => { configRef.current = config; }, [config]);
+
+    const registrarFoto = useCallback(() => {
+        const h = historicoRef.current;
+        const foto = { elements: elementsRef.current, config: configRef.current };
+        if (!h.atual) { h.atual = foto; return; }
+        if (h.atual.elements === foto.elements && h.atual.config === foto.config) return;
+        h.passado.push(h.atual);
+        if (h.passado.length > 100) h.passado.shift();
+        h.futuro = [];
+        h.atual = foto;
+        setVersaoHistorico(v => v + 1);
+    }, []);
+
+    useEffect(() => {
+        const h = historicoRef.current;
+        if (h.aplicando) {
+            h.aplicando = false;
+            h.atual = { elements, config };
+            return undefined;
+        }
+        if (dragRef.current) return undefined; // arraste em andamento: grava ao soltar
+        const t = setTimeout(registrarFoto, 300);
+        return () => clearTimeout(t);
+    }, [elements, config, fimArraste, registrarFoto]);
+
+    const voltarPara = (foto) => {
+        historicoRef.current.aplicando = true;
+        setElements(foto.elements);
+        setConfig(foto.config);
+        setSelectedIds(ids => ids.filter(id => foto.elements.some(el => el.id === id)));
+        setVersaoHistorico(v => v + 1);
+    };
+    const desfazer = () => {
+        registrarFoto(); // edição ainda não gravada entra no histórico antes de voltar
+        const h = historicoRef.current;
+        if (!h.passado.length) return;
+        h.futuro.push(h.atual);
+        h.atual = h.passado.pop();
+        voltarPara(h.atual);
+    };
+    const refazer = () => {
+        const h = historicoRef.current;
+        if (!h.futuro.length) return;
+        h.passado.push(h.atual);
+        h.atual = h.futuro.pop();
+        voltarPara(h.atual);
+    };
+    void versaoHistorico;
+    const podeDesfazer = historicoRef.current.passado.length > 0 || (historicoRef.current.atual && historicoRef.current.atual.elements !== elements);
+    const podeRefazer = historicoRef.current.futuro.length > 0;
 
     useEffect(() => {
         if (!eventoId) return;
@@ -341,6 +493,8 @@ const ConfigEtiquetas = () => {
             try {
                 const response = await api.get('/config/etiquetas', { params: { evento_id: eventoId } });
                 const dados = response.data.data;
+                // O layout salvo é o ponto de partida do desfazer (não volta para o exemplo inicial)
+                historicoRef.current = { passado: [], futuro: [], atual: null, aplicando: true };
                 if (dados?.papel_config) setConfig(prev => ({ ...prev, ...dados.papel_config }));
                 if (Array.isArray(dados?.elementos)) setElements(normalizarCamadas(dados.elementos));
             } catch {
@@ -417,18 +571,37 @@ const ConfigEtiquetas = () => {
             fileElementInputRef.current?.click();
             return;
         }
-        const base = { id: Date.now().toString(), type, x: 20, y: 20, width: 150, height: 35, lockAspectRatio: false };
+        // Entra no canto de dentro da margem de segurança, com largura que cabe no papel
+        const m = mmParaPx(config.margem_mm ?? MARGEM_PADRAO_MM);
+        const base = { id: Date.now().toString(), type, x: m, y: m, width: Math.min(150, canvasWidth - m * 2), height: 35, lockAspectRatio: false };
         const porTipo = {
-            text: { content: '{nome_pessoa}', fontSize: 16, fontWeight: 'bold', color: '#000000', textAlign: 'left', autoAjuste: true },
+            text: { content: '{nome_pessoa}', fontSize: ptParaPx(14), fontWeight: 'bold', color: '#000000', textAlign: 'left', autoAjuste: true },
             qrcode: { content: '{qr_code}', width: 80, height: 80, lockAspectRatio: true, color: '#000000' },
             barcode: { content: '{pulseira}', width: 160, height: 55, exibirTexto: true, color: '#000000' },
             foto: { content: '{foto_url}', width: 80, height: 80, borderRadius: 8, borderColor: '#00D4FF', borderWidth: 2, lockAspectRatio: true },
             shape: { width: 200, height: 35, backgroundColor: '#00D4FF', semPreenchimento: false, forma: 'retangulo', borderColor: '#000000', borderWidth: 0, borderRadius: 4, opacity: 1 },
             circle: { width: 60, height: 60, backgroundColor: '#00FF88', semPreenchimento: false, forma: 'elipse', borderColor: '#000000', borderWidth: 0, opacity: 1, lockAspectRatio: true },
             line: { width: 200, height: 4, borderColor: '#000000', borderWidth: 2, opacity: 1 },
-            icone: { width: 40, height: 40, icone: 'estrela', color: cores.primaria, lockAspectRatio: true }
+            icone: { width: 40, height: 40, icone: 'estrela', color: '#000000', lockAspectRatio: true }
         };
         inserir({ ...base, ...(porTipo[type] || {}), ...extra });
+    };
+
+    // Blocos prontos, já no tamanho do papel e dentro da margem de segurança
+    const addPronto = (qual) => {
+        const m = mmParaPx(config.margem_mm ?? MARGEM_PADRAO_MM);
+        const largura = arred(canvasWidth - m * 2);
+        const textoCentro = { type: 'text', x: m, width: largura, textAlign: 'center', verticalAlign: 'middle', color: '#000000', autoAjuste: true };
+        const prontos = {
+            nome: { ...textoCentro, nome: 'Nome', content: '{nome_pessoa}', y: arred(canvasHeight * 0.45), height: mmParaPx(10), fontSize: ptParaPx(22), fontWeight: 'bold', textTransform: 'uppercase' },
+            funcao: { ...textoCentro, nome: 'Função', content: '{funcao}', y: arred(canvasHeight * 0.45 + mmParaPx(11)), height: mmParaPx(6), fontSize: ptParaPx(11), fontWeight: 600, textTransform: 'uppercase', color: '#374151' },
+            empresa: { ...textoCentro, nome: 'Empresa', content: '{empresa}', y: arred(canvasHeight * 0.45 + mmParaPx(18)), height: mmParaPx(5), fontSize: ptParaPx(9), color: '#374151' },
+            faixa: { type: 'shape', nome: 'Faixa do topo', forma: 'retangulo', x: 0, y: 0, width: canvasWidth, height: mmParaPx(14), backgroundColor: '#1E3A8A', borderWidth: 0 },
+            selo: { ...textoCentro, nome: 'Selo da função', content: '{funcao}', x: arred(canvasWidth * 0.15), width: arred(canvasWidth * 0.7), y: arred(canvasHeight - m - mmParaPx(9)), height: mmParaPx(8), fontSize: ptParaPx(11), fontWeight: 'bold', textTransform: 'uppercase', color: '#FFFFFF', backgroundColor: '#111827', borderRadius: mmParaPx(4) },
+            moldura: { type: 'shape', nome: 'Moldura', forma: 'retangulo', x: m, y: m, width: largura, height: arred(canvasHeight - m * 2), semPreenchimento: true, borderWidth: mmParaPx(0.5), borderColor: '#111827', borderRadius: mmParaPx(2) }
+        };
+        if (!prontos[qual]) return;
+        inserir({ id: Date.now().toString(), lockAspectRatio: false, ...prontos[qual] });
     };
 
     const handleUploadElementImage = async (e) => {
@@ -504,13 +677,15 @@ const ConfigEtiquetas = () => {
         setSelectedIds(prev => prev.filter(item => item !== id));
     };
 
-    const duplicarSelecionados = () => {
-        if (!selecionados.length) return;
+    // Cópias novas (duplicar e colar): ids e grupos próprios, 2 mm para baixo e para a direita, no topo
+    const inserirCopias = (lista) => {
         const base = Date.now();
         const mapaGrupo = {};
-        const topo = maiorZ(elements);
-        const novos = ordenarPorCamada(selecionados).map((el, i) => {
-            const copia = { ...el, id: `${base}_${i}`, x: el.x + 15, y: el.y + 15, zIndex: topo + 1 + i, locked: false };
+        const topo = maiorZ(elementsRef.current);
+        const desloc = mmParaPx(2);
+        const novos = ordenarPorCamada(lista).map((el, i) => {
+            const copia = { ...el, id: `${base}_${i}`, zIndex: topo + 1 + i, locked: false, papel: el.papel === 'arte' ? undefined : el.papel };
+            Object.assign(copia, dentroDoPapel({ ...copia, x: el.x + desloc, y: el.y + desloc }, canvasWidth, canvasHeight));
             if (el.groupId) {
                 mapaGrupo[el.groupId] = mapaGrupo[el.groupId] || `g_${base}_${i}`;
                 copia.groupId = mapaGrupo[el.groupId];
@@ -519,67 +694,44 @@ const ConfigEtiquetas = () => {
         });
         setElements(prev => [...prev, ...novos]);
         setSelectedIds(novos.map(n => n.id));
+        return novos;
     };
 
-    // Calcula linhas guias magnéticas para qualquer posição testada
-    const calcularGuiasAlinhamento = useCallback((alvo, todosElementos) => {
-        const cx = alvo.x + alvo.width / 2;
-        const cy = alvo.y + alvo.height / 2;
-        const t = 6;
-        let gv = null;
-        let gh = null;
+    const duplicarSelecionados = () => {
+        if (selecionados.length) inserirCopias(selecionados);
+    };
 
-        // Centro do canvas
-        if (Math.abs(cx - canvasWidth / 2) <= t) gv = canvasWidth / 2;
-        if (Math.abs(cy - canvasHeight / 2) <= t) gh = canvasHeight / 2;
+    // Copiar / colar (Ctrl+C, Ctrl+V, Ctrl+X): cada colagem desce mais 2 mm
+    const areaTransferenciaRef = useRef(null);
+    const copiarSelecionados = () => {
+        if (!selecionados.length) return;
+        areaTransferenciaRef.current = selecionados.map(el => ({ ...el }));
+        enqueueSnackbar(`${selecionados.length} copiado(s). Ctrl+V cola.`, { variant: 'info', autoHideDuration: 1200 });
+    };
+    const colar = () => {
+        if (!areaTransferenciaRef.current?.length) return;
+        const novos = inserirCopias(areaTransferenciaRef.current);
+        areaTransferenciaRef.current = novos.map(el => ({ ...el }));
+    };
+    const recortarSelecionados = () => {
+        if (!selecionados.length) return;
+        copiarSelecionados();
+        excluirSelecionados();
+    };
 
-        for (const o of todosElementos) {
-            if (o.id === alvo.id || o.oculto) continue;
-            const ocx = o.x + o.width / 2;
-            const ocy = o.y + o.height / 2;
-
-            if (Math.abs(cx - ocx) <= t) gv = ocx;
-            else if (Math.abs(alvo.x - o.x) <= t) gv = o.x;
-            else if (Math.abs(alvo.x + alvo.width - (o.x + o.width)) <= t) gv = o.x + o.width;
-            else if (Math.abs(alvo.x - (o.x + o.width)) <= t) gv = o.x + o.width;
-            else if (Math.abs(alvo.x + alvo.width - o.x) <= t) gv = o.x;
-
-            if (Math.abs(cy - ocy) <= t) gh = ocy;
-            else if (Math.abs(alvo.y - o.y) <= t) gh = o.y;
-            else if (Math.abs(alvo.y + alvo.height - (o.y + o.height)) <= t) gh = o.y + o.height;
-            else if (Math.abs(alvo.y - (o.y + o.height)) <= t) gh = o.y + o.height;
-            else if (Math.abs(alvo.y + alvo.height - o.y) <= t) gh = o.y;
-        }
-
-        return { vertical: gv, horizontal: gh };
-    }, [canvasWidth, canvasHeight]);
-
-    // Movimentação pelas setas do teclado: atualiza posição e ativa as linhas guias
-    const moverSelecionados = useCallback((dx, dy) => {
-        setElements(prev => {
-            const atualizados = prev.map(el => {
-                if (!selectedIds.includes(el.id) || el.locked) return el;
-                return {
-                    ...el,
-                    x: Math.round(Math.max(0, Math.min(canvasWidth - el.width, el.x + dx))),
-                    y: Math.round(Math.max(0, Math.min(canvasHeight - el.height, el.y + dy)))
-                };
-            });
-
-            // Se tiver um elemento ou grupo selecionado, calcula e exibe as guias
-            const selecionadoPrincipal = atualizados.find(el => selectedIds.includes(el.id) && !el.locked);
-            if (selecionadoPrincipal) {
-                const guias = calcularGuiasAlinhamento(selecionadoPrincipal, atualizados);
-                setSmartGuides(guias);
-                if (smartGuidesTimerRef.current) clearTimeout(smartGuidesTimerRef.current);
-                smartGuidesTimerRef.current = setTimeout(() => {
-                    setSmartGuides({ vertical: null, horizontal: null });
-                }, 1000);
-            }
-
-            return atualizados;
-        });
-    }, [selectedIds, canvasWidth, canvasHeight, calcularGuiasAlinhamento]);
+    // Setas do teclado: 0,1 mm (Shift: 1 mm). Mostra a guia quando uma borda ou centro coincide.
+    const moverSelecionados = (dx, dy) => {
+        const lista = elementsRef.current;
+        const ids = lista.filter(el => selectedIds.includes(el.id) && !el.locked).map(el => el.id);
+        const caixa = caixaDoGrupo(lista.filter(el => ids.includes(el.id)));
+        if (!caixa) return;
+        const nova = dentroDoPapel({ ...caixa, x: caixa.x + dx, y: caixa.y + dy }, canvasWidth, canvasHeight);
+        const ddx = arred(nova.x - caixa.x);
+        const ddy = arred(nova.y - caixa.y);
+        const r = encaixarCaixa(nova, linhasPara(ids, lista), 0.05);
+        mostrarGuias(r.guiaV, r.guiaH);
+        setElements(prev => prev.map(el => (ids.includes(el.id) ? { ...el, x: arred(el.x + ddx), y: arred(el.y + ddy) } : el)));
+    };
 
     const selecionarTodos = () => {
         setSelectedIds(elements.filter(el => !el.locked && !el.oculto).map(el => el.id));
@@ -599,6 +751,11 @@ const ConfigEtiquetas = () => {
     const reordenar = (acao, ids = selectedIds) => {
         if (!ids.length) return;
         setElements(prev => reordenarCamadas(prev, expandirGrupos(ids, prev), acao));
+    };
+
+    // Girar 90°: troca largura e altura em volta do centro (a impressão gira o conteúdo junto)
+    const girarSelecionados = (sentido) => {
+        atualizarSelecionados(el => (el.locked ? {} : dentroDoPapel({ ...el, ...girar90(el, sentido) }, canvasWidth, canvasHeight)));
     };
 
     const alternarTrava = () => {
@@ -660,7 +817,12 @@ const ConfigEtiquetas = () => {
         agrupar,
         reordenar,
         moverSelecionados,
-        selectedIds
+        selectedIds,
+        desfazer,
+        refazer,
+        copiarSelecionados,
+        colar,
+        recortarSelecionados
     };
 
     useEffect(() => {
@@ -671,9 +833,14 @@ const ConfigEtiquetas = () => {
             const tecla = e.key.toLowerCase();
             const act = actionsRef.current;
 
+            if (ctrl && tecla === 'z' && !e.shiftKey) { e.preventDefault(); act.desfazer(); return; }
+            if (ctrl && (tecla === 'y' || (tecla === 'z' && e.shiftKey))) { e.preventDefault(); act.refazer(); return; }
             if (ctrl && tecla === 'a') { e.preventDefault(); act.selecionarTodos(); return; }
+            if (ctrl && tecla === 'v') { e.preventDefault(); act.colar(); return; }
             if (e.key === 'Escape') { act.setSelectedIds([]); return; }
             if (!act.selectedIds?.length) return;
+            if (ctrl && tecla === 'c') { e.preventDefault(); act.copiarSelecionados(); return; }
+            if (ctrl && tecla === 'x') { e.preventDefault(); act.recortarSelecionados(); return; }
 
             if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); act.excluirSelecionados(); return; }
             if (ctrl && tecla === 'd') { e.preventDefault(); act.duplicarSelecionados(); return; }
@@ -684,7 +851,8 @@ const ConfigEtiquetas = () => {
             const setas = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
             if (setas[e.key]) {
                 e.preventDefault();
-                const passo = e.shiftKey ? 10 : 1;
+                // 0,1 mm por toque; Shift: 1 mm (medida real, não pixel)
+                const passo = mmParaPx(e.shiftKey ? 1 : 0.1);
                 act.moverSelecionados(setas[e.key][0] * passo, setas[e.key][1] * passo);
             }
         };
@@ -763,13 +931,30 @@ const ConfigEtiquetas = () => {
         if (id) setSelectedIds([id]);
     };
 
-    // Arraste com resposta imediata
-    const handleDragStart = (e, d, el) => {
+    // ---------- Arraste preciso ----------
+    // Só começa a mover depois de LIMIAR_ARRASTE_TELA px de tela (clique não desloca o elemento);
+    // encaixa nas guias DURANTE o movimento (não só ao soltar); grade em mm; Shift trava a direção;
+    // Alt solta o encaixe. A tolerância é em px de tela, igual em qualquer zoom.
+    const margemPx = mmParaPx(config.margem_mm ?? MARGEM_PADRAO_MM);
+    const tolerancia = TOLERANCIA_TELA / zoom;
+
+    const linhasPara = (idsMovendo, lista) => linhasDeEncaixe({
+        largura: canvasWidth,
+        altura: canvasHeight,
+        margem: margemPx,
+        outros: lista.filter(o => !idsMovendo.includes(o.id) && !o.oculto && o.papel !== 'arte')
+    });
+
+    const iniciarArraste = (e, el) => {
+        if (e.button !== 0 || el.locked) return;
+        if (e.target.closest?.('.etq-alca')) return; // alça de redimensionar: o Rnd cuida
+        e.stopPropagation();
+        e.preventDefault();
+
         const aditivo = e.shiftKey || e.ctrlKey || e.metaKey;
         const doGrupo = expandirGrupos([el.id], elements);
         let atual = selectedIds;
-        const interacao = { desmarcar: null, soEle: null, moveu: false };
-
+        const interacao = { desmarcar: null, soEle: null };
         if (aditivo) {
             if (selectedIds.includes(el.id)) interacao.desmarcar = doGrupo;
             else atual = [...new Set([...selectedIds, ...doGrupo])];
@@ -782,81 +967,87 @@ const ConfigEtiquetas = () => {
 
         const iniciais = {};
         elements.forEach(item => {
-            if (atual.includes(item.id) && !item.locked) {
-                iniciais[item.id] = { x: item.x, y: item.y, width: item.width, height: item.height };
-            }
+            if (atual.includes(item.id) && !item.locked) iniciais[item.id] = { x: item.x, y: item.y, width: item.width, height: item.height };
         });
+        const ids = Object.keys(iniciais);
         const caixa = caixaDoGrupo(Object.values(iniciais));
-        dragRef.current = { leaderId: el.id, startX: d.x, startY: d.y, iniciais, caixa, ...interacao };
-    };
+        if (!caixa) return;
+        const linhas = linhasPara(ids, elements);
+        const estado = { x0: e.clientX, y0: e.clientY, moveu: false, quadro: null, ultimo: null };
+        dragRef.current = estado;
 
-    const limitarDelta = (drag, dx, dy) => {
-        if (!drag.caixa) return [dx, dy];
-        const c = drag.caixa;
-        return [
-            Math.max(-c.x, Math.min(canvasWidth - c.x - c.width, dx)),
-            Math.max(-c.y, Math.min(canvasHeight - c.y - c.height, dy))
-        ];
-    };
-
-    const handleDrag = (_e, d, el) => {
-        const drag = dragRef.current;
-        if (!drag || drag.leaderId !== el.id) return;
-        const dx = d.x - drag.startX;
-        const dy = d.y - drag.startY;
-        if (Math.abs(dx) + Math.abs(dy) > 1) drag.moveu = true;
-
-        // Movimentação sincronizada de elementos agrupados usando transform nativa
-        const outrosIds = Object.keys(drag.iniciais).filter(id => id !== el.id);
-        if (outrosIds.length > 0) {
-            const [ldx, ldy] = limitarDelta(drag, dx, dy);
-            outrosIds.forEach(id => {
-                const domEl = document.querySelector(`.etq-id-${id}`);
-                if (domEl) {
-                    const orig = drag.iniciais[id];
-                    domEl.style.transform = `translate(${orig.x + ldx}px, ${orig.y + ldy}px)`;
-                }
-            });
-        }
-
-        // Calcula guias inteligentes em tempo real
-        const lider = drag.iniciais[el.id];
-        if (lider) {
-            const posAtual = { ...el, x: lider.x + dx, y: lider.y + dy };
-            const guias = calcularGuiasAlinhamento(posAtual, elements);
+        const aplicar = (ev) => {
+            estado.quadro = null;
+            let dx = (ev.clientX - estado.x0) / zoom;
+            let dy = (ev.clientY - estado.y0) / zoom;
+            const eixos = { x: true, y: true };
+            if (ev.shiftKey) {
+                if (Math.abs(dx) >= Math.abs(dy)) { dy = 0; eixos.y = false; } else { dx = 0; eixos.x = false; }
+            }
+            let nova = dentroDoPapel({ ...caixa, x: caixa.x + dx, y: caixa.y + dy }, canvasWidth, canvasHeight);
+            let guias = { vertical: null, horizontal: null };
+            if (!ev.altKey && (encaixeAtivo || snapToGrid)) {
+                const r = encaixarCaixa(nova, encaixeAtivo ? linhas : { v: [], h: [] }, tolerancia, { grade: snapToGrid ? gridSize : 0, eixos });
+                nova = dentroDoPapel({ ...nova, x: r.x, y: r.y }, canvasWidth, canvasHeight);
+                guias = { vertical: r.guiaV, horizontal: r.guiaH };
+            }
+            const ddx = arred(nova.x - caixa.x);
+            const ddy = arred(nova.y - caixa.y);
+            if (estado.ultimo && estado.ultimo[0] === ddx && estado.ultimo[1] === ddy) return;
+            estado.ultimo = [ddx, ddy];
             setSmartGuides(guias);
-        }
+            setElements(prev => prev.map(item => (iniciais[item.id]
+                ? { ...item, x: arred(iniciais[item.id].x + ddx), y: arred(iniciais[item.id].y + ddy) }
+                : item)));
+        };
+
+        const onMove = (ev) => {
+            if (!estado.moveu) {
+                if (Math.hypot(ev.clientX - estado.x0, ev.clientY - estado.y0) < LIMIAR_ARRASTE_TELA) return;
+                estado.moveu = true;
+            }
+            // Um passo por quadro de tela: arraste fluido mesmo com muitos elementos
+            estado.evento = ev;
+            if (!estado.quadro) estado.quadro = requestAnimationFrame(() => aplicar(estado.evento));
+        };
+
+        const onUp = () => {
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+            if (estado.quadro) { cancelAnimationFrame(estado.quadro); aplicar(estado.evento); }
+            dragRef.current = null;
+            setSmartGuides({ vertical: null, horizontal: null });
+            if (!estado.moveu) {
+                if (interacao.desmarcar) setSelectedIds(prev => prev.filter(id => !interacao.desmarcar.includes(id)));
+                else if (interacao.soEle) setSelectedIds(interacao.soEle);
+                return;
+            }
+            setFimArraste(v => v + 1); // grava no histórico
+        };
+
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
     };
 
-    const handleDragStop = (_e, d, _el) => {
+    // Redimensionar: guias aparecem enquanto puxa; ao soltar, a borda puxada encaixa na guia ou na grade
+    const redimensionarAoVivo = (el, dir, ref, pos) => {
+        if (!encaixeAtivo) return;
+        const caixa = { x: pos.x, y: pos.y, width: parseFloat(ref.style.width), height: parseFloat(ref.style.height) };
+        const r = encaixarBordas(caixa, dir, linhasPara([el.id], elementsRef.current), tolerancia, { proporcao: el.lockAspectRatio ? el.height / el.width : null });
+        setSmartGuides({ vertical: r.guiaV, horizontal: r.guiaH });
+    };
+
+    const terminarRedimensionar = (el, dir, ref, pos, ev) => {
         setSmartGuides({ vertical: null, horizontal: null });
-        const drag = dragRef.current;
-        dragRef.current = null;
-        if (!drag) return;
-
-        if (!drag.moveu) {
-            if (drag.desmarcar) setSelectedIds(prev => prev.filter(id => !drag.desmarcar.includes(id)));
-            else if (drag.soEle) setSelectedIds(drag.soEle);
-            return;
+        let caixa = { x: pos.x, y: pos.y, width: parseFloat(ref.style.width), height: parseFloat(ref.style.height) };
+        if (!ev?.altKey && (encaixeAtivo || snapToGrid)) {
+            const r = encaixarBordas(caixa, dir, encaixeAtivo ? linhasPara([el.id], elementsRef.current) : { v: [], h: [] }, tolerancia, {
+                grade: snapToGrid ? gridSize : 0,
+                proporcao: el.lockAspectRatio ? el.height / el.width : null
+            });
+            caixa = { x: r.x, y: r.y, width: r.width, height: r.height };
         }
-
-        let lx = d.x;
-        let ly = d.y;
-        if (snapToGrid) {
-            lx = Math.round(lx / gridSize) * gridSize;
-            ly = Math.round(ly / gridSize) * gridSize;
-        }
-        const [dx, dy] = limitarDelta(drag, lx - drag.startX, ly - drag.startY);
-
-        // Limpa transforms inline de outros elementos agrupados
-        Object.keys(drag.iniciais).forEach(id => {
-            const domEl = document.querySelector(`.etq-id-${id}`);
-            if (domEl) domEl.style.transform = '';
-        });
-
-        setElements(prev => prev.map(item => (drag.iniciais[item.id]
-            ? { ...item, x: Math.round(drag.iniciais[item.id].x + dx), y: Math.round(drag.iniciais[item.id].y + dy) }
-            : item)));
+        updateElement(el.id, { x: arred(caixa.x), y: arred(caixa.y), width: arred(caixa.width), height: arred(caixa.height) });
     };
 
     const handleGrupoResizeStart = () => {
@@ -902,7 +1093,7 @@ const ConfigEtiquetas = () => {
         setElements(normalizarCamadas(modelo.elementos));
         setSelectedIds([]);
         setModalModelosAberto(false);
-        enqueueSnackbar(`Modelo "${modelo.nome}" carregado com sucesso!`, { variant: 'success' });
+        enqueueSnackbar(`Modelo "${modelo.nome}" aplicado. Ctrl+Z volta ao layout anterior.`, { variant: 'success' });
     };
 
     const handleSalvarComoModelo = () => {
@@ -925,24 +1116,21 @@ const ConfigEtiquetas = () => {
         enqueueSnackbar('Modelo personalizado removido.', { variant: 'info' });
     };
 
-    const CampoMm = ({ rotulo, campo, el }) => (
-        <TextField
-            label={rotulo}
-            type="number"
-            size="small"
-            fullWidth
-            inputProps={{ step: 0.5, min: 0 }}
-            value={Math.round((el[campo] / ESCALA) * 10) / 10}
-            onChange={(e) => {
-                const v = parseFloat(e.target.value);
-                if (Number.isNaN(v)) return;
-                const px = Math.round(v * ESCALA);
-                const extra = {};
-                if (el.lockAspectRatio && campo === 'width' && el.width) extra.height = Math.round(px * (el.height / el.width));
-                if (el.lockAspectRatio && campo === 'height' && el.height) extra.width = Math.round(px * (el.width / el.height));
-                updateElement(el.id, { [campo]: Math.max(campo === 'x' || campo === 'y' ? 0 : 2, px), ...extra });
-            }}
-        />
+    // Posição e tamanho em mm reais (o layout continua em px do editor por baixo)
+    const gravarMedida = (el, campo, mm) => {
+        const px = mmParaPx(mm);
+        const extra = {};
+        if (el.lockAspectRatio && campo === 'width' && el.width) extra.height = arred(px * (el.height / el.width));
+        if (el.lockAspectRatio && campo === 'height' && el.height) extra.width = arred(px * (el.width / el.height));
+        updateElement(el.id, { [campo]: Math.max(campo === 'x' || campo === 'y' ? 0 : mmParaPx(0.5), px), ...extra });
+    };
+    // Funções (não componentes): o CampoNumero devolvido é estável e não perde o foco ao digitar
+    const campoMm = ({ rotulo, campo, el }) => (
+        <CampoNumero rotulo={rotulo} unidade="mm" valor={pxParaMm(el[campo])} passo={0.1} min={campo === 'x' || campo === 'y' ? 0 : 0.5} onCommit={(mm) => gravarMedida(el, campo, mm)} />
+    );
+    // Espessuras e cantos em mm (guardados em px do editor)
+    const campoEspessura = ({ rotulo, el, campo, padrao = 0, passo = 0.1 }) => (
+        <CampoNumero rotulo={rotulo} unidade="mm" valor={pxParaMm(el[campo] ?? padrao)} passo={passo} min={0} onCommit={(mm) => updateElement(el.id, { [campo]: mmParaPx(mm) })} />
     );
 
     const Paleta = ({ onEscolher }) => (
@@ -1094,11 +1282,24 @@ const ConfigEtiquetas = () => {
                     <Box>
                         <Secao sx={{ mb: 1 }}>Posição e tamanho (mm)</Secao>
                         <Grid container spacing={1}>
-                            <Grid item xs={6}><CampoMm rotulo="X" campo="x" el={el} /></Grid>
-                            <Grid item xs={6}><CampoMm rotulo="Y" campo="y" el={el} /></Grid>
-                            <Grid item xs={6}><CampoMm rotulo="Largura" campo="width" el={el} /></Grid>
-                            <Grid item xs={6}><CampoMm rotulo="Altura" campo="height" el={el} /></Grid>
+                            <Grid item xs={6}>{campoMm({ rotulo: 'X', campo: 'x', el })}</Grid>
+                            <Grid item xs={6}>{campoMm({ rotulo: 'Y', campo: 'y', el })}</Grid>
+                            <Grid item xs={6}>{campoMm({ rotulo: 'Largura', campo: 'width', el })}</Grid>
+                            <Grid item xs={6}>{campoMm({ rotulo: 'Altura', campo: 'height', el })}</Grid>
                         </Grid>
+                    </Box>
+
+                    <Box>
+                        <Secao sx={{ mb: 1 }}>Girar e transparência</Secao>
+                        <Stack direction="row" spacing={1} alignItems="center">
+                            <BotaoFerramenta titulo="Girar 90° para a esquerda" onClick={() => girarSelecionados(-1)} disabled={el.locked}><GirarEsquerdaIcon fontSize="small" /></BotaoFerramenta>
+                            <BotaoFerramenta titulo="Girar 90° para a direita" onClick={() => girarSelecionados(1)} disabled={el.locked}><GirarDireitaIcon fontSize="small" /></BotaoFerramenta>
+                            <Typography sx={{ fontSize: '0.8125rem', color: cores.textoSecundario, minWidth: 34 }}>{Number(el.rotacao) || 0}°</Typography>
+                            <Box sx={{ flex: 1 }} />
+                            <Box sx={{ width: 120 }}>
+                                <CampoNumero rotulo="Opacidade" unidade="%" valor={Math.round((el.opacity ?? 1) * 100)} passo={5} min={5} max={100} onCommit={(v) => updateElement(el.id, { opacity: v / 100 })} />
+                            </Box>
+                        </Stack>
                     </Box>
 
                     <Stack spacing={1.25} sx={{ p: 1.25, borderRadius: '8px', bgcolor: 'rgba(0,0,0,0.25)', border: `1px solid ${cores.borda}` }}>
@@ -1152,11 +1353,24 @@ const ConfigEtiquetas = () => {
                             <Secao>Borda / Contorno</Secao>
                             <Grid container spacing={1}>
                                 <Grid item xs={6}>
-                                    <TextField label="Espessura (px)" type="number" fullWidth size="small" value={el.borderWidth ?? (el.semPreenchimento ? 2 : 0)} onChange={e => updateElement(el.id, { borderWidth: Number(e.target.value) })} />
+                                    {campoEspessura({ rotulo: 'Espessura', el, campo: 'borderWidth', padrao: el.semPreenchimento ? 2 : 0 })}
                                 </Grid>
                                 <Grid item xs={6}>
                                     <TextField label="Cor da borda" type="color" fullWidth size="small" value={el.borderColor || '#000000'} onChange={e => updateElement(el.id, { borderColor: e.target.value })} />
                                 </Grid>
+                                <Grid item xs={6}>
+                                    <FormControl fullWidth size="small">
+                                        <InputLabel id="traco-forma">Traço</InputLabel>
+                                        <Select labelId="traco-forma" label="Traço" value={el.strokeStyle || 'solid'} onChange={e => updateElement(el.id, { strokeStyle: e.target.value })}>
+                                            <MenuItem value="solid">Contínuo</MenuItem>
+                                            <MenuItem value="dashed">Tracejado</MenuItem>
+                                            <MenuItem value="dotted">Pontilhado</MenuItem>
+                                        </Select>
+                                    </FormControl>
+                                </Grid>
+                                {(el.forma || 'retangulo') === 'retangulo' && el.type !== 'circle' && (
+                                    <Grid item xs={6}>{campoEspessura({ rotulo: 'Cantos', el, campo: 'borderRadius', passo: 0.5 })}</Grid>
+                                )}
                             </Grid>
                             <Paleta onEscolher={hex => updateElement(el.id, { borderColor: hex })} />
                         </Stack>
@@ -1164,57 +1378,60 @@ const ConfigEtiquetas = () => {
 
                     {el.type === 'text' && (
                         <Stack spacing={1.5} useFlexGap>
-                            <Secao>Conteúdo do Texto</Secao>
-                            <TextField label="Texto ou Marcador" fullWidth size="small" value={el.content} onChange={e => updateElement(el.id, { content: e.target.value })} />
-                            
-                            <Secao>Campos dinâmicos do participante</Secao>
+                            <Secao>Conteúdo do texto</Secao>
+                            <TextField
+                                label="Texto ou campo"
+                                fullWidth
+                                size="small"
+                                multiline
+                                minRows={1}
+                                maxRows={4}
+                                value={el.content}
+                                onChange={e => updateElement(el.id, { content: e.target.value })}
+                                helperText="Enter quebra a linha. Campos entre chaves trocam pelo dado da pessoa."
+                            />
+
+                            <Secao>Campos do participante</Secao>
+                            <Typography sx={{ fontSize: '0.75rem', color: cores.textoSecundario, mt: -1 }}>Clique troca o texto; Ctrl + clique acrescenta ao que já está.</Typography>
                             <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-                                {[
-                                    { tag: '{nome_pessoa}', label: 'Nome Credencial' },
-                                    { tag: '{nome_completo}', label: 'Nome Completo' },
-                                    { tag: '{primeiro_nome}', label: 'Primeiro Nome' },
-                                    { tag: '{funcao}', label: 'Cargo / Função' },
-                                    { tag: '{empresa}', label: 'Empresa' },
-                                    { tag: '{cpf}', label: 'CPF' },
-                                    { tag: '{cpf_parcial}', label: 'CPF LGPD' },
-                                    { tag: '{pulseira}', label: 'Nº Pulseira' },
-                                    { tag: '{evento}', label: 'Evento' },
-                                    { tag: '{data}', label: 'Data Hoje' }
-                                ].map(item => (
+                                {CAMPOS_TEXTO.map(item => (
                                     <Chip
                                         key={item.tag}
                                         label={item.label}
                                         size="small"
-                                        onClick={() => updateElement(el.id, { content: item.tag })}
-                                        sx={{ fontSize: '0.75rem', bgcolor: tom(cores.primaria, 0.08), color: cores.primaria, cursor: 'pointer', border: '1px solid rgba(0, 212, 255, 0.25)' }}
+                                        onClick={(e) => updateElement(el.id, { content: (e.ctrlKey || e.metaKey) && el.content ? `${el.content} ${item.tag}` : item.tag })}
+                                        sx={{ fontSize: '0.75rem', bgcolor: tom(cores.primaria, 0.08), color: cores.primaria, cursor: 'pointer', border: `1px solid ${tom(cores.primaria, 0.25)}` }}
                                     />
                                 ))}
                             </Stack>
 
+                            <Secao>Letra</Secao>
                             <FormControl fullWidth size="small">
-                                <InputLabel id="fonte-label">Tipografia</InputLabel>
-                                <Select labelId="fonte-label" label="Tipografia" value={el.fontFamily || 'arial'} onChange={e => updateElement(el.id, { fontFamily: e.target.value })}>
+                                <InputLabel id="fonte-label">Fonte</InputLabel>
+                                <Select labelId="fonte-label" label="Fonte" value={el.fontFamily || 'arial'} onChange={e => updateElement(el.id, { fontFamily: e.target.value })}>
                                     {FONTES.map(f => <MenuItem key={f.valor} value={f.valor}>{f.rotulo}</MenuItem>)}
                                 </Select>
                             </FormControl>
-
                             <Grid container spacing={1}>
                                 <Grid item xs={6}>
-                                    <TextField label="Tamanho" type="number" fullWidth size="small" value={el.fontSize || 14} onChange={e => updateElement(el.id, { fontSize: Number(e.target.value) })} />
+                                    <CampoNumero rotulo="Tamanho" unidade="pt" valor={pxParaPt(el.fontSize || 14)} passo={0.5} min={3} max={200} onCommit={(pt) => updateElement(el.id, { fontSize: ptParaPx(pt) })} />
                                 </Grid>
                                 <Grid item xs={6}>
                                     <FormControl fullWidth size="small">
                                         <InputLabel id="weight-label">Peso</InputLabel>
-                                        <Select labelId="weight-label" label="Peso" value={el.fontWeight || 'normal'} onChange={e => updateElement(el.id, { fontWeight: e.target.value })}>
-                                            <MenuItem value="normal">Normal</MenuItem>
-                                            <MenuItem value="bold">Negrito</MenuItem>
+                                        <Select labelId="weight-label" label="Peso" value={pesoNumerico(el.fontWeight)} onChange={e => updateElement(el.id, { fontWeight: e.target.value === 700 ? 'bold' : (e.target.value === 400 ? 'normal' : e.target.value) })}>
+                                            <MenuItem value={400}>Normal</MenuItem>
+                                            <MenuItem value={500}>Médio</MenuItem>
+                                            <MenuItem value={600}>Seminegrito</MenuItem>
+                                            <MenuItem value={700}>Negrito</MenuItem>
+                                            <MenuItem value={800}>Extranegrito</MenuItem>
                                         </Select>
                                     </FormControl>
                                 </Grid>
                                 <Grid item xs={6}>
                                     <FormControl fullWidth size="small">
-                                        <InputLabel id="align-label">Alinhar</InputLabel>
-                                        <Select labelId="align-label" label="Alinhar" value={el.textAlign || 'left'} onChange={e => updateElement(el.id, { textAlign: e.target.value })}>
+                                        <InputLabel id="align-label">Horizontal</InputLabel>
+                                        <Select labelId="align-label" label="Horizontal" value={el.textAlign || 'left'} onChange={e => updateElement(el.id, { textAlign: e.target.value })}>
                                             <MenuItem value="left">Esquerda</MenuItem>
                                             <MenuItem value="center">Centro</MenuItem>
                                             <MenuItem value="right">Direita</MenuItem>
@@ -1222,17 +1439,103 @@ const ConfigEtiquetas = () => {
                                     </FormControl>
                                 </Grid>
                                 <Grid item xs={6}>
-                                    <TextField label="Cor" type="color" fullWidth size="small" value={el.color || '#000000'} onChange={e => updateElement(el.id, { color: e.target.value })} />
+                                    <FormControl fullWidth size="small">
+                                        <InputLabel id="valign-label">Vertical</InputLabel>
+                                        <Select labelId="valign-label" label="Vertical" value={el.verticalAlign || 'top'} onChange={e => updateElement(el.id, { verticalAlign: e.target.value })}>
+                                            <MenuItem value="top">Topo</MenuItem>
+                                            <MenuItem value="middle">Meio</MenuItem>
+                                            <MenuItem value="bottom">Base</MenuItem>
+                                        </Select>
+                                    </FormControl>
                                 </Grid>
                             </Grid>
+                            <Stack direction="row" spacing={0.75}>
+                                {[
+                                    ['Maiúsculas', el.textTransform === 'uppercase', () => updateElement(el.id, { textTransform: el.textTransform === 'uppercase' ? 'none' : 'uppercase' })],
+                                    ['Itálico', Boolean(el.italic), () => updateElement(el.id, { italic: !el.italic })],
+                                    ['Sublinhado', Boolean(el.sublinhado), () => updateElement(el.id, { sublinhado: !el.sublinhado })]
+                                ].map(([rotulo, ativo, acao]) => (
+                                    <Chip key={rotulo} label={rotulo} size="small" onClick={acao} variant={ativo ? 'filled' : 'outlined'}
+                                        sx={{ fontSize: '0.75rem', ...(ativo ? { bgcolor: tom(cores.primaria, 0.18), color: cores.primaria } : {}) }} />
+                                ))}
+                            </Stack>
+                            <TextField label="Cor da letra" type="color" fullWidth size="small" value={el.color || '#000000'} onChange={e => updateElement(el.id, { color: e.target.value })} />
+                            <Paleta onEscolher={hex => updateElement(el.id, { color: hex })} />
 
+                            <Secao>Espaçamento</Secao>
+                            <Grid container spacing={1}>
+                                <Grid item xs={4}>
+                                    <CampoNumero rotulo="Entrelinha" unidade="×" valor={Number(el.lineHeight) || 1.15} passo={0.05} min={0.6} max={3} onCommit={(v) => updateElement(el.id, { lineHeight: v })} />
+                                </Grid>
+                                <Grid item xs={4}>
+                                    <CampoNumero rotulo="Entre letras" unidade="mm" valor={pxParaMm(el.letterSpacing || 0)} passo={0.1} min={-1} max={10} onCommit={(mm) => updateElement(el.id, { letterSpacing: mmParaPx(mm) })} />
+                                </Grid>
+                                <Grid item xs={4}>{campoEspessura({ rotulo: 'Recuo', el, campo: 'padding', passo: 0.5 })}</Grid>
+                            </Grid>
                             <SwitchLinha
                                 checked={Boolean(el.autoAjuste)}
                                 onChange={v => updateElement(el.id, { autoAjuste: v })}
-                                rotulo="Auto-ajuste de fonte"
-                                ajuda="Diminui a letra automaticamente se o nome for grande demais para a caixa"
+                                rotulo="Reduzir para caber"
+                                ajuda="Nome comprido diminui a letra até caber na caixa (uma linha)"
                             />
-                            <Paleta onEscolher={hex => updateElement(el.id, { color: hex })} />
+
+                            <Secao>Fundo e borda do texto</Secao>
+                            <SwitchLinha
+                                checked={Boolean(el.backgroundColor) && el.backgroundColor !== 'transparent'}
+                                onChange={v => updateElement(el.id, { backgroundColor: v ? '#000000' : 'transparent', ...(v && (!el.color || el.color === '#000000') ? { color: '#FFFFFF' } : {}) })}
+                                rotulo="Fundo colorido"
+                                ajuda="Tarja atrás do texto (ex.: função em branco sobre faixa)"
+                            />
+                            {Boolean(el.backgroundColor) && el.backgroundColor !== 'transparent' && (
+                                <>
+                                    <TextField label="Cor do fundo" type="color" fullWidth size="small" value={el.backgroundColor} onChange={e => updateElement(el.id, { backgroundColor: e.target.value })} />
+                                    <Paleta onEscolher={hex => updateElement(el.id, { backgroundColor: hex })} />
+                                </>
+                            )}
+                            <Grid container spacing={1}>
+                                <Grid item xs={4}>{campoEspessura({ rotulo: 'Borda', el, campo: 'borderWidth' })}</Grid>
+                                <Grid item xs={4}>
+                                    <TextField label="Cor" type="color" fullWidth size="small" value={el.borderColor || '#000000'} onChange={e => updateElement(el.id, { borderColor: e.target.value })} />
+                                </Grid>
+                                <Grid item xs={4}>{campoEspessura({ rotulo: 'Cantos', el, campo: 'borderRadius', passo: 0.5 })}</Grid>
+                            </Grid>
+                        </Stack>
+                    )}
+
+                    {el.type === 'line' && (
+                        <Stack spacing={1.25} useFlexGap>
+                            <Secao>Linha</Secao>
+                            <Grid container spacing={1}>
+                                <Grid item xs={6}>{campoEspessura({ rotulo: 'Espessura', el, campo: 'borderWidth', padrao: 2 })}</Grid>
+                                <Grid item xs={6}>
+                                    <FormControl fullWidth size="small">
+                                        <InputLabel id="traco-linha">Traço</InputLabel>
+                                        <Select labelId="traco-linha" label="Traço" value={el.strokeStyle || 'solid'} onChange={e => updateElement(el.id, { strokeStyle: e.target.value })}>
+                                            <MenuItem value="solid">Contínuo</MenuItem>
+                                            <MenuItem value="dashed">Tracejado</MenuItem>
+                                            <MenuItem value="dotted">Pontilhado</MenuItem>
+                                        </Select>
+                                    </FormControl>
+                                </Grid>
+                            </Grid>
+                            <TextField label="Cor da linha" type="color" fullWidth size="small" value={el.borderColor || '#000000'} onChange={e => updateElement(el.id, { borderColor: e.target.value })} />
+                            <Paleta onEscolher={hex => updateElement(el.id, { borderColor: hex })} />
+                            <Typography sx={{ fontSize: '0.75rem', color: cores.textoSecundario }}>Mais alta que larga vira linha vertical. Gire 90° para trocar.</Typography>
+                        </Stack>
+                    )}
+
+                    {el.type === 'image' && el.papel !== 'arte' && (
+                        <Stack spacing={1.25} useFlexGap>
+                            <Secao>Imagem</Secao>
+                            <FormControl fullWidth size="small">
+                                <InputLabel id="encaixe-img">Encaixe na caixa</InputLabel>
+                                <Select labelId="encaixe-img" label="Encaixe na caixa" value={el.objectFit || 'contain'} onChange={e => updateElement(el.id, { objectFit: e.target.value })}>
+                                    <MenuItem value="contain">Inteira (sem cortar)</MenuItem>
+                                    <MenuItem value="cover">Preencher (corta as sobras)</MenuItem>
+                                    <MenuItem value="fill">Esticar</MenuItem>
+                                </Select>
+                            </FormControl>
+                            {campoEspessura({ rotulo: 'Cantos', el, campo: 'borderRadius', passo: 0.5 })}
                         </Stack>
                     )}
 
@@ -1245,28 +1548,37 @@ const ConfigEtiquetas = () => {
                                 rotulo="Foto Circular / Redonda"
                                 ajuda="Aplica máscara de corte redonda perfeita"
                             />
-                            {!el.circular && (
-                                <TextField label="Cantos arredondados (px)" type="number" fullWidth size="small" value={el.borderRadius || 0} onChange={e => updateElement(el.id, { borderRadius: Number(e.target.value) })} />
-                            )}
+                            {!el.circular && campoEspessura({ rotulo: 'Cantos arredondados', el, campo: 'borderRadius', passo: 0.5 })}
                             <Grid container spacing={1}>
+                                <Grid item xs={6}>{campoEspessura({ rotulo: 'Borda', el, campo: 'borderWidth', padrao: 1 })}</Grid>
                                 <Grid item xs={6}>
-                                    <TextField label="Borda (px)" type="number" fullWidth size="small" value={el.borderWidth ?? 1} onChange={e => updateElement(el.id, { borderWidth: Number(e.target.value) })} />
-                                </Grid>
-                                <Grid item xs={6}>
-                                    <TextField label="Cor" type="color" fullWidth size="small" value={el.borderColor || cores.primaria} onChange={e => updateElement(el.id, { borderColor: e.target.value })} />
+                                    <TextField label="Cor da borda" type="color" fullWidth size="small" value={el.borderColor || '#000000'} onChange={e => updateElement(el.id, { borderColor: e.target.value })} />
                                 </Grid>
                             </Grid>
+                            <FormControl fullWidth size="small">
+                                <InputLabel id="encaixe-foto">Enquadramento</InputLabel>
+                                <Select labelId="encaixe-foto" label="Enquadramento" value={el.objectFit || 'cover'} onChange={e => updateElement(el.id, { objectFit: e.target.value })}>
+                                    <MenuItem value="cover">Preencher (corta as sobras)</MenuItem>
+                                    <MenuItem value="contain">Foto inteira</MenuItem>
+                                </Select>
+                            </FormControl>
                         </Stack>
                     )}
 
                     {el.type === 'qrcode' && (
-                        <TextField label="Conteúdo do QR Code" fullWidth size="small" value={el.content} onChange={e => updateElement(el.id, { content: e.target.value })} helperText="Tags: {qr_code}, {cpf} ou texto fixo" />
+                        <Stack spacing={1.25}>
+                            <TextField label="Conteúdo do QR Code" fullWidth size="small" value={el.content} onChange={e => updateElement(el.id, { content: e.target.value })} helperText="{qr_code} é o código de acesso da pessoa (o que a portaria lê)" />
+                            <TextField label="Cor" type="color" fullWidth size="small" value={el.color || '#000000'} onChange={e => updateElement(el.id, { color: e.target.value })} />
+                            <Typography sx={{ fontSize: '0.75rem', color: cores.textoSecundario }}>Para ler bem: no mínimo 15 × 15 mm e cor escura sobre fundo claro.</Typography>
+                        </Stack>
                     )}
 
                     {el.type === 'barcode' && (
                         <Stack spacing={1}>
                             <TextField label="Conteúdo do código de barras" fullWidth size="small" value={el.content} onChange={e => updateElement(el.id, { content: e.target.value })} helperText="Tags: {pulseira}, {cpf} ou número" />
                             <SwitchLinha checked={el.exibirTexto !== false} onChange={v => updateElement(el.id, { exibirTexto: v })} rotulo="Número legível abaixo das barras" />
+                            <TextField label="Cor" type="color" fullWidth size="small" value={el.color || '#000000'} onChange={e => updateElement(el.id, { color: e.target.value })} />
+                            <Typography sx={{ fontSize: '0.75rem', color: cores.textoSecundario }}>Para ler bem: no mínimo 35 mm de largura e barras pretas.</Typography>
                         </Stack>
                     )}
 
@@ -1279,7 +1591,7 @@ const ConfigEtiquetas = () => {
                                     {Object.entries(ICONES).map(([k, v]) => <MenuItem key={k} value={k}>{v.rotulo}</MenuItem>)}
                                 </Select>
                             </FormControl>
-                            <TextField label="Cor do Ícone" type="color" fullWidth size="small" value={el.color || cores.primaria} onChange={e => updateElement(el.id, { color: e.target.value })} />
+                            <TextField label="Cor do Ícone" type="color" fullWidth size="small" value={el.color || '#000000'} onChange={e => updateElement(el.id, { color: e.target.value })} />
                             <Paleta onEscolher={hex => updateElement(el.id, { color: hex })} />
                         </Stack>
                     )}
@@ -1305,11 +1617,16 @@ const ConfigEtiquetas = () => {
                     </Stack>
                     {[
                         ['Arrastar no vazio', 'seleção em área'],
-                        ['Setas do teclado', 'ajuste fino de 1px com guias'],
-                        ['Shift + Setas', 'ajuste de 10px com guias'],
-                        ['Delete / Backspace', 'excluir selecionados'],
+                        ['Shift + arrastar', 'só na horizontal ou vertical'],
+                        ['Alt + arrastar', 'sem encaixe (livre)'],
+                        ['Setas', 'move 0,1 mm'],
+                        ['Shift + setas', 'move 1 mm'],
+                        ['Ctrl + Z / Ctrl + Y', 'desfazer / refazer'],
+                        ['Ctrl + C / V / X', 'copiar / colar / recortar'],
                         ['Ctrl + D', 'duplicar'],
-                        ['Ctrl + G', 'agrupar / desagrupar']
+                        ['Ctrl + G', 'agrupar (Shift: desagrupar)'],
+                        ['Delete', 'excluir selecionados'],
+                        ['Ctrl + roda do mouse', 'zoom']
                     ].map(([tecla, acao]) => (
                         <Box key={tecla} sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, py: 0.35 }}>
                             <Typography sx={{ fontSize: '0.75rem', color: cores.texto, fontWeight: 600 }}>{tecla}</Typography>
@@ -1325,7 +1642,8 @@ const ConfigEtiquetas = () => {
         const n = parseInt(gridColor.replace('#', ''), 16);
         return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${Math.min(1, alfa)})`;
     };
-    const passoMaior = gridSize * 5;
+    // Linha forte a cada 10 mm (ou 2 passos, em grades de 5 mm ou mais)
+    const passoMaior = gridMm >= 5 ? gridSize * 2 : mmParaPx(10);
     const alturaPainel = { lg: 'calc(100vh - 230px)' };
     const isMulti = selecionados.length > 1;
 
@@ -1335,7 +1653,7 @@ const ConfigEtiquetas = () => {
         <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, maxWidth: 1600, mx: 'auto', width: '100%' }}>
             <PageHeader
                 title="Etiquetas e crachás"
-                subtitle="Editor profissional estilo gráfica: movimentação suave e imediata, réguas, guias e biblioteca de modelos."
+                subtitle="Medidas reais em milímetros e pontos. O que aparece aqui é o que sai na impressora."
                 breadcrumbs={[{ text: 'Configurações' }, { text: 'Credenciais físicas' }, { text: 'Etiquetas e crachás' }]}
                 action={
                     <Stack
@@ -1430,10 +1748,16 @@ const ConfigEtiquetas = () => {
                                     </FormControl>
                                     <Grid container spacing={1.5}>
                                         <Grid item xs={6}>
-                                            <TextField label="Largura (mm)" type="number" fullWidth size="small" value={config.width} onChange={(e) => handleChangeConfig('width', Number(e.target.value))} />
+                                            <CampoNumero rotulo="Largura" unidade="mm" valor={Number(config.width) || 100} passo={1} min={20} max={300} onCommit={(v) => setConfig(prev => ({ ...prev, width: v, layout: 'custom' }))} />
                                         </Grid>
                                         <Grid item xs={6}>
-                                            <TextField label="Altura (mm)" type="number" fullWidth size="small" value={config.height} onChange={(e) => handleChangeConfig('height', Number(e.target.value))} />
+                                            <CampoNumero rotulo="Altura" unidade="mm" valor={Number(config.height) || 150} passo={1} min={20} max={300} onCommit={(v) => setConfig(prev => ({ ...prev, height: v, layout: 'custom' }))} />
+                                        </Grid>
+                                        <Grid item xs={12}>
+                                            <CampoNumero rotulo="Margem de segurança" unidade="mm" valor={config.margem_mm ?? MARGEM_PADRAO_MM} passo={0.5} min={0} max={20} onCommit={(v) => handleChangeConfig('margem_mm', v)} />
+                                            <Typography sx={{ fontSize: '0.75rem', color: cores.textoSecundario, mt: 0.5, lineHeight: 1.4 }}>
+                                                Moldura tracejada: mantenha textos e códigos dentro dela (corte e impressora variam 1 a 2 mm). Também é linha de encaixe.
+                                            </Typography>
                                         </Grid>
                                     </Grid>
                                     <TextField label="Cor de Fundo da Base" type="color" fullWidth size="small" value={config.corFundo || '#FFFFFF'} onChange={(e) => handleChangeConfig('corFundo', e.target.value)} />
@@ -1475,6 +1799,12 @@ const ConfigEtiquetas = () => {
 
                         {sidebarTab === 1 && (
                             <Stack spacing={2} useFlexGap>
+                                <Secao>Prontos para usar</Secao>
+                                <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: '-4px !important' }}>
+                                    {[['nome', 'Nome em destaque'], ['funcao', 'Função'], ['empresa', 'Empresa'], ['faixa', 'Faixa no topo'], ['selo', 'Selo da função'], ['moldura', 'Moldura']].map(([k, rotulo]) => (
+                                        <Chip key={k} label={rotulo} onClick={() => addPronto(k)} size="small" variant="outlined" sx={{ fontSize: '0.75rem' }} />
+                                    ))}
+                                </Stack>
                                 <Secao>Dados do participante</Secao>
                                 <Grid container spacing={1}>
                                     <Grid item xs={6}><BotaoAdicionar icone={TextIcon} rotulo="Texto / dado" onClick={() => addElement('text')} /></Grid>
@@ -1575,7 +1905,10 @@ const ConfigEtiquetas = () => {
                 <GlassCard sx={{ display: 'flex', flexDirection: 'column', height: alturaPainel, minHeight: { xs: 620, lg: 560 } }}>
                     {/* Linha 1: ferramentas gráficas */}
                     <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, px: 2, py: 1.25, borderBottom: `1px solid ${cores.borda}` }}>
-                        <Typography sx={{ fontSize: '0.875rem', fontWeight: 700, color: cores.textoForte, fontFamily: '"Space Grotesk", sans-serif', mr: 1 }}>
+                        <BotaoFerramenta titulo="Desfazer (Ctrl+Z)" onClick={desfazer} disabled={!podeDesfazer}><DesfazerIcon fontSize="small" /></BotaoFerramenta>
+                        <BotaoFerramenta titulo="Refazer (Ctrl+Y)" onClick={refazer} disabled={!podeRefazer}><RefazerIcon fontSize="small" /></BotaoFerramenta>
+                        <Divider orientation="vertical" flexItem sx={{ borderColor: cores.borda, mx: 0.25 }} />
+                        <Typography sx={{ fontSize: '0.875rem', fontWeight: 700, color: cores.textoForte, mx: 0.5, fontVariantNumeric: 'tabular-nums' }}>
                             {config.width} × {config.height} mm
                         </Typography>
                         
@@ -1588,9 +1921,21 @@ const ConfigEtiquetas = () => {
                         <BotaoFerramenta titulo={showGrid ? 'Esconder grade' : 'Mostrar grade'} onClick={() => setShowGrid(v => !v)} ativo={showGrid}>
                             {showGrid ? <GridOnIcon fontSize="small" /> : <GridOffIcon fontSize="small" />}
                         </BotaoFerramenta>
-                        <BotaoFerramenta titulo={snapToGrid ? 'Ímã de grade ativado (encaixe magnético)' : 'Ímã de grade desligado (arraste livre e suave)'} onClick={() => setSnapToGrid(v => !v)} ativo={snapToGrid} cor={cores.sucesso}>
+                        <BotaoFerramenta titulo={encaixeAtivo ? 'Encaixe nas guias ligado: borda e centro grudam no papel, na margem e nos outros elementos (Alt solta)' : 'Encaixe nas guias desligado'} onClick={() => setEncaixeAtivo(v => !v)} ativo={encaixeAtivo} cor={cores.sucesso}>
+                            <CenterIcon fontSize="small" />
+                        </BotaoFerramenta>
+                        <BotaoFerramenta titulo={snapToGrid ? `Ímã na grade de ${String(gridMm).replace('.', ',')} mm ligado` : 'Ímã na grade desligado'} onClick={() => setSnapToGrid(v => !v)} ativo={snapToGrid} cor={cores.sucesso}>
                             <ImaIcon fontSize="small" />
                         </BotaoFerramenta>
+                        <Select
+                            size="small"
+                            value={gridMm}
+                            onChange={(e) => setGridMm(Number(e.target.value))}
+                            title="Tamanho da grade"
+                            sx={{ height: 34, fontSize: '0.8125rem', '& .MuiSelect-select': { py: 0.5, pr: '28px !important', pl: 1 } }}
+                        >
+                            {GRADES_MM.map(g => <MenuItem key={g} value={g}>Grade {String(g).replace('.', ',')} mm</MenuItem>)}
+                        </Select>
 
                         <Box sx={{ flex: 1 }} />
 
@@ -1608,6 +1953,9 @@ const ConfigEtiquetas = () => {
                             {selecionados.length === 0 ? 'Nada selecionado' : isMulti ? `${selecionados.length} selecionados` : nomeDoElemento(selecionados[0])}
                         </Typography>
                         <BotaoFerramenta titulo="Duplicar (Ctrl+D)" onClick={duplicarSelecionados} disabled={!selecionados.length}><DuplicateIcon fontSize="small" /></BotaoFerramenta>
+                        <BotaoFerramenta titulo="Colar (Ctrl+V) — copie com Ctrl+C" onClick={colar}><ColarIcon fontSize="small" /></BotaoFerramenta>
+                        <BotaoFerramenta titulo="Girar 90° para a esquerda" onClick={() => girarSelecionados(-1)} disabled={!moveis.length}><GirarEsquerdaIcon fontSize="small" /></BotaoFerramenta>
+                        <BotaoFerramenta titulo="Girar 90° para a direita" onClick={() => girarSelecionados(1)} disabled={!moveis.length}><GirarDireitaIcon fontSize="small" /></BotaoFerramenta>
                         <BotaoFerramenta titulo="Agrupar (Ctrl+G)" onClick={agrupar} disabled={selectedIds.length < 2} cor={cores.sucesso}><AgruparIcon fontSize="small" /></BotaoFerramenta>
                         <BotaoFerramenta titulo="Desagrupar (Ctrl+Shift+G)" onClick={desagrupar} disabled={!temGrupoNaSelecao}><DesagruparIcon fontSize="small" /></BotaoFerramenta>
                         <BotaoFerramenta titulo={todosTravados ? 'Destravar' : 'Travar posição'} onClick={alternarTrava} disabled={!selecionados.length} ativo={todosTravados} cor={cores.alerta}>
@@ -1662,6 +2010,10 @@ const ConfigEtiquetas = () => {
                                                 height: canvasHeight,
                                                 backgroundColor: config.corFundo || '#FFFFFF',
                                                 backgroundImage: 'none',
+                                                // Sem borda: com 1 px de borda o papel útil ficava 2 px menor e tudo 1 px torto
+                                                // em relação à impressão (o contorno vem da sombra)
+                                                border: 'none',
+                                                boxSizing: 'content-box',
                                                 position: 'relative',
                                                 borderRadius: config.layout?.includes('cr80') ? '12px' : '4px',
                                                 boxShadow: '0 12px 40px rgba(0,0,0,0.8), 0 0 0 1px rgba(0, 212, 255, 0.25)',
@@ -1683,35 +2035,24 @@ const ConfigEtiquetas = () => {
                                                         size={{ width: el.width, height: el.height }}
                                                         position={{ x: el.x, y: el.y }}
                                                         lockAspectRatio={Boolean(el.lockAspectRatio)}
-                                                        disableDragging={Boolean(el.locked)}
+                                                        disableDragging // o arraste é o nosso (iniciarArraste): limiar, encaixe ao vivo e mm
+                                                        onMouseDown={(e) => iniciarArraste(e, el)}
                                                         enableResizing={podeRedimensionar}
                                                         resizeHandleStyles={podeRedimensionar ? ALCAS_SIMPLES : undefined}
+                                                        resizeHandleClasses={ALCAS_CLASSES}
                                                         bounds="parent"
-                                                        onDragStart={(e, d) => handleDragStart(e, d, el)}
-                                                        onDrag={(e, d) => handleDrag(e, d, el)}
-                                                        onDragStop={(e, d) => handleDragStop(e, d, el)}
-                                                        onResizeStop={(_e, _dir, ref, _delta, position) => {
-                                                            updateElement(el.id, {
-                                                                width: Math.round(parseFloat(ref.style.width)),
-                                                                height: Math.round(parseFloat(ref.style.height)),
-                                                                x: Math.round(position.x),
-                                                                y: Math.round(position.y)
-                                                            });
-                                                        }}
+                                                        onResize={(e, dir, ref, _delta, position) => redimensionarAoVivo(el, dir, ref, position)}
+                                                        onResizeStop={(e, dir, ref, _delta, position) => terminarRedimensionar(el, dir, ref, position, e)}
                                                         style={{
-                                                            zIndex: isSel ? (Z_BASE + 900) : (el.zIndex || Z_BASE),
+                                                            // ordem real das camadas também com o elemento selecionado (o que se vê é o que imprime)
+                                                            zIndex: el.zIndex || Z_BASE,
                                                             outline,
+                                                            outlineOffset: isSel ? 0 : undefined,
                                                             cursor: el.locked ? 'default' : 'move'
                                                         }}
                                                     >
-                                                        <Box
-                                                            sx={{
-                                                                width: '100%', height: '100%', overflow: 'hidden', pointerEvents: 'none',
-                                                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                                borderRadius: el.borderRadius && el.type !== 'circle' ? `${el.borderRadius}px` : 0,
-                                                                opacity: el.opacity ?? 1
-                                                            }}
-                                                        >
+                                                        {/* Mesmo invólucro da impressão: corta o que passa da caixa e aplica a opacidade */}
+                                                        <Box sx={{ width: '100%', height: '100%', overflow: 'hidden', pointerEvents: 'none', opacity: el.opacity ?? 1 }}>
                                                             <ElementoVisual el={el} dados={dadosVisualizacao} />
                                                         </Box>
                                                     </Rnd>
@@ -1731,19 +2072,24 @@ const ConfigEtiquetas = () => {
                                                         linear-gradient(to right, ${corGrade(gridIntensity * 0.45)} 1px, transparent 1px),
                                                         linear-gradient(to bottom, ${corGrade(gridIntensity * 0.45)} 1px, transparent 1px)
                                                     `,
-                                                    backgroundSize: `${passoMaior}px ${passoMaior}px, ${passoMaior}px ${passoMaior}px, ${gridSize}px ${gridSize}px, ${gridSize}px ${gridSize}px`
+                                                    // Linhas finas só quando ficam a 6 px ou mais na tela (senão viram um borrão)
+                                                    backgroundSize: gridSize * zoom >= 6
+                                                        ? `${passoMaior}px ${passoMaior}px, ${passoMaior}px ${passoMaior}px, ${gridSize}px ${gridSize}px, ${gridSize}px ${gridSize}px`
+                                                        : `${passoMaior}px ${passoMaior}px, ${passoMaior}px ${passoMaior}px, 0 0, 0 0`
                                                 }} />
                                             )}
 
                                             {/* Linhas guias gráficas de proporção e margem de segurança */}
                                             {showGuides && (
                                                 <>
-                                                    <Box sx={{
-                                                        position: 'absolute',
-                                                        top: 9, left: 9, right: 9, bottom: 9,
-                                                        border: '1px dashed rgba(0, 212, 255, 0.4)',
-                                                        pointerEvents: 'none'
-                                                    }} />
+                                                    {margemPx > 0 && (
+                                                        <Box sx={{
+                                                            position: 'absolute',
+                                                            top: margemPx, left: margemPx, right: margemPx, bottom: margemPx,
+                                                            border: '1px dashed rgba(0, 128, 255, 0.55)',
+                                                            pointerEvents: 'none'
+                                                        }} />
+                                                    )}
                                                     <Box sx={{ position: 'absolute', top: 0, bottom: 0, left: canvasWidth / 2, borderLeft: '1px dashed rgba(255, 0, 119, 0.45)' }} />
                                                     <Box sx={{ position: 'absolute', left: 0, right: 0, top: canvasHeight / 2, borderTop: '1px dashed rgba(255, 0, 119, 0.45)' }} />
                                                 </>
@@ -1850,6 +2196,7 @@ const ConfigEtiquetas = () => {
                                         }}>
                                             <CardActionArea onClick={() => aplicarModelo(m)} sx={{ p: 2 }}>
                                                 <CardContent sx={{ p: 0 }}>
+                                                    <MiniaturaModelo modelo={m} dados={dadosVisualizacao} />
                                                     <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
                                                         <Chip size="small" label="Personalizado" sx={{ bgcolor: 'rgba(0, 255, 136, 0.15)', color: cores.sucesso, fontWeight: 700 }} />
                                                         <Tooltip title="Excluir modelo">
@@ -1888,6 +2235,7 @@ const ConfigEtiquetas = () => {
                                 }}>
                                     <CardActionArea onClick={() => aplicarModelo(m)} sx={{ p: 2 }}>
                                         <CardContent sx={{ p: 0 }}>
+                                            <MiniaturaModelo modelo={m} dados={dadosVisualizacao} />
                                             <Chip size="small" label={`${m.papel_config.width} × ${m.papel_config.height} mm`} sx={{ bgcolor: tom(cores.primaria, 0.15), color: cores.primaria, fontWeight: 700, mb: 1.5 }} />
                                             <Typography variant="subtitle1" fontWeight={700} color={cores.textoForte} gutterBottom>
                                                 {m.nome}

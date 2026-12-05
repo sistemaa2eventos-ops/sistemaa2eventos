@@ -350,27 +350,29 @@ const AJUDAS = {
 
     '/config/etiquetas': {
         titulo: 'Etiquetas e crachás',
-        objetivo: 'Editor visual completo para crachás PVC, credenciais e etiquetas térmicas com seleção por área, grupos, camadas reais e guias magnéticas.',
+        objetivo: 'Montar crachás PVC, credenciais e etiquetas com medidas reais (mm e pt). O que aparece no editor é o que sai na impressora.',
         passos: [
-            'Aba "Formato": selecione o padrão da impressora ou informe as dimensões (mm); envie a arte do evento (que entra como camada com ordem e trava).',
-            'Só Referência (crachás pré-impressos): marque a arte como "Só referência" para orientar os dados na tela sem enviá-la para a impressora.',
-            'Aba "Elementos": adicione textos/variáveis, QR Code, Código de Barras 1D vetorial, foto, logos ou formas geométricas.',
-            'Aba "Camadas": ordene o nível de profundidade (Z-Index) trazendo para frente ou enviando para trás com efeito visual imediato.',
-            'Painel "Propriedades": trave proporção de fotos/logos ou ative redimensionamento livre para esticar para cima e para os lados.',
-            'Use "Imprimir Teste" para validar a saída física e "Salvar Layout" para fixar o desenho no evento.'
+            'Comece por "Modelos prontos": escolha o mais parecido com o seu papel e ajuste. Ctrl+Z volta ao layout anterior.',
+            'Aba "Formato": padrão da impressora ou largura e altura em mm, margem de segurança (moldura tracejada) e a arte do evento.',
+            'Aba "Elementos": blocos prontos (nome, função, empresa, faixa, selo, moldura) e elementos livres (texto, foto, QR, barras, formas, linha, ícone, logo).',
+            'Arraste para posicionar: a borda ou o centro gruda no papel, na margem e nos outros elementos (linha rosa). Para casas exatas, digite X, Y, largura e altura em mm.',
+            'Painel "Propriedades": letra em pt, peso, alinhamento horizontal e vertical, entrelinha, espaço entre letras, fundo e borda do texto, girar 90° e opacidade.',
+            'Use "Imprimir teste" para conferir no papel e "Salvar layout" para fixar no evento.'
         ],
         atencao: [
-            'Variáveis dinâmicas aceitas: {nome_pessoa}, {nome_completo}, {empresa}, {funcao}, {cpf}, {pulseira}, {evento}, {data}.',
-            'Elementos marcados como "Só referência" ou ocultados na aba Camadas não saem na impressão.',
+            'Campos que viram o dado da pessoa: {nome_pessoa}, {nome_completo}, {primeiro_nome}, {ultimo_nome}, {iniciais}, {funcao}, {empresa}, {evento}, {cpf}, {cpf_parcial}, {pulseira}, {data}, {hora}.',
+            'QR com pelo menos 15 × 15 mm e código de barras com pelo menos 35 mm de largura, em preto sobre fundo claro, para a portaria ler sem erro.',
+            'Mantenha textos e códigos dentro da margem de segurança: o corte e a impressora variam 1 a 2 mm.',
+            'Elementos "Só referência" ou ocultos na aba Camadas não saem na impressão.',
             'No cadastro do evento, ative "Habilitar impressão de etiquetas" para imprimir direto no credenciamento.'
         ],
         dicas: [
-            'Seleção por área: clique e arraste o mouse no vazio da prancheta para selecionar múltiplos elementos de uma vez só.',
-            'Escala em grupo: puxe as alças verdes da seleção para redimensionar todos juntos ou use os botões de −10% / +10%.',
-            'Grupos (Ctrl+G): trave elementos juntos na mesma camada para se moverem e escalarem em bloco. Desagrupe com Ctrl+Shift+G.',
-            'Grade visível: selecione a cor (azul, magenta, branca, preta) e intensidade no menu superior para enxergar sobre qualquer arte.',
-            'Atalhos: setas para ajuste milimétrico (1 px ou 10 px com Shift), Delete para exclusão em lote e Ctrl+] / Ctrl+[ para avançar/recuar camada.',
-            'Para impressão instantânea sem diálogo do Windows na recepção, inicie o Chrome com o parâmetro --kiosk-printing.'
+            'Clicar num elemento não o move: só arrasta depois de um pequeno deslocamento do mouse.',
+            'Shift + arrastar anda só na horizontal ou na vertical; Alt + arrastar desliga o encaixe.',
+            'Setas movem 0,1 mm; Shift + setas, 1 mm. Ímã na grade (1, 2, 5 ou 10 mm) na barra de cima.',
+            'Ctrl+Z / Ctrl+Y desfaz e refaz; Ctrl+C, Ctrl+V e Ctrl+X copiam, colam e recortam; Ctrl+D duplica.',
+            'Seleção por área: arraste no vazio. Grupos (Ctrl+G) se movem juntos; as alças verdes escalam o grupo.',
+            'Para imprimir sem a janela do Windows na recepção, abra o Chrome com --kiosk-printing.'
         ]
     },
     '/config/veiculos': {

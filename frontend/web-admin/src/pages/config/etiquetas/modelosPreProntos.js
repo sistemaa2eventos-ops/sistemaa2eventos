@@ -1,117 +1,160 @@
 /**
- * Modelos profissionais pré-prontos de crachás, credenciais e etiquetas.
- * Cada modelo define papel_config e uma lista balanceada de elementos.
+ * Modelos prontos de crachás, credenciais e etiquetas.
+ *
+ * Desenhados em milímetros e pontos reais, dentro da margem de segurança de 3 mm e com cores de
+ * impressão fixas (alto contraste: térmica, PVC e adesivo). O layout guarda "px do editor"
+ * (3 px = 1 mm), então os helpers abaixo convertem. Nunca usar cores do tema do painel aqui.
  */
+
+const PX = 3; // px do editor por mm
+const mm = (v) => Math.round(v * PX * 100) / 100;
+const pt = (v) => Math.round((v / (72 / 25.4)) * PX * 100) / 100;
+
+/** Monta a lista do fundo para a frente: [tipo, x, y, largura, altura (mm), propriedades]. */
+const montar = (prefixo, itens) => itens.map(([type, x, y, w, h, props = {}], i) => {
+    const el = { id: `${prefixo}_${i + 1}`, type, x: mm(x), y: mm(y), width: mm(w), height: mm(h), zIndex: 10 + i, ...props };
+    if (props.fontPt != null) { el.fontSize = pt(props.fontPt); delete el.fontPt; }
+    for (const campo of ['borderWidth', 'borderRadius', 'padding', 'letterSpacing']) {
+        if (props[`${campo}Mm`] != null) { el[campo] = mm(props[`${campo}Mm`]); delete el[`${campo}Mm`]; }
+    }
+    return el;
+});
+
+const texto = (content, fontPt, extra = {}) => ({ content, fontPt, fontFamily: 'arial', color: '#000000', textAlign: 'center', verticalAlign: 'middle', autoAjuste: true, ...extra });
+const titulo = (content, fontPt, extra = {}) => texto(content, fontPt, { fontWeight: 'bold', textTransform: 'uppercase', ...extra });
+const faixa = (cor) => ({ forma: 'retangulo', backgroundColor: cor, borderWidth: 0 });
+
+const AZUL = '#1E3A8A';
+const GRAFITE = '#374151';
+const ESCURO = '#111827';
 
 export const MODELOS_SISTEMA = [
     {
-        id: 'cr80_corporativo_escuro',
-        nome: 'Crachá Corporativo VIP',
+        id: 'cr80v_classico',
+        nome: 'Crachá PVC vertical · clássico',
         categoria: 'cracha',
-        descricao: 'Design escuro elegante, tarja neon, foto circular, QR code e dados hierárquicos.',
-        papel_config: {
-            layout: 'cr80_vertical',
-            width: 54,
-            height: 86,
-            corFundo: '#0B1120'
-        },
-        elementos: [
-            { id: 'm1_tarja_sup', type: 'shape', forma: 'retangulo', x: 0, y: 0, width: 162, height: 18, backgroundColor: '#00D4FF', semPreenchimento: false, zIndex: 10, locked: true },
-            { id: 'm1_evento', type: 'text', content: '{evento}', x: 9, y: 24, width: 144, height: 22, fontSize: 10, fontWeight: 'bold', color: '#00D4FF', textAlign: 'center', textTransform: 'uppercase', letterSpacing: 1.5, zIndex: 11 },
-            { id: 'm1_foto', type: 'foto', content: '{foto_url}', circular: true, x: 45, y: 52, width: 72, height: 72, borderColor: '#00D4FF', borderWidth: 2, zIndex: 12 },
-            { id: 'm1_nome', type: 'text', content: '{nome_pessoa}', x: 6, y: 132, width: 150, height: 28, fontSize: 15, fontWeight: 'bold', color: '#FFFFFF', textAlign: 'center', autoAjuste: true, zIndex: 13 },
-            { id: 'm1_funcao_bg', type: 'shape', forma: 'pilula', x: 27, y: 164, width: 108, height: 22, backgroundColor: '#00D4FF', semPreenchimento: false, zIndex: 14 },
-            { id: 'm1_funcao', type: 'text', content: '{funcao}', x: 27, y: 167, width: 108, height: 18, fontSize: 10, fontWeight: 'bold', color: '#0B1120', textAlign: 'center', textTransform: 'uppercase', zIndex: 15 },
-            { id: 'm1_empresa', type: 'text', content: '{empresa}', x: 9, y: 192, width: 144, height: 18, fontSize: 9, fontWeight: 'normal', color: '#94A3B8', textAlign: 'center', zIndex: 16 },
-            { id: 'm1_divisoria', type: 'line', x: 18, y: 214, width: 126, height: 3, color: '#1E293B', borderColor: '#1E293B', borderWidth: 1, zIndex: 17 },
-            { id: 'm1_qr', type: 'qrcode', content: '{qr_code}', x: 53, y: 220, width: 56, height: 56, lockAspectRatio: true, color: '#000000', zIndex: 18 }
-        ]
+        descricao: 'Faixa com o evento, foto 24 × 30 mm, nome, função, empresa e QR de acesso.',
+        papel_config: { layout: 'cr80_vertical', width: 54, height: 86, corFundo: '#FFFFFF', margem_mm: 3 },
+        elementos: montar('cv', [
+            ['shape', 0, 0, 54, 13, { ...faixa(AZUL), nome: 'Faixa do topo' }],
+            ['text', 3, 3, 48, 7, titulo('{evento}', 9, { color: '#FFFFFF', nome: 'Evento' })],
+            ['foto', 15, 16, 24, 30, { content: '{foto_url}', borderRadiusMm: 2, borderWidthMm: 0.4, borderColor: AZUL, objectFit: 'cover' }],
+            ['text', 3, 48, 48, 8, titulo('{nome_pessoa}', 16, { nome: 'Nome' })],
+            ['text', 3, 56, 48, 5, titulo('{funcao}', 8.5, { fontWeight: 600, color: AZUL, nome: 'Função' })],
+            ['text', 3, 61.5, 48, 4.5, texto('{empresa}', 7.5, { color: GRAFITE, nome: 'Empresa' })],
+            ['qrcode', 19, 67, 16, 16, { content: '{qr_code}', color: '#000000', lockAspectRatio: true }]
+        ])
     },
     {
-        id: 'cr80_clean_minimalista',
-        nome: 'Crachá Clean Branco',
+        id: 'cr80v_faixa_funcao',
+        nome: 'Crachá PVC vertical · faixa de função',
         categoria: 'cracha',
-        descricao: 'Visual profissional clean para feiras e congressos. Alto contraste e legibilidade.',
-        papel_config: {
-            layout: 'cr80_vertical',
-            width: 54,
-            height: 86,
-            corFundo: '#FFFFFF'
-        },
-        elementos: [
-            { id: 'm2_tarja', type: 'shape', forma: 'retangulo', x: 0, y: 0, width: 162, height: 8, backgroundColor: '#2563EB', semPreenchimento: false, zIndex: 10, locked: true },
-            { id: 'm2_evento', type: 'text', content: '{evento}', x: 9, y: 15, width: 144, height: 20, fontSize: 11, fontWeight: 'bold', color: '#1E293B', textAlign: 'center', zIndex: 11 },
-            { id: 'm2_foto', type: 'foto', content: '{foto_url}', x: 43, y: 40, width: 76, height: 88, borderRadius: 6, borderColor: '#CBD5E1', borderWidth: 1, zIndex: 12 },
-            { id: 'm2_nome', type: 'text', content: '{nome_pessoa}', x: 6, y: 134, width: 150, height: 30, fontSize: 15, fontWeight: 'bold', color: '#0F172A', textAlign: 'center', autoAjuste: true, zIndex: 13 },
-            { id: 'm2_funcao', type: 'text', content: '{funcao}', x: 9, y: 164, width: 144, height: 18, fontSize: 11, fontWeight: 'bold', color: '#2563EB', textAlign: 'center', textTransform: 'uppercase', zIndex: 14 },
-            { id: 'm2_empresa', type: 'text', content: '{empresa}', x: 9, y: 184, width: 144, height: 18, fontSize: 10, fontWeight: 'normal', color: '#64748B', textAlign: 'center', zIndex: 15 },
-            { id: 'm2_qr', type: 'qrcode', content: '{qr_code}', x: 53, y: 206, width: 56, height: 56, lockAspectRatio: true, color: '#000000', zIndex: 16 }
-        ]
+        descricao: 'Foto redonda e faixa colorida no rodapé com a função: a portaria identifica de longe.',
+        papel_config: { layout: 'cr80_vertical', width: 54, height: 86, corFundo: '#FFFFFF', margem_mm: 3 },
+        elementos: montar('cf', [
+            ['foto', 14, 5, 26, 26, { content: '{foto_url}', circular: true, borderWidthMm: 0.5, borderColor: ESCURO, objectFit: 'cover' }],
+            ['text', 3, 33, 48, 8, titulo('{nome_pessoa}', 15, { nome: 'Nome' })],
+            ['text', 3, 41, 48, 5, texto('{empresa}', 8, { color: GRAFITE, nome: 'Empresa' })],
+            ['qrcode', 19, 48, 17, 17, { content: '{qr_code}', color: '#000000', lockAspectRatio: true }],
+            ['text', 0, 69, 54, 17, titulo('{funcao}', 13, { color: '#FFFFFF', backgroundColor: '#B91C1C', paddingMm: 2, nome: 'Faixa da função' })]
+        ])
     },
     {
-        id: 'festival_grande_acesso',
-        nome: 'Credencial Festival / Evento Grande',
-        categoria: 'festival',
-        descricao: 'Formato 100 × 140 mm com áreas de destaque para setor, foto, QR code e barras.',
-        papel_config: {
-            layout: 'festival_100x140',
-            width: 100,
-            height: 140,
-            corFundo: '#050B14'
-        },
-        elementos: [
-            { id: 'm3_topo_bg', type: 'shape', forma: 'retangulo', x: 0, y: 0, width: 300, height: 60, backgroundColor: '#1E1B4B', semPreenchimento: false, zIndex: 10, locked: true },
-            { id: 'm3_evento', type: 'text', content: '{evento}', x: 15, y: 15, width: 270, height: 32, fontSize: 18, fontWeight: 'bold', color: '#38BDF8', textAlign: 'center', letterSpacing: 2, zIndex: 11 },
-            { id: 'm3_setor_bg', type: 'shape', forma: 'pilula', x: 60, y: 72, width: 180, height: 38, backgroundColor: '#F43F5E', semPreenchimento: false, zIndex: 12 },
-            { id: 'm3_funcao', type: 'text', content: '{funcao}', x: 60, y: 78, width: 180, height: 26, fontSize: 15, fontWeight: 'bold', color: '#FFFFFF', textAlign: 'center', textTransform: 'uppercase', zIndex: 13 },
-            { id: 'm3_foto', type: 'foto', content: '{foto_url}', x: 95, y: 125, width: 110, height: 125, borderRadius: 8, borderColor: '#38BDF8', borderWidth: 2, zIndex: 14 },
-            { id: 'm3_nome', type: 'text', content: '{nome_pessoa}', x: 15, y: 262, width: 270, height: 38, fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', textAlign: 'center', autoAjuste: true, zIndex: 15 },
-            { id: 'm3_empresa', type: 'text', content: '{empresa}', x: 15, y: 302, width: 270, height: 24, fontSize: 13, fontWeight: 'normal', color: '#94A3B8', textAlign: 'center', zIndex: 16 },
-            { id: 'm3_qr', type: 'qrcode', content: '{qr_code}', x: 30, y: 334, width: 72, height: 72, lockAspectRatio: true, color: '#000000', zIndex: 17 },
-            { id: 'm3_bar', type: 'barcode', content: '{pulseira}', x: 115, y: 342, width: 155, height: 55, exibirTexto: true, zIndex: 18 }
-        ]
-    },
-    {
-        id: 'etiqueta_adesiva_termica',
-        nome: 'Etiqueta Térmica Zebra (100 × 50 mm)',
-        categoria: 'adesiva',
-        descricao: 'Formato clássico para etiquetadoras térmicas. Alto contraste P&B, QR e código de barras.',
-        papel_config: {
-            layout: 'adesiva_100x50',
-            width: 100,
-            height: 50,
-            corFundo: '#FFFFFF'
-        },
-        elementos: [
-            { id: 'm4_borda', type: 'shape', forma: 'retangulo', semPreenchimento: true, x: 6, y: 6, width: 288, height: 138, borderColor: '#000000', borderWidth: 2, borderRadius: 4, zIndex: 10, locked: true },
-            { id: 'm4_nome', type: 'text', content: '{nome_pessoa}', x: 16, y: 16, width: 185, height: 36, fontSize: 18, fontWeight: 'bold', color: '#000000', textAlign: 'left', autoAjuste: true, zIndex: 11 },
-            { id: 'm4_empresa', type: 'text', content: '{empresa}', x: 16, y: 54, width: 185, height: 22, fontSize: 12, fontWeight: 'normal', color: '#333333', textAlign: 'left', zIndex: 12 },
-            { id: 'm4_funcao', type: 'text', content: '{funcao}', x: 16, y: 78, width: 185, height: 22, fontSize: 13, fontWeight: 'bold', color: '#000000', textAlign: 'left', zIndex: 13 },
-            { id: 'm4_qr', type: 'qrcode', content: '{qr_code}', x: 208, y: 20, width: 76, height: 76, lockAspectRatio: true, color: '#000000', zIndex: 14 },
-            { id: 'm4_linha', type: 'line', x: 16, y: 105, width: 268, height: 2, color: '#000000', borderWidth: 1, zIndex: 15 },
-            { id: 'm4_cod', type: 'text', content: 'COD: {pulseira} | CPF: {cpf}', x: 16, y: 112, width: 268, height: 22, fontSize: 10, fontWeight: 'bold', color: '#000000', textAlign: 'center', zIndex: 16 }
-        ]
-    },
-    {
-        id: 'cr80_horizontal_cracha',
-        nome: 'Crachá PVC Horizontal (86 × 54 mm)',
+        id: 'cr80h_lateral',
+        nome: 'Crachá PVC horizontal',
         categoria: 'cracha',
-        descricao: 'Crachá deitado com foto à esquerda, dados centrais e QR code à direita.',
-        papel_config: {
-            layout: 'cr80_horizontal',
-            width: 86,
-            height: 54,
-            corFundo: '#FFFFFF'
-        },
-        elementos: [
-            { id: 'm5_topo', type: 'shape', forma: 'retangulo', x: 0, y: 0, width: 258, height: 16, backgroundColor: '#0EA5E9', semPreenchimento: false, zIndex: 10, locked: true },
-            { id: 'm5_evento', type: 'text', content: '{evento}', x: 12, y: 2, width: 234, height: 14, fontSize: 8, fontWeight: 'bold', color: '#FFFFFF', textAlign: 'left', textTransform: 'uppercase', zIndex: 11 },
-            { id: 'm5_foto', type: 'foto', content: '{foto_url}', x: 14, y: 28, width: 62, height: 76, borderRadius: 6, borderColor: '#0EA5E9', borderWidth: 1.5, zIndex: 12 },
-            { id: 'm5_nome', type: 'text', content: '{nome_pessoa}', x: 84, y: 28, width: 110, height: 30, fontSize: 13, fontWeight: 'bold', color: '#0F172A', textAlign: 'left', autoAjuste: true, zIndex: 13 },
-            { id: 'm5_funcao', type: 'text', content: '{funcao}', x: 84, y: 60, width: 110, height: 18, fontSize: 10, fontWeight: 'bold', color: '#0EA5E9', textAlign: 'left', textTransform: 'uppercase', zIndex: 14 },
-            { id: 'm5_empresa', type: 'text', content: '{empresa}', x: 84, y: 80, width: 110, height: 18, fontSize: 9, fontWeight: 'normal', color: '#64748B', textAlign: 'left', zIndex: 15 },
-            { id: 'm5_qr', type: 'qrcode', content: '{qr_code}', x: 198, y: 32, width: 48, height: 48, lockAspectRatio: true, color: '#000000', zIndex: 16 }
-        ]
+        descricao: 'Foto à esquerda, dados ao centro e QR à direita. Barra lateral com a cor do evento.',
+        papel_config: { layout: 'cr80_horizontal', width: 86, height: 54, corFundo: '#FFFFFF', margem_mm: 3 },
+        elementos: montar('ch', [
+            ['shape', 0, 0, 4, 54, { ...faixa(AZUL), nome: 'Barra lateral' }],
+            ['foto', 8, 6, 24, 30, { content: '{foto_url}', borderRadiusMm: 2, borderWidthMm: 0.4, borderColor: AZUL, objectFit: 'cover' }],
+            ['text', 36, 6, 47, 8, titulo('{nome_pessoa}', 14, { textAlign: 'left', nome: 'Nome' })],
+            ['text', 36, 14.5, 47, 5, titulo('{funcao}', 8.5, { textAlign: 'left', fontWeight: 600, color: AZUL, nome: 'Função' })],
+            ['text', 36, 20, 47, 4.5, texto('{empresa}', 7.5, { textAlign: 'left', color: GRAFITE, nome: 'Empresa' })],
+            ['line', 36, 27, 27, 1, { borderColor: '#9CA3AF', borderWidthMm: 0.3 }],
+            ['text', 8, 40, 52, 6, titulo('{evento}', 8, { textAlign: 'left', color: GRAFITE, nome: 'Evento' })],
+            ['qrcode', 66, 31, 17, 17, { content: '{qr_code}', color: '#000000', lockAspectRatio: true }]
+        ])
+    },
+    {
+        id: 'credencial_100x150',
+        nome: 'Credencial 100 × 150 mm (Zebra)',
+        categoria: 'credencial',
+        descricao: 'Cabeçalho escuro, foto grande, nome em destaque, QR de 30 mm e número da pulseira.',
+        papel_config: { layout: 'zebra_tlp2844', width: 100, height: 150, corFundo: '#FFFFFF', margem_mm: 3 },
+        elementos: montar('cz', [
+            ['shape', 0, 0, 100, 22, { ...faixa(ESCURO), nome: 'Cabeçalho' }],
+            ['text', 5, 3.5, 90, 10, titulo('{evento}', 16, { color: '#FFFFFF', nome: 'Evento' })],
+            ['text', 5, 13.5, 90, 6, texto('CREDENCIAL', 9, { color: '#FFFFFF', letterSpacingMm: 0.8, autoAjuste: false })],
+            ['foto', 30, 27, 40, 48, { content: '{foto_url}', borderRadiusMm: 3, borderWidthMm: 0.5, borderColor: ESCURO, objectFit: 'cover' }],
+            ['text', 5, 78, 90, 12, titulo('{nome_pessoa}', 24, { nome: 'Nome' })],
+            ['text', 5, 90, 90, 7, titulo('{funcao}', 13, { fontWeight: 600, color: AZUL, nome: 'Função' })],
+            ['text', 5, 97, 90, 6, texto('{empresa}', 10, { color: GRAFITE, nome: 'Empresa' })],
+            ['qrcode', 35, 106, 30, 30, { content: '{qr_code}', color: '#000000', lockAspectRatio: true }],
+            ['text', 5, 139, 90, 6, texto('Pulseira {pulseira}', 9, { color: GRAFITE, nome: 'Pulseira' })]
+        ])
+    },
+    {
+        id: 'festival_100x140',
+        nome: 'Credencial festival 100 × 140 mm',
+        categoria: 'credencial',
+        descricao: 'Selo grande com a função, foto, QR e código de barras da pulseira lado a lado.',
+        papel_config: { layout: 'festival_100x140', width: 100, height: 140, corFundo: '#FFFFFF', margem_mm: 3 },
+        elementos: montar('fe', [
+            ['shape', 0, 0, 100, 16, { ...faixa('#6D28D9'), nome: 'Faixa do topo' }],
+            ['text', 4, 3, 92, 10, titulo('{evento}', 15, { color: '#FFFFFF', nome: 'Evento' })],
+            ['text', 4, 19, 92, 11, titulo('{nome_pessoa}', 22, { nome: 'Nome' })],
+            ['text', 4, 30, 92, 6, texto('{empresa}', 10, { color: GRAFITE, nome: 'Empresa' })],
+            ['foto', 32, 39, 36, 44, { content: '{foto_url}', borderRadiusMm: 3, borderWidthMm: 0.5, borderColor: '#6D28D9', objectFit: 'cover' }],
+            ['text', 10, 87, 80, 12, titulo('{funcao}', 16, { color: '#FFFFFF', backgroundColor: '#6D28D9', borderRadiusMm: 6, paddingMm: 2, nome: 'Selo da função' })],
+            ['qrcode', 6, 104, 30, 30, { content: '{qr_code}', color: '#000000', lockAspectRatio: true }],
+            ['barcode', 42, 107, 52, 24, { content: '{pulseira}', exibirTexto: true, color: '#000000' }]
+        ])
+    },
+    {
+        id: 'adesiva_100x50',
+        nome: 'Etiqueta adesiva 100 × 50 mm',
+        categoria: 'etiqueta',
+        descricao: 'Nome, função e empresa à esquerda; QR à direita; código de barras da pulseira embaixo.',
+        papel_config: { layout: 'adesiva_100x50', width: 100, height: 50, corFundo: '#FFFFFF', margem_mm: 3 },
+        elementos: montar('ad', [
+            ['text', 4, 4, 62, 10, titulo('{nome_pessoa}', 18, { textAlign: 'left', nome: 'Nome' })],
+            ['text', 4, 14.5, 62, 6, titulo('{funcao}', 10, { textAlign: 'left', fontWeight: 600, color: GRAFITE, nome: 'Função' })],
+            ['text', 4, 20.5, 62, 5, texto('{empresa}', 9, { textAlign: 'left', color: GRAFITE, nome: 'Empresa' })],
+            ['barcode', 4, 28, 58, 18, { content: '{pulseira}', exibirTexto: true, color: '#000000' }],
+            ['qrcode', 70, 6, 26, 26, { content: '{qr_code}', color: '#000000', lockAspectRatio: true }],
+            ['text', 68, 35, 29, 6, titulo('{evento}', 7, { color: GRAFITE, nome: 'Evento' })]
+        ])
+    },
+    {
+        id: 'pequena_60x40',
+        nome: 'Etiqueta pequena 60 × 40 mm',
+        categoria: 'etiqueta',
+        descricao: 'Só o essencial: nome, função e QR de acesso. Boa para pulseira de papel ou adesivo.',
+        papel_config: { layout: 'pequena_60x40', width: 60, height: 40, corFundo: '#FFFFFF', margem_mm: 2 },
+        elementos: montar('pq', [
+            ['text', 3, 2.5, 54, 8, titulo('{nome_pessoa}', 13, { nome: 'Nome' })],
+            ['text', 3, 10.5, 54, 5, titulo('{funcao}', 8, { fontWeight: 600, color: GRAFITE, nome: 'Função' })],
+            ['qrcode', 21, 17, 18, 18, { content: '{qr_code}', color: '#000000', lockAspectRatio: true }]
+        ])
+    },
+    {
+        id: 'termica_pb_100x150',
+        nome: 'Credencial térmica só preto 100 × 150 mm',
+        categoria: 'credencial',
+        descricao: 'Sem foto e sem cor: feita para impressora térmica. Moldura, função em tarja preta, QR e barras.',
+        papel_config: { layout: 'zebra_tlp2844', width: 100, height: 150, corFundo: '#FFFFFF', margem_mm: 3 },
+        elementos: montar('tp', [
+            ['shape', 3, 3, 94, 144, { forma: 'retangulo', semPreenchimento: true, borderWidthMm: 0.6, borderColor: '#000000', borderRadiusMm: 3, nome: 'Moldura' }],
+            ['text', 8, 8, 84, 8, titulo('{evento}', 12, { nome: 'Evento' })],
+            ['line', 8, 18, 84, 1, { borderColor: '#000000', borderWidthMm: 0.4 }],
+            ['text', 8, 23, 84, 14, titulo('{nome_pessoa}', 26, { nome: 'Nome' })],
+            ['text', 8, 39, 84, 10, titulo('{funcao}', 14, { color: '#FFFFFF', backgroundColor: '#000000', borderRadiusMm: 1.5, nome: 'Tarja da função' })],
+            ['text', 8, 51, 84, 6, texto('{empresa}', 11, { nome: 'Empresa' })],
+            ['qrcode', 30, 61, 40, 40, { content: '{qr_code}', color: '#000000', lockAspectRatio: true }],
+            ['barcode', 15, 105, 70, 24, { content: '{pulseira}', exibirTexto: true, color: '#000000' }],
+            ['text', 8, 132, 84, 6, texto('CPF {cpf_parcial}', 9, { nome: 'CPF parcial' })]
+        ])
     }
 ];
 

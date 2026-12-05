@@ -16,13 +16,19 @@ export const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '
 /** Troca {marcador} pelo valor da pessoa; marcador desconhecido some (não imprime "{xyz}"). */
 export const preencher = (texto, dados) => String(texto ?? '').replace(/\{(\w+)\}/g, (_, chave) => dados?.[chave] ?? '');
 
-/** Campos derivados que não vêm prontos da API (primeiro nome, CPF parcial para LGPD). */
+/** Campos derivados que não vêm prontos da API (nome partido, iniciais, CPF parcial para LGPD, data e hora). */
 export const enriquecerDados = (dados = {}) => {
     const nome = String(dados.nome_pessoa || dados.nome_completo || '').trim();
+    const partes = nome.split(/\s+/).filter(Boolean);
     const cpf = String(dados.cpf || '').replace(/\D/g, '');
+    const agora = new Date();
     return {
-        primeiro_nome: nome.split(/\s+/)[0] || '',
+        primeiro_nome: partes[0] || '',
+        ultimo_nome: partes.length > 1 ? partes[partes.length - 1] : '',
+        iniciais: partes.filter(p => p.length > 2 || partes.length <= 2).map(p => p[0]).join('').slice(0, 3).toUpperCase(),
         cpf_parcial: cpf.length === 11 ? `***.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-**` : '',
+        data: agora.toLocaleDateString('pt-BR'),
+        hora: agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
         ...dados
     };
 };
