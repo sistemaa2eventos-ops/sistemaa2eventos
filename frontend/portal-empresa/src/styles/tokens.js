@@ -278,7 +278,9 @@ export const direcao = {
     // Teste pela URL ativo nesta aba (a barra de prévia aparece e oferece voltar)
     emTeste: Boolean(TESTE.direcao || TESTE.tema),
     // Visual escolhido pelo admin (ou o padrão do build) com que esta página abriu
-    escolhido: VISUAL_CARREGADO
+    escolhido: VISUAL_CARREGADO,
+    // O admin escolheu o visual no painel: ele vale para todos (o botão de tema do portal some)
+    doAdmin: Boolean(VISUAL_DO_ADMIN)
 };
 
 export const cores = { ...direcaoEscolhida.cores };
