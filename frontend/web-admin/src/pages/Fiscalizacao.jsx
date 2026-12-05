@@ -23,7 +23,14 @@ import PageHeader from '../components/common/PageHeader';
 import GlassCard from '../components/common/GlassCard';
 import LeitorQrCamera from '../components/common/LeitorQrCameraSobDemanda';
 import KpiCard from '../components/common/KpiCard';
-import { cores, tom } from '../styles/tokens';
+import { cores, tom, direcao } from '../styles/tokens';
+import { CabecalhoPortaria, ListaPassagens } from '../components/checkin/nzt/PortariaNzt';
+import ResultadosBuscaNzt from '../components/checkin/nzt/ResultadosBuscaNzt';
+import ResultadoFiscalizacaoNzt from '../components/checkin/nzt/ResultadoFiscalizacaoNzt';
+import { Contador, Button as BotaoNzt } from '../components/nzt';
+import { t as tNzt } from '../components/nzt/base';
+import { formatLocalTime, getSyncedNow } from '../utils/dateUtils';
+import { useAuth } from '../contexts/AuthContext';
 import { FactCheck as KpiFiscalizadosIcon, CheckCircle as KpiLiberadosIcon, Block as KpiNegadosIcon } from '@mui/icons-material';
 import { UniversalPulseiraInput } from '../components/common/UniversalPulseiraInput';
 import PessoaFoto from '../components/common/PessoaFoto';
@@ -109,6 +116,11 @@ const Fiscalizacao = () => {
     // Modal de Detalhes da Pessoa (ao clicar na miniatura)
     const [cardPessoaModal, setCardPessoaModal] = useState(null);
 
+    // Visual NZT: hora do resultado e leituras deste posto (só nesta página, sem pedido novo à API)
+    const [horaResultado, setHoraResultado] = useState(null);
+    const [leiturasPosto, setLeiturasPosto] = useState([]);
+    const { user } = useAuth();
+
     // Resultados de Busca por Nome / CPF / Pulseira no mesmo campo
     const [buscaNomeOptions, setBuscaNomeOptions] = useState([]);
     const [loadingBuscaNome, setLoadingBuscaNome] = useState(false);
@@ -169,6 +181,14 @@ const Fiscalizacao = () => {
             const data = resp.data?.data;
             if (data) {
                 setResultado(data);
+                const agora = getSyncedNow();
+                setHoraResultado(`às ${formatLocalTime(agora)}`);
+                setLeiturasPosto((prev) => [{
+                    id: `${agora.getTime()}-${prev.length}`,
+                    created_at: agora.toISOString(),
+                    metodo: data.autorizado ? 'liberado' : 'negado',
+                    pessoas: data.pessoa ? { ...data.pessoa, numero_pulseira: null } : { nome_completo: data.mensagem || 'Não identificado' }
+                }, ...prev].slice(0, 50));
 
                 // Feedback sonoro e métricas operacionais
                 if (data.autorizado) {
@@ -283,6 +303,96 @@ const Fiscalizacao = () => {
             return isoStr;
         }
     };
+
+    if (direcao.nzt) {
+        const liberados = stats.liberados;
+        return (
+            <Box sx={{ p: { xs: 1.5, sm: 2, md: 3 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <CabecalhoPortaria
+                    titulo="Fiscalização de áreas"
+                    contexto={<>Posto: {areaAtual?.nome_area || 'todas as áreas (portaria geral)'}. Operando: {user?.nome || 'operador'}.</>}
+                    cor={tNzt.entrada}
+                    acoesExtras={(
+                        <>
+                            <FormControl size="small" sx={{ minWidth: 220 }}>
+                                <InputLabel id="posto-fiscalizacao">Posto de fiscalização</InputLabel>
+                                <Select labelId="posto-fiscalizacao" label="Posto de fiscalização"
+                                    value={areas.some(a => a.id === selectedAreaId) ? selectedAreaId : ''} onChange={handleAreaChange}>
+                                    <MenuItem value="">Todas as áreas (portaria geral)</MenuItem>
+                                    {areas.map(a => (
+                                        <MenuItem key={a.id} value={a.id}>{a.nome_area}{a.capacidade_maxima ? ` (capacidade ${a.capacidade_maxima})` : ''}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                            <BotaoNzt variante="secundario" aria-pressed={soundEnabled} onClick={() => setSoundEnabled(!soundEnabled)}>
+                                {soundEnabled ? 'Som ligado' : 'Som desligado'}
+                            </BotaoNzt>
+                            <BotaoNzt variante="secundario" onClick={alternarTelaCheia}>{telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}</BotaoNzt>
+                        </>
+                    )}
+                />
+
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) 380px' }, gap: 3, alignItems: 'start' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+                        <Box>
+                            <UniversalPulseiraInput
+                                value={codigoInput}
+                                onChange={(val) => {
+                                    setCodigoInput(val);
+                                    if (!val) { setUltimoCodigoLido(''); setBuscaNomeOptions([]); }
+                                }}
+                                onClear={() => { setCodigoInput(''); setUltimoCodigoLido(''); setBuscaNomeOptions([]); }}
+                                onConfirm={confirmarCampo}
+                                loading={loading}
+                                autoFocus
+                                ultimoCodigoLido={ultimoCodigoLido}
+                                label="Bipe a pulseira, use a câmera ou digite nome ou CPF"
+                                placeholder="Pulseira, nome ou CPF"
+                                helperText="Bipe ou câmera conferem na hora. Número ou CPF digitado: Enter. Nome: escolha na lista."
+                                accentColor={tNzt.primaria}
+                                onAbrirCamera={() => setCameraActive(true)}
+                            />
+                            <ResultadosBuscaNzt
+                                resultados={buscaNomeOptions.map((o) => ({ ...o, nome: o.nome_completo || o.nome }))}
+                                buscando={loadingBuscaNome}
+                                termo={codigoInput === ultimoCodigoLido ? '' : codigoInput}
+                                onEscolher={handleSelectColaboradorNome}
+                            />
+                        </Box>
+
+                        <ResultadoFiscalizacaoNzt
+                            resultado={resultado}
+                            hora={horaResultado}
+                            areaPosto={areaAtual?.nome_area}
+                            areaPostoId={selectedAreaId}
+                            formatarHora={formatarHora}
+                            formatarDataHora={formatarDataHora}
+                            onAbrirFicha={(p) => setCardPessoaModal(p)}
+                        />
+
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                            <Contador valor={stats.total} rotulo="conferidos neste posto" />
+                            <Contador valor={liberados} rotulo="liberados" cor={tNzt.entrada} />
+                            <Contador valor={stats.negados} rotulo="negados" cor={stats.negados ? tNzt.negado : undefined} />
+                        </Box>
+                    </Box>
+
+                    <ListaPassagens logs={leiturasPosto} titulo="Leituras deste posto" vazio="Nenhuma leitura neste posto desde que a página abriu." />
+                </Box>
+
+                <LeitorQrCamera
+                    open={cameraActive}
+                    onClose={() => setCameraActive(false)}
+                    titulo="Fiscalização pela câmera"
+                    instrucao="Aponte a câmera para o QR Code ou código de barras da pulseira. A pessoa vinculada é buscada na hora."
+                    onLeitura={(cod) => { setCameraActive(false); handleProcessarCodigo(cod, 'camera_qr'); }}
+                />
+                {cardPessoaModal && (
+                    <FiscalizacaoPessoaModal open={Boolean(cardPessoaModal)} onClose={() => setCardPessoaModal(null)} pessoa={cardPessoaModal} resultado={resultado} areaFiscalizada={areaAtual} />
+                )}
+            </Box>
+        );
+    }
 
     return (
         <Box sx={{ p: { xs: 1.5, sm: 2.5, md: 3 }, maxWidth: '100%', overflowX: 'hidden' }}>
