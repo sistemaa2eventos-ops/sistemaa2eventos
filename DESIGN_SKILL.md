@@ -28,7 +28,7 @@ Princípios:
 - Painel: React 18 + Vite + JSX + **MUI 5 / Emotion** (`sx`, `styled`). **Não usar Tailwind no painel.**
 - Tokens em `src/styles/tokens.js`; tema em `src/styles/theme.js`. Importar de lá. **Nunca escrever hex, rgba ou px de cor direto no componente.**
 - Ícones: `@mui/icons-material`, importação nomeada, tamanho 16 (menu), 18 (botões), 20 (indicadores).
-- Somente tema **escuro** em produção. Ignorar as "direções A/B/C" de prévia, a menos que o usuário peça.
+- Em produção vale o **visual atual** (tema escuro). O **visual NZT** (seção 12) está em prévia e tem regras próprias: ao mexer em tela com `direcao.nzt`, siga a seção 12. As prévias A/B/C são só de layout; ignore-as, a menos que o usuário peça.
 - `frontend/public-web` (Next + Tailwind) e `mobile-app` (Expo) são outros contextos. Só aplique esta skill neles se o usuário pedir, e avise que usam stack diferente.
 - Versões: `react-router-dom` 7.18 no `web-admin` e 6.30 nos portais (`portal-empresa`, `portal-produtor`). Não use API exclusiva do v7 nos portais. i18n com `i18next` 25.
 - Os portais usam cópia idêntica de tokens e tema. Ao alterar um token, replique nos três projetos.
@@ -95,6 +95,7 @@ Estrutura global (não alterar sem pedido): sidebar fixa de 280px no desktop; ab
 
 - **Flexbox e CSS Grid (via `Grid`/`Box` do MUI) para toda estrutura.** `position: absolute` só para microdetalhes (badge no canto, ícone dentro de input, overlay de feedback). Sticky é permitido para cabeçalho de tabela e barras de ação.
 - **Margens negativas e `translate` para sobrepor cards: proibido.**
+- **`Grid container` direto dentro de `Stack` em coluna exige `useFlexGap`** no Stack. Sem ele, o Stack zera a margem negativa do Grid e os cartões passam da borda à direita.
 - Padding lateral do conteúdo: `{ xs: 1.5, sm: 2.5, md: 3 }` (12/20/24px), igual em todas as telas. Sem container máximo definido: o conteúdo ocupa a área ao lado da sidebar.
 - **Alinhamento à esquerda** em telas de trabalho. Centralizado só em estado vazio, login e feedback de check-in.
 - **Cards lado a lado**: `Grid` com altura igual (`height: '100%'`) e `display: flex; flexDirection: column; justifyContent: space-between` quando houver rodapé ou ação.
@@ -203,14 +204,16 @@ Tela nova **deve parecer do mesmo sistema**: mesmo `PageHeader`, mesmo padding, 
 ## 10. Dívida conhecida (informar, não corrigir sem pedido)
 - Tokens duplicados em `web-admin`, `portal-empresa` e `portal-produtor`: ajuste feito em um precisa ser replicado nos outros.
 - `GlassCard` não tem vidro nem blur (nome legado). Não adicionar blur.
-- `Monitor.jsx`, `PermissoesAcesso.jsx` e `Veiculos.jsx` concentram hex fora dos tokens.
+- Ainda há hex de cor (não branco/preto) fora dos tokens, sobretudo em `Monitor.jsx`, `PermissoesAcesso.jsx` e `Veiculos.jsx`. Branco e preto fixos já passam por `utils/corLegada.js` (seção 12).
 - Falta `prefers-reduced-motion` global e `Skeleton`.
-- `Login.jsx` ainda tem orbes, scanline e grade: precisa ser refeito para cumprir a regra de glow.
+- `Login.jsx` ainda tem orbes, scanline e grade: precisa ser refeito para cumprir a regra de glow. (No visual NZT o login já é outro.)
 - `theme.js` L158 (chip com 6px) deve ir para 8px.
 - `textoFraco` ainda está como `#64748B` em `portal-empresa` e `portal-produtor`. No `web-admin` já está `#7A8BA3` (alteração sem commit). Usar `#7A8BA3` no `tokens.js` dos três projetos.
 - Router em versões diferentes entre admin e portais.
 
 ## 11. Tema claro (planejado, não ativo)
+
+> Este plano era para o visual atual e não foi executado. O tema claro que existe hoje é o do **visual NZT** (seção 12), com paleta própria. Use a tabela abaixo só se a usuária pedir um claro do visual atual.
 
 Só implementar quando o usuário pedir. Quando implementar, **todo componente lê cor do tema por modo** (`theme.palette.mode`), nunca hex direto. É por isso que a regra "zero hex fora de tokens" é pré-requisito.
 
@@ -244,3 +247,43 @@ Regras do claro:
 - Sidebar no claro: `superficie` com borda direita 1px (não escurecer a sidebar para "parecer premium").
 - Gráficos e SVG: ler cor do tema, nunca fixar.
 - Escolha de tema: preferência do usuário salva e, na ausência, `prefers-color-scheme`. Nunca alternar sozinho durante operação.
+
+## 12. Visual NZT (Fase 2, em prévia)
+
+Direção nova aprovada em 01/12/2026. O guia completo está em `docs/design/DESIGN_NZT.md` (com as imagens em `docs/design/telas/`; a pasta não é versionada). As seções 1 a 11 descrevem o **visual atual**, que segue em produção. Enquanto a usuária não decidir a publicação, as duas convivem.
+
+### Como liga
+- Desligado por padrão. Prévia com `?direcao=nzt&tema=claro|escuro` (fica salvo em `nzt_direcao` e `nzt_tema` no localStorage); `?direcao=atual` volta.
+- Build com `VITE_VISUAL_NZT=true` torna o NZT o padrão.
+- No código: `import { direcao } from 'styles/tokens'` → `direcao.nzt` (booleano) e `direcao.tema`. Telas com layout próprio fazem `if (direcao.nzt) return (...)` e mantêm o JSX antigo intacto abaixo.
+- **Central de Monitoramento** (`backend/agent-local/central`): já usa o visual NZT escuro para todos, sem chave. Chega ao PC do evento pelo `ligar-ia-facial.bat`.
+
+### Diferenças em relação ao visual atual
+| Tema | Visual atual (seções 1-11) | Visual NZT |
+|---|---|---|
+| Cores | ciano/neon sobre azul-noite | claro `#EDEFEA` / escuro `#161B19`; ação = **cor do evento** (padrão `#2D4B7C`) |
+| Significado | verde, laranja, vermelho, amarelo, roxo | só entrada (verde), saída/pendente (laranja), negado (vermelho); roxo não existe |
+| Fontes | Space Grotesk + Inter | **Barlow** e **Barlow Condensed** (títulos, números, frase principal) |
+| Raios | 8 / 12 / 999 | 8 controle, 12 alerta, 14 cartão, 20 chip (`raio` em `components/nzt/base.js`) |
+| Profundidade | borda + superfície, sombra leve | borda + superfície, **sem sombra** |
+| Indicadores | `KpiCard` com ícone em caixa | **frase principal** ("312 pessoas dentro agora") + `Contador`; nada de cartões iguais com ícone |
+| Rótulos | uppercase pequeno permitido | **nunca** caixa alta |
+| Largura | sem container máximo | 1160px em telas de visão; telas de operação usam a largura toda |
+
+### Peças (em `src/components/nzt/`, cópia nos portais)
+- `base.js`: `t` (cores do tema), `fonte`, `raio`, `foco`, `tabular`, `corDoEstado`, `COR_EVENTO_PADRAO`.
+- Estrutura: `AppShell`, `EventBand`, `PageHeader`, `Cartao`, `FrasePrincipal`, `Contador`, modelos `ModeloVisao`, `ModeloListaComFicha`, `ModeloOperacao`, `ModeloConfiguracao`.
+- Controles: `Button` (variante), `Field`, `FilterChips` (`opcoes: {valor, rotulo, contagem}`), `DataTable`, `SidePanel`, `UnsavedChangesBar`.
+- Estado: `ResultBand` (faixa da catraca), `Timeline`, `ShiftChart`, `Steps`, `AlertItem`, `DeviceStatus` (`funcionando|instavel|sem_resposta`), `ProgressBar`, `EmptyState` (frase + ação).
+- Portaria: `components/checkin/nzt/PortariaNzt.jsx` (cabeçalho, resultado, lista de passagens, `FaixaResultadoTela`). Monitor: `components/monitor/nzt/`.
+
+Cada tela usa um dos 5 modelos do guia: **A** Visão, **B** Lista com ficha, **C** Operação, **D** Formulário público, **E** Configuração.
+
+### Cores fixas do visual antigo
+- Componente antigo que precisa funcionar nos dois visuais troca o literal por `utils/corLegada.js`: `branco(a)`, `preto(a)`, `neon(cor)`, `sobreCor()`. Sem o NZT, devolvem **a mesma cor de antes**; com ele, a cor do tema.
+- **Nunca** converter o que fica por cima de vídeo ou foto de câmera (CFTV, giro, captura de foto, leitor de QR, overlays do Monitor) nem o editor e a prévia de etiquetas (definem o que sai impresso).
+
+### Regras que a Fase 2 consolidou
+- Portaria (Check-in, Check-out, Fiscalização) mantém **o mesmo fluxo** no NZT: só a aparência muda. A faixa de resultado em tela cheia não captura clique (`pointerEvents: none`) e durante o aviso mostra só a mensagem do próprio registro.
+- Contratos não mudam por causa do visual: rotas, endpoints, eventos de socket, chaves de configuração e de localStorage, permissões e colunas.
+- Testar sempre os dois visuais (atual e NZT claro/escuro) e 375px sem rolagem lateral.
