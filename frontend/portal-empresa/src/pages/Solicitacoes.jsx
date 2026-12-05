@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Box, Button, Chip, CircularProgress, Stack, Typography } from '@mui/material';
+import { Box, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from '@mui/material';
 import { Add as AddIcon } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import api, { dadosDe, erroDe } from '../services/api';
@@ -15,6 +15,7 @@ const Solicitacoes = () => {
     const { enqueueSnackbar } = useSnackbar();
     const [lista, setLista] = useState(null);
     const [pedido, setPedido] = useState(null);
+    const [aCancelar, setACancelar] = useState(null);
 
     const carregar = useCallback(async () => {
         try { setLista(dadosDe(await api.get('/solicitacoes')) || []); }
@@ -23,8 +24,11 @@ const Solicitacoes = () => {
 
     useEffect(() => { carregar(); }, [carregar]);
 
-    const cancelar = async (s) => {
-        if (!window.confirm('Cancelar este pedido?')) return;
+    // Confirmação na janela do portal (antes: caixa do navegador)
+    const cancelar = (s) => setACancelar(s);
+    const confirmarCancelamento = async () => {
+        const s = aCancelar;
+        setACancelar(null);
         try {
             await api.post(`/solicitacoes/${s.id}/cancelar`);
             enqueueSnackbar('Pedido cancelado.', { variant: 'info' });
@@ -93,6 +97,18 @@ const Solicitacoes = () => {
                 })}
             </Stack>
             <PedidoDialog pedido={pedido} onClose={() => setPedido(null)} onEnviado={carregar} />
+            <Dialog open={!!aCancelar} onClose={() => setACancelar(null)} maxWidth="xs" fullWidth>
+                <DialogTitle>Cancelar pedido</DialogTitle>
+                <DialogContent>
+                    <Typography variant="body2" sx={{ color: cores.textoSecundario }}>
+                        O pedido sai da fila da organização. Se precisar, é só fazer outro.
+                    </Typography>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setACancelar(null)} sx={{ color: cores.textoSecundario }}>Voltar</Button>
+                    <Button variant="contained" color="error" onClick={confirmarCancelamento} autoFocus>Cancelar pedido</Button>
+                </DialogActions>
+            </Dialog>
         </>
     );
 };

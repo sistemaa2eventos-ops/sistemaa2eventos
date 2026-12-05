@@ -6,6 +6,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import GlassCard from '../common/GlassCard';
 import { cores } from '../../styles/tokens';
+import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 
 /**
  * Cópia dos documentos para o Google Drive: conectar a conta (uma vez), acompanhar e copiar
@@ -13,6 +14,7 @@ import { cores } from '../../styles/tokens';
  */
 const GoogleDriveCard = () => {
     const { enqueueSnackbar } = useSnackbar();
+    const confirmar = useConfirmacao();
     const location = useLocation();
     const navigate = useNavigate();
     const [st, setSt] = useState(null);
@@ -85,7 +87,7 @@ const GoogleDriveCard = () => {
     };
 
     const desconectar = async () => {
-        if (!window.confirm('Desconectar o Google Drive? As cópias que já estão lá continuam no Drive; os documentos novos deixam de ser copiados.')) return;
+        if (!(await confirmar({ titulo: 'Desconectar o Google Drive', mensagem: 'As cópias que já estão lá continuam no Drive; os documentos novos deixam de ser copiados.', textoConfirmar: 'Desconectar' }))) return;
         setAcao('desconectar');
         try {
             await api.post('/drive/desconectar');

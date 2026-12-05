@@ -20,7 +20,7 @@ import {
 import PessoaFoto from '../common/PessoaFoto';
 import { textoOrigemAreas } from '../areas/origemAreas';
 import { cores, tom } from '../../styles/tokens';
-import { branco, neon, preto } from '../../utils/corLegada';
+import { branco, doVisual, neon, preto } from '../../utils/corLegada';
 
 // Tudo vem da própria resposta da fiscalização (situação de hoje). Não busca o cadastro: lá a pulseira e
 // o check-in podem ser de outro dia e misturariam dados antigos com os de agora.
@@ -246,7 +246,7 @@ const FiscalizacaoPessoaModal = ({
                                     Situação no cadastro: {rotuloCredencial(pessoa.status_acesso)}
                                 </Typography>
                                 {!pessoa.credenciado && pessoa.motivo_nao_credenciado && pessoa.motivo_nao_credenciado !== `Situação: ${pessoa.status_acesso}` && (
-                                    <Typography variant="caption" sx={{ color: '#FFB3C6', display: 'block' }}>{pessoa.motivo_nao_credenciado}</Typography>
+                                    <Typography variant="caption" sx={{ color: doVisual('#FFB3C6', cores.erro), display: 'block' }}>{pessoa.motivo_nao_credenciado}</Typography>
                                 )}
                             </Box>
                         </Secao>

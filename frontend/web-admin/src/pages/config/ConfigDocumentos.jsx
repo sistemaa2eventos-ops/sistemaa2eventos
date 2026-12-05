@@ -13,6 +13,7 @@ import NeonButton from '../../components/common/NeonButton';
 import CatalogoDocumentosDialog from '../../components/documentos/CatalogoDocumentosDialog';
 import CopiarConfiguracaoDialog from '../../components/documentos/CopiarConfiguracaoDialog';
 import { cores, botaoSecundario, acaoTabelaPerigo, tom } from '../../styles/tokens';
+import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 
 const PADRAO = '*';
 const normalizar = (f) => String(f || '').trim().replace(/\s+/g, ' ').toUpperCase();
@@ -24,6 +25,7 @@ const normalizar = (f) => String(f || '').trim().replace(/\s+/g, ' ').toUpperCas
  */
 const ConfigDocumentos = () => {
     const { enqueueSnackbar } = useSnackbar();
+    const confirmar = useConfirmacao();
     const [carregando, setCarregando] = useState(true);
     const [salvando, setSalvando] = useState(false);
     const [alterado, setAlterado] = useState(false);
@@ -88,7 +90,7 @@ const ConfigDocumentos = () => {
             setTipos(prev => prev.filter((_, i) => i !== idx));
             return;
         }
-        if (!window.confirm(`Excluir o tipo "${t.nome}"? Não dá para desfazer. Alterações não salvas nesta tela serão descartadas.`)) return;
+        if (!(await confirmar({ titulo: 'Excluir tipo de documento', mensagem: `Excluir o tipo "${t.nome}"? Não dá para desfazer. Alterações não salvas nesta tela serão descartadas.`, textoConfirmar: 'Excluir' }))) return;
         try {
             const resp = await api.delete(`/documentos/config/tipos/${t.id}`);
             aplicar(resp.data?.data || {});
@@ -114,7 +116,7 @@ const ConfigDocumentos = () => {
             setRegras(prev => { const { [f]: _removida, ...resto } = prev; return resto; });
             return;
         }
-        if (!window.confirm(`Excluir a função "${f}"? As marcações de documento dela também são removidas. Alterações não salvas nesta tela serão descartadas.`)) return;
+        if (!(await confirmar({ titulo: 'Excluir função', mensagem: `Excluir a função "${f}"? As marcações de documento dela também são removidas. Alterações não salvas nesta tela serão descartadas.`, textoConfirmar: 'Excluir' }))) return;
         try {
             const resp = await api.delete(`/documentos/config/funcoes/${encodeURIComponent(f)}`);
             aplicar(resp.data?.data || {});

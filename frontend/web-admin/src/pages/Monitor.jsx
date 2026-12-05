@@ -68,7 +68,7 @@ import AbaOperadoresCentral from '../components/monitor/AbaOperadoresCentral';
 import useVisaoNoturna from '../hooks/useVisaoNoturna';
 import { comoRotulo } from '../utils/formatadores';
 import { resolverEnderecoCentral } from '../utils/centralEndereco';
-import { branco, neon, preto } from '../utils/corLegada';
+import { branco, neon, preto, textoSobre } from '../utils/corLegada';
 
 // Central de Monitoramento servida pelo agente do PC do evento (vídeo por WebRTC direto, sem a VPS)
 // Selo de conexão em tempo real
@@ -754,7 +754,7 @@ const Monitor = () => {
                 onClick={() => setOpenSecretAlertModal(true)}
                 sx={{ 
                   bgcolor: cores.alerta, 
-                  color: '#000000', 
+                  color: textoSobre(cores.alerta), 
                   fontWeight: 700, 
                   fontSize: '0.75rem',
                   '&:hover': { bgcolor: cores.alerta } 
@@ -940,7 +940,7 @@ const Monitor = () => {
                         fontSize: '0.75rem',
                         fontWeight: 700,
                         bgcolor: cores.primaria,
-                        color: '#000000',
+                        color: textoSobre(cores.primaria),
                         letterSpacing: 0.5
                       }}
                     />
@@ -1083,7 +1083,7 @@ const Monitor = () => {
                         fontSize: '0.75rem',
                         fontWeight: 700,
                         bgcolor: cores.alerta,
-                        color: '#000000',
+                        color: textoSobre(cores.alerta),
                         letterSpacing: 0.5
                       }}
                     />
@@ -1115,7 +1115,7 @@ const Monitor = () => {
               <Chip
                 label={comoRotulo(activeAlert?.watchlist?.nivel_alerta) || 'Crítico'}
                 size="small"
-                sx={{ bgcolor: cores.alerta, color: '#000000', fontWeight: 700, fontSize: '0.75rem' }}
+                sx={{ bgcolor: cores.alerta, color: textoSobre(cores.alerta), fontWeight: 700, fontSize: '0.75rem' }}
               />
             </Stack>
 
@@ -1202,11 +1202,11 @@ const Monitor = () => {
             }}
             sx={{
               bgcolor: cores.sucesso,
-              color: '#000000',
+              color: textoSobre(cores.sucesso),
               fontWeight: 700,
               flex: { xs: '1 1 auto', sm: '0 0 auto' },
               boxShadow: '0 4px 14px rgba(0, 230, 118, 0.4)',
-              '&:hover': { bgcolor: cores.sucesso, color: '#000000' }
+              '&:hover': { bgcolor: cores.sucesso, color: textoSobre(cores.sucesso) }
             }}
           >
             Concluir rastreamento
@@ -1448,7 +1448,7 @@ const Monitor = () => {
                                     <Box sx={{ flex: 1, minWidth: 0 }}>
                                         <Typography component="div" variant="body2" fontWeight={700} color={isWatchlist ? cores.alerta : cores.textoForte} noWrap sx={{ fontSize: { xs: '0.875rem', sm: '0.9375rem' } }}>
                                             {log.pessoas?.nome_completo || log.pessoas?.nome || log.pessoa_nome || 'Anônimo'}
-                                            {isWatchlist && <Chip label="Monitorado" size="small" sx={{ ml: 1, bgcolor: cores.alerta, color: '#000000', fontWeight: 700, height: 18, fontSize: '0.6875rem' }} />}
+                                            {isWatchlist && <Chip label="Monitorado" size="small" sx={{ ml: 1, bgcolor: cores.alerta, color: textoSobre(cores.alerta), fontWeight: 700, height: 18, fontSize: '0.6875rem' }} />}
                                         </Typography>
                                         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={{ xs: 0, sm: 2 }}>
                                             <Typography variant="caption" color="text.secondary" noWrap>{log.area_nome || 'Sem área'}</Typography>
@@ -2105,7 +2105,7 @@ const Monitor = () => {
                                 variant="contained"
                                 startIcon={<GridViewIcon />}
                                 onClick={() => setOpenSelectCamerasDialog(true)}
-                                sx={{ bgcolor: cores.primaria, color: '#000000', fontWeight: 700 }}
+                                sx={{ bgcolor: cores.primaria, color: textoSobre(cores.primaria), fontWeight: 700 }}
                             >
                                 Selecionar câmeras no mosaico
                             </Button>
@@ -2114,7 +2114,7 @@ const Monitor = () => {
                                 variant="contained"
                                 startIcon={<SettingsIcon />}
                                 onClick={() => setOpenGerenciarCamerasModal(true)}
-                                sx={{ bgcolor: cores.primaria, color: '#000000', fontWeight: 700 }}
+                                sx={{ bgcolor: cores.primaria, color: textoSobre(cores.primaria), fontWeight: 700 }}
                             >
                                 Gerenciar câmeras agora
                             </Button>
@@ -2832,7 +2832,7 @@ const Monitor = () => {
                           size="small"
                           startIcon={<SettingsIcon />}
                           onClick={() => { setOpenSelectCamerasDialog(false); setOpenGerenciarCamerasModal(true); }}
-                          sx={{ bgcolor: cores.primaria, color: '#000000', fontWeight: 700 }}
+                          sx={{ bgcolor: cores.primaria, color: textoSobre(cores.primaria), fontWeight: 700 }}
                       >
                           Gerenciar câmeras agora
                       </Button>
@@ -2923,7 +2923,7 @@ const Monitor = () => {
                       setOpenSelectCamerasDialog(false);
                       enqueueSnackbar('Mosaico CFTV atualizado!', { variant: 'success' });
                   }}
-                  sx={{ bgcolor: cores.primaria, color: '#000000', fontWeight: 700, flex: { xs: 1, sm: 'initial' }, '&:hover': { bgcolor: cores.primaria } }}
+                  sx={{ bgcolor: cores.primaria, color: textoSobre(cores.primaria), fontWeight: 700, flex: { xs: 1, sm: 'initial' }, '&:hover': { bgcolor: cores.primaria } }}
               >
                   Aplicar mosaico
               </Button>
@@ -3186,7 +3186,7 @@ const Monitor = () => {
                   onClick={handleConfirmDeixarMonitorar}
                   disabled={stopMonitoringLoading}
                   startIcon={stopMonitoringLoading ? <CircularProgress size={16} color="inherit" /> : <VisibilityOffIcon />}
-                  sx={{ bgcolor: cores.primaria, color: '#000000', fontWeight: 700, '&:hover': { bgcolor: cores.primaria } }}
+                  sx={{ bgcolor: cores.primaria, color: textoSobre(cores.primaria), fontWeight: 700, '&:hover': { bgcolor: cores.primaria } }}
               >
                   {stopMonitoringLoading ? 'Encerrando...' : 'Confirmar e deixar de monitorar'}
               </Button>

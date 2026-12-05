@@ -170,7 +170,7 @@ const TerminaisListaCard = ({ terminais = [] }) => {
                         <Typography variant="body2" sx={{ color: branco(0.6), fontWeight: 700 }}>
                             Nenhum equipamento conectado ao evento
                         </Typography>
-                        <Typography variant="caption" sx={{ color: branco(0.4), display: 'block', maxWidth: 280, mx: 'auto', mt: 0.5 }}>
+                        <Typography variant="caption" sx={{ color: branco(0.6), display: 'block', maxWidth: 280, mx: 'auto', mt: 0.5 }}>
                             Cadastre os leitores em Configurações → Leitores e dispositivos.
                         </Typography>
                     </Box>
@@ -277,7 +277,7 @@ const TerminaisListaCard = ({ terminais = [] }) => {
                 justifyContent: 'space-between',
                 alignItems: 'center'
             }}>
-                <Typography variant="caption" sx={{ color: branco(0.45), fontSize: '0.75rem' }}>
+                <Typography variant="caption" sx={{ color: branco(0.6), fontSize: '0.75rem' }}>
                     Status atualizado automaticamente
                 </Typography>
             </Box>

@@ -280,8 +280,9 @@ Direção nova aprovada em 01/12/2026. O guia completo está em `docs/design/DES
 Cada tela usa um dos 5 modelos do guia: **A** Visão, **B** Lista com ficha, **C** Operação, **D** Formulário público, **E** Configuração.
 
 ### Cores fixas do visual antigo
-- Componente antigo que precisa funcionar nos dois visuais troca o literal por `utils/corLegada.js`: `branco(a)`, `preto(a)`, `neon(cor)`, `sobreCor()`. Sem o NZT, devolvem **a mesma cor de antes**; com ele, a cor do tema.
+- Componente antigo que precisa funcionar nos dois visuais troca o literal por `utils/corLegada.js`: `branco(a)`, `preto(a)`, `neon(cor)`, `textoSobre(fundo)` (texto em botão cheio ou chip: no NZT escuro os fundos são claros e no claro são escuros, então nunca fixar `'#000'` nem branco) e `doVisual(atual, nzt)` (fundo escuro, borda neon, hover ou degradê do visual antigo com o equivalente do tema). Sem o NZT, devolvem **a mesma cor de antes**; com ele, a cor do tema.
 - **Nunca** converter o que fica por cima de vídeo ou foto de câmera (CFTV, giro, captura de foto, leitor de QR, overlays do Monitor) nem o editor e a prévia de etiquetas (definem o que sai impresso).
+- O que sai **impresso** (crachá, código de barras, QR, papel) usa cor fixa e **nunca** `cores.*`: em 27/11 um token dentro de texto de SVG pintou de preto o fundo do código de barras. O teste `backend/api-nodejs/tests/etiquetaCoresFixas.test.js` confere.
 
 ### Regras que a Fase 2 consolidou
 - Portaria (Check-in, Check-out, Fiscalização) mantém **o mesmo fluxo** no NZT: só a aparência muda. A faixa de resultado em tela cheia não captura clique (`pointerEvents: none`) e durante o aviso mostra só a mensagem do próprio registro.

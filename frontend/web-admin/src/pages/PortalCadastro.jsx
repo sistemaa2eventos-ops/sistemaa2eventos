@@ -9,8 +9,8 @@ import { CloudUpload } from '@mui/icons-material';
 import PhotoCapture from '../components/common/PhotoCapture';
 import api from '../services/api';
 import { reduzirFoto } from '../utils/FaceValidator';
-import { cores } from '../styles/tokens';
-import { branco } from '../utils/corLegada';
+import { cores, tom } from '../styles/tokens';
+import { branco, doVisual, textoSobre } from '../utils/corLegada';
 
 const PortalCadastro = () => {
     const [searchParams] = useSearchParams();
@@ -135,7 +135,7 @@ const PortalCadastro = () => {
     if (error && !empresaData) {
         return (
             <Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', bgcolor: cores.superficie, p: 3 }}>
-                <Paper sx={{ p: 5, borderRadius: 1.5, maxWidth: 500, textAlign: 'center', bgcolor: 'rgba(10, 22, 40, 0.9)', border: '1px solid rgba(255, 51, 102, 0.3)' }}>
+                <Paper sx={{ p: 5, borderRadius: 1.5, maxWidth: 500, textAlign: 'center', bgcolor: doVisual('rgba(10, 22, 40, 0.9)', cores.superficie), border: `1px solid ${doVisual('rgba(255, 51, 102, 0.3)', tom(cores.erro, 0.35))}` }}>
                     <Typography variant="h5" color={cores.erro} sx={{ mb: 2, fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700 }}>Acesso negado</Typography>
                     <Typography color="text.secondary">{error}</Typography>
                 </Paper>
@@ -146,7 +146,7 @@ const PortalCadastro = () => {
     if (success) {
         return (
             <Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', bgcolor: cores.superficie, p: 3 }}>
-                <Paper sx={{ p: 5, borderRadius: 1.5, maxWidth: 500, textAlign: 'center', bgcolor: 'rgba(10, 22, 40, 0.9)', border: '1px solid rgba(0, 255, 136, 0.3)' }}>
+                <Paper sx={{ p: 5, borderRadius: 1.5, maxWidth: 500, textAlign: 'center', bgcolor: doVisual('rgba(10, 22, 40, 0.9)', cores.superficie), border: `1px solid ${doVisual('rgba(0, 255, 136, 0.3)', tom(cores.sucesso, 0.35))}` }}>
                     <Typography variant="h5" color={cores.sucesso} sx={{ mb: 2, fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700 }}>Cadastro recebido</Typography>
                     <Typography color="text.secondary">{success}</Typography>
                 </Paper>
@@ -169,8 +169,8 @@ const PortalCadastro = () => {
                 <Paper sx={{ 
                     p: { xs: 3, md: 5 }, 
                     borderRadius: 1.5, 
-                    bgcolor: 'rgba(10, 22, 40, 0.8)', 
-                    border: '1px solid rgba(0, 212, 255, 0.1)',
+                    bgcolor: doVisual('rgba(10, 22, 40, 0.8)', cores.superficie), 
+                    border: `1px solid ${doVisual('rgba(0, 212, 255, 0.1)', cores.borda)}`,
                     backdropFilter: 'blur(10px)'
                 }}>
                     <Box sx={{ textAlign: 'center', mb: 4, pb: 3, borderBottom: `1px solid ${branco(0.05)}` }}>
@@ -276,10 +276,10 @@ const PortalCadastro = () => {
                                 sx={{ 
                                     py: 2, 
                                     bgcolor: cores.primaria, 
-                                    color: '#000000', 
+                                    color: textoSobre(cores.primaria), 
                                     fontWeight: 700,
                                     fontSize: '1.25rem',
-                                    '&:hover': { bgcolor: '#0099BB' }
+                                    '&:hover': { bgcolor: doVisual('#0099BB', cores.primariaHover) }
                                 }}
                             >
                                 {submitting ? <CircularProgress size={24} sx={{ color: '#000000' }} /> : 'Enviar cadastro para análise'}

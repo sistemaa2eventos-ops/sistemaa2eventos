@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { TextField } from '@mui/material';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 
 const ConfirmacaoContext = createContext(null);
@@ -8,18 +9,26 @@ const ConfirmacaoContext = createContext(null);
  *
  *   const confirmar = useConfirmacao();
  *   if (!(await confirmar({ titulo: 'Excluir área', mensagem: 'Excluir esta área?' }))) return;
+ *
+ * Com `campo`, pede um texto (no lugar do window.prompt) e devolve o texto digitado, ou null se cancelar:
+ *   const motivo = await confirmar({ titulo: 'Expulsar', campo: { rotulo: 'Motivo' } });
  */
 export const ConfirmacaoProvider = ({ children }) => {
     const [opcoes, setOpcoes] = useState(null);
+    const [texto, setTexto] = useState('');
     const resolverRef = useRef(null);
 
     const confirmar = useCallback((opts = {}) => new Promise((resolve) => {
         resolverRef.current = resolve;
-        setOpcoes(typeof opts === 'string' ? { mensagem: opts } : opts);
+        const o = typeof opts === 'string' ? { mensagem: opts } : opts;
+        setTexto(o.campo?.valorInicial || '');
+        setOpcoes(o);
     }), []);
 
+    const campo = opcoes?.campo;
+
     const responder = (resposta) => {
-        resolverRef.current?.(resposta);
+        resolverRef.current?.(campo ? (resposta && texto.trim() ? texto.trim() : null) : resposta);
         resolverRef.current = null;
         setOpcoes(null);
     };
@@ -36,7 +45,20 @@ export const ConfirmacaoProvider = ({ children }) => {
                 perigo={opcoes?.perigo !== false}
                 onConfirm={() => responder(true)}
                 onCancel={() => responder(false)}
-            />
+                confirmDisabled={!!campo && !texto.trim()}
+            >
+                {campo && (
+                    <TextField
+                        autoFocus
+                        fullWidth
+                        label={campo.rotulo}
+                        value={texto}
+                        onChange={(e) => setTexto(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter' && texto.trim()) responder(true); }}
+                        sx={{ mt: 2 }}
+                    />
+                )}
+            </ConfirmDialog>
         </ConfirmacaoContext.Provider>
     );
 };

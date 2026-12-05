@@ -4,7 +4,7 @@ import { ErrorOutline as RecusaIcon } from '@mui/icons-material';
 
 import localCheckinService from '../../services/LocalCheckinService';
 import { cores } from '../../styles/tokens';
-import { branco } from '../../utils/corLegada';
+import { branco, doVisual } from '../../utils/corLegada';
 
 const ROTULO_TIPO = { checkout: 'Saída', checkin: 'Entrada' };
 
@@ -63,7 +63,7 @@ const RecusadosSincronizacao = ({ cor = cores.erro }) => {
             sx={{ mt: 1.5, p: 1.25, borderRadius: 1.5, border: `1px solid ${cor}66`, bgcolor: `${cor}14`, maxHeight: 220, overflowY: 'auto' }}
         >
             <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} mb={0.75}>
-                <Typography variant="body2" fontWeight={700} sx={{ color: '#FFB3C6', display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                <Typography variant="body2" fontWeight={700} sx={{ color: doVisual('#FFB3C6', cores.erro), display: 'flex', alignItems: 'center', gap: 0.75 }}>
                     <RecusaIcon sx={{ fontSize: 18 }} /> Recusados pelo servidor ({itens.length})
                 </Typography>
                 <Button size="small" onClick={dispensarTodos} disabled={dispensando} sx={{ color: cores.textoForte, textTransform: 'none', fontWeight: 700 }}>
@@ -81,7 +81,7 @@ const RecusadosSincronizacao = ({ cor = cores.erro }) => {
                             <Typography variant="body2" fontWeight={700} noWrap>
                                 {ROTULO_TIPO[item.payload?.tipo] || 'Acesso'}: {descreverCodigo(item.payload)}
                             </Typography>
-                            <Typography variant="caption" sx={{ color: '#FFB3C6', display: 'block' }} noWrap>
+                            <Typography variant="caption" sx={{ color: doVisual('#FFB3C6', cores.erro), display: 'block' }} noWrap>
                                 {item.observacao || 'Recusado pelo servidor'}
                             </Typography>
                         </Box>

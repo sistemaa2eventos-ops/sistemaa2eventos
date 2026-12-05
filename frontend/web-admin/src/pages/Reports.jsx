@@ -38,7 +38,7 @@ import { useEmpresas } from '../hooks/useEmpresas';
 import api from '../services/api';
 
 import { comoRotulo } from '../utils/formatadores';
-import { branco, neon } from '../utils/corLegada';
+import { branco, neon, textoSobre } from '../utils/corLegada';
 /**
  * NZT Relatórios: Central operacional e executiva de relatórios do sistema.
  * Apresenta o Relatório Diário de Acessos consolidado (Empresa, Colaborador, CPF, Função,
@@ -814,7 +814,7 @@ const Reports = () => {
                                     variant="contained"
                                     fullWidth
                                     onClick={loadDiarioConsolidado}
-                                    sx={{ height: 40, minWidth: 40, p: 0, bgcolor: cores.primaria, color: '#000000', '&:hover': { bgcolor: cores.sucesso } }}
+                                    sx={{ height: 40, minWidth: 40, p: 0, bgcolor: cores.primaria, color: textoSobre(cores.primaria), '&:hover': { bgcolor: cores.sucesso } }}
                                     title="Atualizar dados"
                                 >
                                     <RefreshIcon />
@@ -909,7 +909,7 @@ const Reports = () => {
                                     else if (tab === 'pulseiras') loadPulseiras();
                                     else loadTab(tab);
                                 }}
-                                sx={{ bgcolor: cores.primaria, color: '#000000', fontWeight: 700 }}
+                                sx={{ bgcolor: cores.primaria, color: textoSobre(cores.primaria), fontWeight: 700 }}
                             >
                                 Atualizar
                             </Button>

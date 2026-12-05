@@ -22,7 +22,7 @@ import api from '../services/api';
 import { useSnackbar } from 'notistack';
 import { botaoSecundario, cores, direcao, tom } from '../styles/tokens';
 import PessoasNzt from '../components/pessoa/nzt/PessoasNzt';
-import { branco, neon, preto } from '../utils/corLegada';
+import { branco, neon, preto, textoSobre } from '../utils/corLegada';
 
 
 const Pessoas = () => {
@@ -393,7 +393,7 @@ const Pessoas = () => {
               <Button
                 variant="contained"
                 onClick={() => { const link = document.createElement('a'); link.href = qrImage; link.download = `QR_${qrPessoa?.nome}.png`; link.click(); }}
-                sx={{ bgcolor: cores.sucesso, color: '#000000', fontWeight: 700, height: 38 }}
+                sx={{ bgcolor: cores.sucesso, color: textoSobre(cores.sucesso), fontWeight: 700, height: 38 }}
               >
                 Baixar png
               </Button>

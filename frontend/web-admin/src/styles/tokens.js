@@ -69,6 +69,7 @@ const NZT_BASE = {
         ink: '#18211E', muted: '#5B6661', btnBorder: '#B9C0B7', fieldBorder: '#8E978F',
         in: '#2F7A4B', inStrong: '#1F5C37', out: '#9A5512', outBar: '#C98A4B', deny: '#B3261E',
         primary: '#2D4B7C', primaryHover: '#243D66', primaryDark: '#1C3050', onPrimary: '#FFFFFF', link: '#2D4B7C', focus: '#6F8FC4',
+        whatsapp: '#1A7A43',
         resultado: {
             entrada: { fundo: '#2F7A4B', texto: '#FFFFFF' },
             saida: { fundo: '#9A5512', texto: '#FFFFFF' },
@@ -80,6 +81,7 @@ const NZT_BASE = {
         ink: '#E8ECE7', muted: '#A3ADA7', btnBorder: '#46504B', fieldBorder: '#56615B',
         in: '#6CC592', inStrong: '#7BD7A1', out: '#E7A867', outBar: '#C98A4B', deny: '#F08A80',
         primary: '#9DB8E6', primaryHover: '#B4C9EC', primaryDark: '#7E9FD6', onPrimary: '#14202F', link: '#9DB8E6', focus: '#6F8FC4',
+        whatsapp: '#25D366',
         resultado: {
             entrada: { fundo: '#6CC592', texto: '#0F1A14' },
             saida: { fundo: '#E7A867', texto: '#1E1407' },
@@ -99,7 +101,7 @@ const coresNzt = (t) => ({
     texto: t.ink, textoForte: t.ink, textoSuave: t.ink, textoSecundario: t.muted, textoFraco: t.muted,
     textoSobrePrimaria: t.onPrimary,
     // Tokens novos (só existem no visual NZT; telas novas usam estes)
-    lateral: t.side, afundado: t.sunk, divisoria: t.rule2,
+    lateral: t.side, afundado: t.sunk, divisoria: t.rule2, whatsapp: t.whatsapp,
     bordaBotao: t.btnBorder, bordaCampo: t.fieldBorder,
     entradaForte: t.inStrong, barraSaida: t.outBar, link: t.link, foco: t.focus
 });

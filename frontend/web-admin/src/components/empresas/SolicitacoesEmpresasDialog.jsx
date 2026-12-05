@@ -7,6 +7,7 @@ import api from '../../services/api';
 import TituloModal from '../common/TituloModal';
 import NeonButton from '../common/NeonButton';
 import { botaoSecundario, cores, funcao } from '../../styles/tokens';
+import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 
 export const TIPO_SOLICITACAO = {
     excluir_participante: { rotulo: 'Excluir participante', cor: cores.erro },
@@ -38,6 +39,7 @@ const chipSx = (cor) => ({ fontWeight: 700, color: cor, bgcolor: `${cor}1F`, bor
  */
 const SolicitacoesEmpresasDialog = ({ open, onClose, onAlterado }) => {
     const { enqueueSnackbar } = useSnackbar();
+    const confirmar = useConfirmacao();
     const [status, setStatus] = useState('pendente');
     const [lista, setLista] = useState([]);
     const [carregando, setCarregando] = useState(false);
@@ -63,7 +65,7 @@ const SolicitacoesEmpresasDialog = ({ open, onClose, onAlterado }) => {
         const aviso = s.tipo.startsWith('excluir')
             ? `Aprovar e EXCLUIR "${s.alvo_resumo}"? Não dá para desfazer.`
             : `Aprovar "${TIPO_SOLICITACAO[s.tipo]?.rotulo}" de ${s.empresa_nome}?`;
-        if (!window.confirm(aviso)) return;
+        if (!(await confirmar({ titulo: 'Aprovar pedido', mensagem: aviso, textoConfirmar: 'Aprovar', perigo: s.tipo.startsWith('excluir') }))) return;
         setOcupado(s.id);
         try {
             await api.post(`/empresas/solicitacoes/${s.id}/aprovar`);

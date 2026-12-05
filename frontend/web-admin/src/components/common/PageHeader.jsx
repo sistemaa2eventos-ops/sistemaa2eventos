@@ -1,6 +1,11 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
-import { cores, fontes, tamanhos } from '../../styles/tokens';
+import { cores, direcao, fontes, tamanhos } from '../../styles/tokens';
+
+// Visual NZT: título da página com 44px no computador (guia, seção 3), igual ao cabeçalho NZT
+const TITULO = direcao.nzt
+    ? { fontSize: { xs: '2rem', md: '2.75rem' }, lineHeight: 1.05 }
+    : { fontSize: { xs: '1.25rem', sm: tamanhos.xxl, md: '1.75rem' }, lineHeight: 1.2 };
 
 /**
  * Cabeçalho padrão de página: título curto + uma frase de subtítulo (+ ações à direita).
@@ -14,7 +19,7 @@ const PageHeader = ({ title, subtitle, breadcrumbs, action, sx }) => (
             <Box sx={{ minWidth: 0 }}>
                 <Typography
                     component="h1"
-                    sx={{ fontFamily: fontes.titulo, fontWeight: 700, fontSize: { xs: '1.25rem', sm: tamanhos.xxl, md: '1.75rem' }, color: cores.textoForte, lineHeight: 1.2 }}
+                    sx={{ fontFamily: fontes.titulo, fontWeight: 700, color: cores.textoForte, ...TITULO }}
                 >
                     {title}
                 </Typography>

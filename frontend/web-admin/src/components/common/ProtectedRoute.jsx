@@ -5,6 +5,7 @@ import { Box, Typography, Button } from '@mui/material';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 
 import { botaoSecundario, cores } from '../../styles/tokens';
+import { doVisual, textoSobre } from '../../utils/corLegada';
 export const MODULE_ROUTES = [
   { modulo: 'checkin', path: '/checkin', label: 'Check-in' },
   { modulo: 'checkout', path: '/checkout', label: 'Check-out' },
@@ -108,8 +109,8 @@ const AccessDenied = () => {
             variant="contained"
             onClick={() => navigate(firstAllowed.path)}
             sx={{
-              background: 'linear-gradient(135deg, #00D4FF 0%, #7B2FBE 100%)',
-              color: '#000000',
+              background: doVisual('linear-gradient(135deg, #00D4FF 0%, #7B2FBE 100%)', cores.primaria),
+              color: textoSobre(cores.primaria),
               fontWeight: 700,
               boxShadow: '0 0 15px rgba(0, 212, 255, 0.4)'
             }}

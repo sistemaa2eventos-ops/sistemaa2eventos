@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Box } from '@mui/material';
 import { cores } from '../../../styles/tokens';
+import { doVisual } from '../../../utils/corLegada';
 
 /**
  * Réguas profissional de prancheta gráfica (superior e lateral).
@@ -45,7 +46,7 @@ export const ReguaEditor = ({
         return marcas;
     }, [alturaMm, escala, zoom]);
 
-    const corTexto = 'rgba(148, 163, 184, 0.7)';
+    const corTexto = 'rgba(148, 163, 184, 0.9)';
     const corTraco = 'rgba(148, 163, 184, 0.25)';
     const bgRegua = '#070E1B';
 
@@ -68,7 +69,7 @@ export const ReguaEditor = ({
                     zIndex: 20,
                     fontSize: '9px',
                     fontFamily: 'monospace',
-                    color: cores.primaria,
+                    color: doVisual(cores.primaria, corTexto), // régua escura também no tema claro
                     fontWeight: 'bold',
                     userSelect: 'none'
                 }}

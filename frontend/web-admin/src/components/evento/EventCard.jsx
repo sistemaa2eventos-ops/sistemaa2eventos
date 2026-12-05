@@ -93,16 +93,14 @@ const EventCard = ({ evento, toggleStatus, handleGerenciar, handleOpenDialog, ha
                     <Box sx={{ flex: 1, textAlign: 'center' }}>
                         <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>Empresas</Typography>
                         <Typography variant="h6" sx={{ color: cores.primaria, fontWeight: 700 }}>
-                            {String(evento.total_empresas || 0).padStart(2, '0')}
+                            {(evento.total_empresas || 0).toLocaleString('pt-BR')}
                         </Typography>
                     </Box>
                     <Box sx={{ width: '1px', background: branco(0.05) }} />
                     <Box sx={{ flex: 1, textAlign: 'center' }}>
                         <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>Pessoas</Typography>
                         <Typography variant="h6" sx={{ color: cores.secundaria, fontWeight: 700 }}>
-                            {evento.total_pessoas > 1000
-                                ? `${(evento.total_pessoas / 1000).toFixed(1)}k`
-                                : evento.total_pessoas || 0}
+                            {(evento.total_pessoas || 0).toLocaleString('pt-BR')}
                         </Typography>
                     </Box>
                 </Box>

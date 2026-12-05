@@ -29,6 +29,7 @@ import { comoRotulo } from '../utils/formatadores';
 import TituloModal from '../components/common/TituloModal';
 import { entrarTelaCheia, sairTelaCheia, estaEmTelaCheia, ouvirTelaCheia, suportaTelaCheia } from '../utils/telaCheia';
 import { cores, tom } from '../styles/tokens';
+import { textoSobre } from '../utils/corLegada';
 
 /** Relógio isolado: antes o relógio re-renderizava a parede inteira a cada segundo */
 const Relogio = () => {
@@ -438,7 +439,7 @@ const CftvWall = () => {
                             variant="contained"
                             startIcon={<TuneIcon />}
                             onClick={() => setOpenSelectModal(true)}
-                            sx={{ bgcolor: cores.primaria, color: '#000000', fontWeight: 700 }}
+                            sx={{ bgcolor: cores.primaria, color: textoSobre(cores.primaria), fontWeight: 700 }}
                         >
                             Selecionar câmeras agora
                         </Button>
@@ -636,7 +637,7 @@ const CftvWall = () => {
                     </FormGroup>
                 </DialogContent>
                 <DialogActions sx={{ p: 2 }}>
-                    <Button onClick={() => setOpenSelectModal(false)} variant="contained" fullWidth sx={{ bgcolor: cores.primaria, color: '#000000', fontWeight: 700 }}>
+                    <Button onClick={() => setOpenSelectModal(false)} variant="contained" fullWidth sx={{ bgcolor: cores.primaria, color: textoSobre(cores.primaria), fontWeight: 700 }}>
                         Aplicar ao mosaico
                     </Button>
                 </DialogActions>
@@ -770,13 +771,13 @@ const CftvWall = () => {
                                 onClick={() => handleConcluirRastreamento(activeAlert?.pessoa?.cpf)}
                                 sx={{
                                     bgcolor: cores.sucesso,
-                                    color: '#000000',
+                                    color: textoSobre(cores.sucesso),
                                     fontWeight: 700,
                                     fontSize: '0.82rem',
                                     letterSpacing: '0.5px',
                                     py: 1.1,
                                     boxShadow: '0 4px 20px rgba(0, 230, 118, 0.5)',
-                                    '&:hover': { bgcolor: cores.sucesso, color: '#000000' }
+                                    '&:hover': { bgcolor: cores.sucesso, color: textoSobre(cores.sucesso) }
                                 }}
                             >
                                 Alvo localizado (concluir)

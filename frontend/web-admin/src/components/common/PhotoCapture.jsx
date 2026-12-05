@@ -33,7 +33,7 @@ import { FaceValidator } from '../../utils/FaceValidator';
 import FaceCropper from './FaceCropper';
 import { keyframes } from '@mui/material/styles';
 import { cores, direcao, tom } from '../../styles/tokens';
-import { branco, preto } from '../../utils/corLegada';
+import { branco, preto, textoSobre } from '../../utils/corLegada';
 
 // Visual NZT (guia): moldura lisa nas cores do tema, sem cantos de mira nem sombra pesada
 const NZT = direcao.nzt;
@@ -536,7 +536,7 @@ const PhotoCapture = ({ onPhotoCaptured, initialPhoto, modoDocumento = false, au
                                     <Button size="small" variant="outlined" onClick={abrirCamera} sx={{ color: cores.primaria, borderColor: cores.primaria, fontSize: '0.75rem' }}>
                                         Tentar novamente
                                     </Button>
-                                    <Button size="small" variant="contained" component="label" sx={{ bgcolor: cores.primaria, color: '#000', fontSize: '0.75rem', fontWeight: 700, '&:hover': { bgcolor: tom(cores.primaria, 0.85) } }}>
+                                    <Button size="small" variant="contained" component="label" sx={{ bgcolor: cores.primaria, color: textoSobre(cores.primaria), fontSize: '0.75rem', fontWeight: 700, '&:hover': { bgcolor: tom(cores.primaria, 0.85) } }}>
                                         Câmera do celular
                                         <input
                                             type="file"

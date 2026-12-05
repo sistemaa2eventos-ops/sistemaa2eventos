@@ -33,6 +33,7 @@ import { useAuth } from '../contexts/AuthContext';
 const COR = funcao.saida;
 import RelogioSincronizado from '../components/common/RelogioSincronizado';
 import { obterAudioContext } from '../utils/alertSound';
+import { textoSobre } from '../utils/corLegada';
 
 const playCheckoutSound = (type) => {
     try {
@@ -69,7 +70,7 @@ const BotaoSaida = styled(Button)(({ theme }) => ({
     textTransform: 'none',
     borderRadius: 10,
     background: COR,
-    color: '#000000',
+    color: textoSobre(COR),
     boxShadow: 'none',
     [theme.breakpoints.down('sm')]: {
         height: 46,

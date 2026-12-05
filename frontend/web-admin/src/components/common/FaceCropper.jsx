@@ -17,6 +17,7 @@ import {
     RestartAlt as ResetIcon
 } from '@mui/icons-material';
 import { cores, tom } from '../../styles/tokens';
+import { textoSobre } from '../../utils/corLegada';
 
 const FaceCropper = ({ image, open, onClose, onCropComplete }) => {
     const [scale, setScale] = useState(1);
@@ -300,7 +301,7 @@ const FaceCropper = ({ image, open, onClose, onCropComplete }) => {
                     fullWidth
                     sx={{
                         bgcolor: cores.primaria,
-                        color: '#000000',
+                        color: textoSobre(cores.primaria),
                         fontWeight: 700,
                         maxWidth: { xs: '100%', sm: 300 },
                         py: 2,

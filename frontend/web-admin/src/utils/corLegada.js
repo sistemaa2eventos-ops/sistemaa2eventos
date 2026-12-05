@@ -6,7 +6,7 @@
  *   neon(cor): verde/ciano/vermelho/laranja neon → entrada/primária/negado/saída do guia
  * Usado na limpeza das cores fixas (Fase 2): troca o literal pela chamada, sem mudar o visual atual.
  */
-import { direcao } from '../styles/tokens';
+import { cores, direcao, resultado } from '../styles/tokens';
 import { t } from '../components/nzt/base';
 
 const NZT = direcao.nzt;
@@ -33,5 +33,21 @@ const NEON = {
 
 export const neon = (cor) => (NZT && NEON[String(cor).toUpperCase()] ? NEON[String(cor).toUpperCase()]() : cor);
 
-/** Texto sobre um fundo colorido (chip, botão cheio): preto no neon antigo, branco no guia. */
-export const sobreCor = () => (NZT ? '#FFFFFF' : '#000000');
+/**
+ * Texto sobre um fundo colorido (botão cheio, chip). Visual atual: preto, como sempre foi.
+ * NZT: a cor de texto do guia para aquele fundo (no escuro os fundos são claros, no claro são escuros).
+ */
+export const textoSobre = (fundo) => {
+    if (!NZT) return '#000000';
+    if (fundo === cores.sucesso) return resultado.entrada.texto;
+    if (fundo === cores.erro) return resultado.negado.texto;
+    if (fundo === cores.alerta || fundo === cores.saida) return resultado.saida.texto;
+    if (fundo === cores.superficie || fundo === cores.superficieElevada || fundo === cores.fundo) return cores.textoForte;
+    return cores.textoSobrePrimaria;
+};
+
+/** Valor só do visual antigo com o equivalente no NZT (ex.: cor de hover fixa). */
+export const doVisual = (atual, nzt) => (NZT ? nzt : atual);
+
+/** Texto sobre a cor principal (mantido para quem já usa). */
+export const sobreCor = () => textoSobre(cores.primaria);

@@ -25,7 +25,7 @@ import GlassCard from '../components/common/GlassCard';
 import PageHeader from '../components/common/PageHeader';
 import { styled } from '@mui/material/styles';
 import { cores, tom } from '../styles/tokens';
-import { branco, neon } from '../utils/corLegada';
+import { branco, doVisual, neon, textoSobre } from '../utils/corLegada';
 
 const StyledDataGrid = styled(DataGrid)(() => ({
     border: 'none',
@@ -45,8 +45,8 @@ const StyledDataGrid = styled(DataGrid)(() => ({
         borderBottom: 'none',
     },
     '& .MuiDataGrid-footerContainer': {
-        borderTop: '1px solid rgba(0, 212, 255, 0.2)',
-        background: 'rgba(5, 11, 24, 0.8)',
+        borderTop: `1px solid ${doVisual('rgba(0, 212, 255, 0.2)', cores.borda)}`,
+        background: doVisual('rgba(5, 11, 24, 0.8)', cores.superficie),
     },
 }));
 
@@ -226,8 +226,8 @@ const AuditLogs = ({ embutido = false }) => {
                             sx={{
                                 width: 40,
                                 height: 40,
-                                background: `linear-gradient(135deg, ${neon('#00D4FF')} 0%, ${neon('#00FF88')} 100%)`,
-                                color: '#000000',
+                                background: doVisual(`linear-gradient(135deg, ${neon('#00D4FF')} 0%, ${neon('#00FF88')} 100%)`, cores.primaria),
+                                color: textoSobre(cores.primaria),
                                 boxShadow: '0 0 15px rgba(0, 212, 255, 0.3)',
                                 '&:hover': { transform: 'scale(1.05)' }
                             }}

@@ -18,7 +18,7 @@ import {
 } from '@mui/icons-material';
 import KpiCard from '../common/KpiCard';
 import GlassCard from '../common/GlassCard';
-import { cores, funcao, tamanhos, tom } from '../../styles/tokens';
+import { cores, funcao, tamanhos, tom, direcao } from '../../styles/tokens';
 import {
     formatarDataHoraCurta,
     formatarMoedaCentavos,
@@ -255,7 +255,7 @@ const AbaVisaoGeralProducao = ({ resumo, aoTrocarAba }) => {
                                         width={el.largura}
                                         height={el.altura}
                                         rx="4"
-                                        fill="rgba(10, 22, 40, 0.85)"
+                                        fill={direcao.nzt ? cores.superficie : 'rgba(10, 22, 40, 0.85)'}
                                         stroke={el.cor || cores.primaria}
                                         strokeWidth="1.5"
                                     />

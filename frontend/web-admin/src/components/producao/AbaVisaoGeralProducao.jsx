@@ -19,6 +19,7 @@ import {
 import KpiCard from '../common/KpiCard';
 import GlassCard from '../common/GlassCard';
 import { cores, funcao, tamanhos, tom } from '../../styles/tokens';
+import { doVisual } from '../../utils/corLegada';
 import {
     formatarDataHoraCurta,
     formatarMoedaCentavos,
@@ -255,7 +256,7 @@ const AbaVisaoGeralProducao = ({ resumo, aoTrocarAba }) => {
                                         width={el.largura}
                                         height={el.altura}
                                         rx="4"
-                                        fill="rgba(10, 22, 40, 0.85)"
+                                        fill={doVisual('rgba(10, 22, 40, 0.85)', cores.superficie)}
                                         stroke={el.cor || cores.primaria}
                                         strokeWidth="1.5"
                                     />

@@ -32,13 +32,14 @@ import ServidorLeitores from '../../components/dispositivos/ServidorLeitores';
 import FerramentaRede from '../../components/dispositivos/FerramentaRede';
 
 import { botaoSecundario, cores, tom } from '../../styles/tokens';
-import { branco } from '../../utils/corLegada';
+import { branco, doVisual, textoSobre } from '../../utils/corLegada';
+import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 // ── Paleta padronizada do sistema
 const CYAN = cores.primaria;
 const GREEN = cores.sucesso;
 const RED = cores.erro;
 const PURP = cores.secundaria;
-const BG = 'rgba(5,11,24,0.85)';
+const BG = doVisual('rgba(5,11,24,0.85)', cores.superficie);
 
 // ── Helpers visuais
 const ORANGE_STATUS = cores.alerta;
@@ -96,6 +97,7 @@ const FORM_DEFAULT = {
 
 export default function DispositivosPage() {
   const { enqueueSnackbar } = useSnackbar();
+  const confirmar = useConfirmacao();
 
   const [dispositivos, setDispositivos] = useState([]);
   const [queue, setQueue] = useState([]);
@@ -316,8 +318,8 @@ export default function DispositivosPage() {
 
   const handleSync = (id) => runAction(id, 'sync', () => api.post(`/dispositivos/${id}/sync`), 'Sincronização iniciada');
   // Apaga todos os rostos do leitor e reenvia só quem tem acesso a ele (leitor bagunçado, fim de evento, equipamento alugado)
-  const handleReset = (device) => {
-    if (!window.confirm(`Apagar TODOS os rostos de "${device.nome}" e enviar de novo só quem tem acesso a ele?\n\nDurante alguns minutos o leitor pode não reconhecer as pessoas.`)) return;
+  const handleReset = async (device) => {
+    if (!(await confirmar({ titulo: 'Apagar e reenviar rostos', mensagem: `Apagar TODOS os rostos de "${device.nome}" e enviar de novo só quem tem acesso a ele?\n\nDurante alguns minutos o leitor pode não reconhecer as pessoas.`, textoConfirmar: 'Apagar e reenviar' }))) return;
     runAction(device.id, 'reset', () => api.post(`/dispositivos/${device.id}/sync?reset=true`), 'Leitor limpo e sincronização iniciada');
   };
   const handleOpenDoor = (id) => runAction(id, 'open', () => api.post(`/dispositivos/${id}/remote-open`), 'Porta ABERTA (pulso)');
@@ -805,7 +807,7 @@ export default function DispositivosPage() {
         <Box sx={{ p: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
             <QueueIcon sx={{ color: PURP }} />
-            <Typography variant="h6" sx={{ color: PURP, fontWeight: 700 }}>
+            <Typography variant="h6" sx={{ color: cores.secundariaClara, fontWeight: 700 }}>
               Fila de Sincronização ({queue.length})
             </Typography>
           </Box>
@@ -815,12 +817,12 @@ export default function DispositivosPage() {
               Nenhum item pendente — todos os terminais sincronizados!
             </Alert>
           ) : (
-            <TableContainer component={Paper} sx={{ background: 'rgba(5,11,24,0.8)', borderRadius: 1.5, overflowX: 'auto' }}>
+            <TableContainer component={Paper} sx={{ background: doVisual('rgba(5,11,24,0.8)', cores.superficie), borderRadius: 1.5, overflowX: 'auto' }}>
               <Table size="small" sx={{ minWidth: 640 }}>
                 <TableHead>
                   <TableRow sx={{ background: `${PURP}22` }}>
                     {['Dispositivo', 'Comando', 'Status', 'Tentativas', 'Erro', 'Ação'].map(h => (
-                      <TableCell key={h} sx={{ color: PURP, fontWeight: 700, fontSize: '0.75rem' }}>{h}</TableCell>
+                      <TableCell key={h} sx={{ color: cores.secundariaClara, fontWeight: 700, fontSize: '0.75rem' }}>{h}</TableCell>
                     ))}
                   </TableRow>
                 </TableHead>
@@ -1150,7 +1152,7 @@ export default function DispositivosPage() {
         </DialogContent>
         <DialogActions sx={{ borderTop: `1px solid ${CYAN}22`, p: 2 }}>
           <Button variant="outlined" onClick={() => setOpenDialog(false)} sx={botaoSecundario}>Cancelar</Button>
-          <Button onClick={handleSave} variant="contained" sx={{ background: CYAN, color: '#000000', fontWeight: 700 }}>
+          <Button onClick={handleSave} variant="contained" sx={{ background: CYAN, color: textoSobre(CYAN), fontWeight: 700 }}>
             {isEditing ? 'Atualizar' : 'Criar'}
           </Button>
         </DialogActions>
@@ -1196,7 +1198,7 @@ export default function DispositivosPage() {
         <DialogActions>
           <Button variant="outlined" onClick={() => setTestDialog({ open: false, result: null, testing: false })} sx={botaoSecundario}>Fechar</Button>
           <Button onClick={handleTestConnection} variant="contained" disabled={testDialog.testing || !testIp}
-            sx={{ background: CYAN, color: '#000000', fontWeight: 700 }}>
+            sx={{ background: CYAN, color: textoSobre(CYAN), fontWeight: 700 }}>
             {testDialog.testing ? 'Testando...' : 'Testar'}
           </Button>
         </DialogActions>
@@ -1270,7 +1272,7 @@ export default function DispositivosPage() {
         <DialogActions>
           <Button variant="outlined" onClick={() => setPushDialog(p => ({ ...p, open: false }))} sx={botaoSecundario}>Cancelar</Button>
           <Button onClick={confirmConfigurePush} variant="contained"
-            sx={{ background: CYAN, color: '#000000', fontWeight: 700 }}>
+            sx={{ background: CYAN, color: textoSobre(CYAN), fontWeight: 700 }}>
             Aplicar no leitor
           </Button>
         </DialogActions>

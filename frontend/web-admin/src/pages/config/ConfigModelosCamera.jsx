@@ -24,12 +24,14 @@ import NeonButton from '../../components/common/NeonButton';
 import api from '../../services/api';
 import { montarEnderecoRtsp, esconderSenha } from '../../utils/modelosCamera';
 import { botaoSecundario, cores, fontes, tamanhos, tom, raios, acaoTabelaPerigo } from '../../styles/tokens';
+import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 
 const VAZIO = { nome: '', porta_padrao: 554, rtsp_principal: '', rtsp_sub: '', observacoes: '', ativo: true, ordem: 100 };
 const EXEMPLO = { usuario: 'admin', senha: 'senha', ip: '192.168.1.100', porta: 554, canal: 1 };
 
 export default function ConfigModelosCamera() {
     const { enqueueSnackbar } = useSnackbar();
+    const confirmar = useConfirmacao();
     const [modelos, setModelos] = useState([]);
     const [editavel, setEditavel] = useState(true);
     const [carregando, setCarregando] = useState(true);
@@ -92,7 +94,7 @@ export default function ConfigModelosCamera() {
     };
 
     const apagar = async (m) => {
-        if (!window.confirm(`Apagar o modelo "${m.nome}"? Câmeras já cadastradas continuam funcionando normalmente.`)) return;
+        if (!(await confirmar({ titulo: 'Apagar modelo', mensagem: `Apagar o modelo "${m.nome}"? Câmeras já cadastradas continuam funcionando normalmente.`, textoConfirmar: 'Apagar' }))) return;
         try {
             await api.delete(`/modelos-camera/${m.id}`);
             enqueueSnackbar('Modelo apagado com sucesso.', { variant: 'success' });

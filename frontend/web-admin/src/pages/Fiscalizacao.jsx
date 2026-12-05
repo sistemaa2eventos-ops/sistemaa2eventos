@@ -38,6 +38,7 @@ import FiscalizacaoPessoaModal from '../components/credenciamento/FiscalizacaoPe
 import api from '../services/api';
 import { useSnackbar } from 'notistack';
 import { obterAudioContext } from '../utils/alertSound';
+import { doVisual } from '../utils/corLegada';
 
 // Sons sintetizados via Web Audio API (tons discretos e elegantes)
 const playFeedbackSound = (type, soundEnabled = true) => {
@@ -718,7 +719,7 @@ const Fiscalizacao = () => {
                                                 {resultado.pessoa.credenciado ? 'CREDENCIADO' : 'NÃO CREDENCIADO'}
                                             </Typography>
                                             {!resultado.pessoa.credenciado && resultado.pessoa.motivo_nao_credenciado && (
-                                                <Typography variant="caption" sx={{ color: '#FFB3C6' }}>{resultado.pessoa.motivo_nao_credenciado}</Typography>
+                                                <Typography variant="caption" sx={{ color: doVisual('#FFB3C6', cores.erro) }}>{resultado.pessoa.motivo_nao_credenciado}</Typography>
                                             )}
                                         </Bloco>
                                     </Grid>

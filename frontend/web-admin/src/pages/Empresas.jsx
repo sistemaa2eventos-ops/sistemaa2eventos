@@ -63,7 +63,7 @@ import { formatarCnpj } from '../utils/formatadores';
 import { useRemuneracao } from '../hooks/useRemuneracao';
 import RegrasRemuneracaoDialog from '../components/remuneracao/RegrasRemuneracaoDialog';
 import RemuneracaoEmpresa from '../components/remuneracao/RemuneracaoEmpresa';
-import { branco, preto } from '../utils/corLegada';
+import { branco, doVisual, preto, textoSobre } from '../utils/corLegada';
 
 const TIPOS_DOC_EMPRESA = [
   { valor: 'Cartão CNPJ', tipo: 'CNPJ' },
@@ -133,7 +133,7 @@ const Empresas = () => {
   const trocarChavePortal = async () => {
     const empresa = inviteResult.empresa;
     if (!empresa) return;
-    if (!window.confirm('Gerar uma nova chave? A chave atual deixa de funcionar e quem estiver no portal precisa entrar de novo.')) return;
+    if (!(await confirmar({ titulo: 'Gerar nova chave', mensagem: 'A chave atual deixa de funcionar e quem estiver no portal precisa entrar de novo.', textoConfirmar: 'Gerar nova chave' }))) return;
     try {
       const { data } = await api.post(`/empresas/${empresa.id}/portal-acesso/chave`);
       setAcessoPortal(data?.data || null);
@@ -312,7 +312,7 @@ const Empresas = () => {
               disabled={saving}
               startIcon={<UploadIcon />}
               onClick={() => handleSelecionarArquivoEmpresa(empresaAlvo.id)}
-              sx={{ bgcolor: cores.primaria, color: '#000000', fontWeight: 700, '&:hover': { bgcolor: '#00B8E6' } }}
+              sx={{ bgcolor: cores.primaria, color: textoSobre(cores.primaria), fontWeight: 700, '&:hover': { bgcolor: doVisual('#00B8E6', cores.primariaHover) } }}
             >
               Anexar arquivo (PDF / imagem)
             </Button>
@@ -324,7 +324,7 @@ const Empresas = () => {
                 setEmpresaDocsAlvo(empresaAlvo);
                 setOpenCameraDocEmpresa(true);
               }}
-              sx={{ bgcolor: cores.secundaria, color: cores.textoForte, fontWeight: 700, '&:hover': { bgcolor: '#6924A8' } }}
+              sx={{ bgcolor: cores.secundaria, color: doVisual(cores.textoForte, textoSobre(cores.primaria)), fontWeight: 700, '&:hover': { bgcolor: doVisual('#6924A8', cores.primariaHover) } }}
             >
               Tirar foto com a câmera
             </Button>
@@ -1061,7 +1061,7 @@ const Empresas = () => {
           </Typography>
 
           <Box sx={{ p: 2, bgcolor: 'rgba(123, 47, 190, 0.08)', border: '1px solid rgba(123, 47, 190, 0.3)', borderRadius: 1.5, mb: 2 }}>
-            <Typography variant="caption" sx={{ color: '#C084FC', fontWeight: 700, display: 'block', mb: 1 }}>
+            <Typography variant="caption" sx={{ color: doVisual('#C084FC', cores.primaria), fontWeight: 700, display: 'block', mb: 1 }}>
               1. Portal da empresa (responsável): documentos, equipe, check-in e solicitações
             </Typography>
             {carregandoAcesso && <Typography variant="caption" sx={{ color: 'text.secondary' }}>Carregando o acesso...</Typography>}
@@ -1159,7 +1159,7 @@ const Empresas = () => {
                 disabled={enviandoEmailConvite}
                 startIcon={<EmailIcon />}
                 onClick={handleEnviarConvitePorEmail}
-                sx={{ bgcolor: cores.primaria, color: '#000000', fontWeight: 700 }}
+                sx={{ bgcolor: cores.primaria, color: textoSobre(cores.primaria), fontWeight: 700 }}
             >
                 {enviandoEmailConvite ? 'Enviando e-mail...' : 'Enviar para o e-mail do responsável'}
             </Button>

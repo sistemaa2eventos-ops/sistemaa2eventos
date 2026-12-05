@@ -12,7 +12,7 @@ import api from '../../services/api';
 import { useLocation } from 'react-router-dom';
 import MolduraConfiguracao from '../configuracoes/nzt/MolduraConfiguracao';
 import CabecalhoCelularNzt from './CabecalhoCelularNzt';
-import { branco, preto } from '../../utils/corLegada';
+import { branco, doVisual, preto, textoSobre } from '../../utils/corLegada';
 
 const MainLayout = ({ children }) => {
     const { user, logout } = useAuth();
@@ -228,9 +228,9 @@ const MainLayout = ({ children }) => {
                                 size="small"
                                 onClick={() => setModalSairKiosk(true)}
                                 sx={{
-                                    bgcolor: 'rgba(5, 11, 24, 0.85)',
+                                    bgcolor: doVisual('rgba(5, 11, 24, 0.85)', cores.superficie),
                                     color: cores.primaria,
-                                    border: '1px solid rgba(0, 212, 255, 0.3)',
+                                    border: `1px solid ${doVisual('rgba(0, 212, 255, 0.3)', cores.borda)}`,
                                     backdropFilter: 'blur(8px)',
                                     boxShadow: `0 4px 14px ${preto(0.5)}`,
                                     '&:hover': { bgcolor: tom(cores.primaria, 0.15) }
@@ -298,7 +298,7 @@ const MainLayout = ({ children }) => {
                                         fullWidth
                                         variant="contained"
                                         disabled={enviandoSupervisor}
-                                        sx={{ bgcolor: cores.primaria, color: '#000', fontWeight: 700, mt: 1 }}
+                                        sx={{ bgcolor: cores.primaria, color: textoSobre(cores.primaria), fontWeight: 700, mt: 1 }}
                                     >
                                         {enviandoSupervisor ? <CircularProgress size={20} color="inherit" /> : 'Confirmar e Liberar'}
                                     </Button>

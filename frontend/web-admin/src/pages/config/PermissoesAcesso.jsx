@@ -39,7 +39,7 @@ import PageHeader from '../../components/common/PageHeader';
 import TituloModal from '../../components/common/TituloModal';
 import { MODULOS } from '../../hooks/useUsuarios';
 import { botaoSecundario, cores, funcao, tom } from '../../styles/tokens';
-import { branco } from '../../utils/corLegada';
+import { branco, doVisual } from '../../utils/corLegada';
 
 const DIAS_SEMANA_OPCOES = [
     { valor: 0, rotulo: 'Dom' },
@@ -563,7 +563,7 @@ const PermissoesAcesso = () => {
                                                         size="small"
                                                         sx={{
                                                             bgcolor: 'rgba(168, 85, 247, 0.12)',
-                                                            color: '#C084FC',
+                                                            color: doVisual('#C084FC', cores.primaria),
                                                             border: '1px solid rgba(168, 85, 247, 0.3)',
                                                             fontSize: '0.75rem'
                                                         }}

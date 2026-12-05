@@ -3,6 +3,7 @@ import { Box, Typography, Button, Container } from '@mui/material';
 import { ErrorOutline as ErrorIcon } from '@mui/icons-material';
 import { ehErroDeVersao, recarregarUmaVez } from '../../utils/atualizacaoApp';
 import { cores } from '../../styles/tokens';
+import { textoSobre } from '../../utils/corLegada';
 
 class GlobalErrorBoundary extends React.Component {
     constructor(props) {
@@ -54,7 +55,7 @@ class GlobalErrorBoundary extends React.Component {
                             onClick={this.handleReload}
                             sx={{
                                 bgcolor: cores.primaria,
-                                color: '#000000',
+                                color: textoSobre(cores.primaria),
                                 fontWeight: 700,
                                 '&:hover': { bgcolor: cores.sucesso }
                             }}

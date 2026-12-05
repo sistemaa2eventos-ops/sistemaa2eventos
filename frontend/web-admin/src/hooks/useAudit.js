@@ -34,8 +34,9 @@ export const useAudit = () => {
             });
 
             if (response.data.success) {
-                setLogs(response.data.data);
-                setPagination(response.data.pagination);
+                setLogs(response.data.data || []);
+                // Sem paginação na resposta, mantém a anterior (antes a tela inteira caía)
+                if (response.data.pagination) setPagination(response.data.pagination);
             }
         } catch (error) {
             const log = import.meta.env.DEV ? console.error : () => { };

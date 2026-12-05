@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Divider } from '@mui/material';
 import { cores, tom } from '../../styles/tokens';
-import { branco } from '../../utils/corLegada';
+import { branco, doVisual } from '../../utils/corLegada';
 
 /**
  * Markdown simples dos manuais do sistema (títulos, parágrafos, listas com sub-itens, lista de conferência
@@ -114,7 +114,7 @@ export function Inline({ texto }) {
         if (m.index > ultimo) saida.push(texto.slice(ultimo, m.index));
         if (m[1] !== undefined) saida.push(<strong key={n++}><Inline texto={m[1]} /></strong>);
         else if (m[2] !== undefined) saida.push(
-            <Box key={n++} component="code" sx={{ fontFamily: 'monospace', fontSize: '0.85em', px: 0.5, py: 0.1, borderRadius: 0.5, bgcolor: tom(cores.primaria, 0.08), color: '#7DD3FC', wordBreak: 'break-all' }}>{m[2]}</Box>
+            <Box key={n++} component="code" sx={{ fontFamily: 'monospace', fontSize: '0.85em', px: 0.5, py: 0.1, borderRadius: 0.5, bgcolor: tom(cores.primaria, 0.08), color: doVisual('#7DD3FC', cores.primaria), wordBreak: 'break-all' }}>{m[2]}</Box>
         );
         else saida.push(<em key={n++}>{m[3]}</em>);
         ultimo = m.index + m[0].length;
@@ -155,8 +155,8 @@ export function Bloco({ bloco }) {
         case 'linha': return <Divider sx={{ my: 2, borderColor: branco(0.08) }} />;
         case 'citacao':
             return (
-                <Box sx={{ borderLeft: '3px solid #FFB800', bgcolor: 'rgba(255,184,0,0.06)', px: 2, py: 1, my: 1.5, borderRadius: 1 }}>
-                    <Typography variant="body2" sx={{ color: '#FDE68A' }}><Inline texto={bloco.texto} /></Typography>
+                <Box sx={{ borderLeft: `3px solid ${doVisual('#FFB800', cores.alerta)}`, bgcolor: doVisual('rgba(255,184,0,0.06)', tom(cores.alerta, 0.08)), px: 2, py: 1, my: 1.5, borderRadius: 1 }}>
+                    <Typography variant="body2" sx={{ color: doVisual('#FDE68A', cores.textoForte) }}><Inline texto={bloco.texto} /></Typography>
                 </Box>
             );
         case 'tabela':

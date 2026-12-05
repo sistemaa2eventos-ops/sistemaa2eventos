@@ -142,7 +142,7 @@ const EmpresasMetricasCard = ({ empresas = [] }) => {
                     <TableBody>
                         {empresasFiltradas.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={5} align="center" sx={{ py: 6, color: branco(0.4), border: 'none' }}>
+                                <TableCell colSpan={5} align="center" sx={{ py: 6, color: branco(0.6), border: 'none' }}>
                                     {busca ? 'Nenhuma empresa encontrada com este filtro.' : 'Nenhuma empresa cadastrada no evento.'}
                                 </TableCell>
                             </TableRow>

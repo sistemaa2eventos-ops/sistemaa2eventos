@@ -14,7 +14,7 @@ import api from '../../services/api';
 import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 
 import { botaoSecundario, cores, tom } from '../../styles/tokens';
-import { branco, preto } from '../../utils/corLegada';
+import { branco, preto, textoSobre } from '../../utils/corLegada';
 const CYAN = cores.primaria;
 
 /**
@@ -245,7 +245,7 @@ const AgentesLocais = ({ agentes = [], onChange }) => {
                 <DialogActions>
                     <Button variant="outlined" onClick={fechar} sx={botaoSecundario}>{criado ? 'Concluir' : 'Cancelar'}</Button>
                     {!criado && (
-                        <Button onClick={criar} variant="contained" disabled={salvando || !nome.trim()} sx={{ background: CYAN, color: '#000000', fontWeight: 700 }}>
+                        <Button onClick={criar} variant="contained" disabled={salvando || !nome.trim()} sx={{ background: CYAN, color: textoSobre(CYAN), fontWeight: 700 }}>
                             Gerar token
                         </Button>
                     )}

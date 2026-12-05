@@ -494,7 +494,7 @@ const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu }) => {
                                 if (child.grupo) {
                                     return (
                                         <Typography key={`grupo-${child.grupo}`} variant="overline"
-                                            sx={{ display: 'block', pl: 6.5, pt: idx === 0 ? 0.5 : 1.25, pb: 0.25, lineHeight: 1.6, fontSize: '0.65rem', fontWeight: 700, letterSpacing: 1, color: 'rgba(148, 163, 184, 0.7)' }}>
+                                            sx={{ display: 'block', pl: 6.5, pt: idx === 0 ? 0.5 : 1.25, pb: 0.25, lineHeight: 1.6, fontSize: '0.65rem', fontWeight: 700, letterSpacing: 1, color: 'rgba(148, 163, 184, 0.9)' }}>
                                             {child.grupo}
                                         </Typography>
                                     );

@@ -55,6 +55,7 @@ import NeonButton from '../common/NeonButton';
 import TituloModal from '../common/TituloModal';
 import api from '../../services/api';
 import { acaoTabela, acaoTabelaPerigo, botaoSecundario, cores, funcao, tamanhos, tom } from '../../styles/tokens';
+import { doVisual } from '../../utils/corLegada';
 import {
     FASES_OPERACIONAIS,
     ROTULO_PRIORIDADE,
@@ -1892,7 +1893,7 @@ const AbaProjetosPlantas = ({ resumo, headersExtra, aoAtualizar, apiClient }) =>
                                                         width={el.largura}
                                                         height={el.altura}
                                                         rx="6"
-                                                        fill="rgba(10, 22, 40, 0.86)"
+                                                        fill={doVisual('rgba(10, 22, 40, 0.86)', cores.superficie)}
                                                         stroke={sel ? cores.textoForte : (el.cor || cores.primaria)}
                                                         strokeWidth={sel ? 3 : 1.75}
                                                     />

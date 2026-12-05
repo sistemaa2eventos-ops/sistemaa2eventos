@@ -55,7 +55,7 @@ import { ptBR } from 'date-fns/locale';
 import { botaoSecundario, acaoTabela, acaoTabelaPerigo, cores, direcao, tom } from '../styles/tokens';
 import VeiculosNzt from '../components/veiculos/nzt/VeiculosNzt';
 import { comoRotulo } from '../utils/formatadores';
-import { branco, neon, preto } from '../utils/corLegada';
+import { branco, doVisual, neon, preto, textoSobre } from '../utils/corLegada';
 const Veiculos = () => {
     const { enqueueSnackbar } = useSnackbar();
     const [searchParams] = useSearchParams();
@@ -814,10 +814,10 @@ const Veiculos = () => {
                             mt: 2.5,
                             p: { xs: 2, sm: 2.5 },
                             borderRadius: '12px',
-                            background: 'linear-gradient(135deg, rgba(10, 22, 40, 0.95) 0%, rgba(13, 31, 56, 0.9) 100%)',
+                            background: doVisual('linear-gradient(135deg, rgba(10, 22, 40, 0.95) 0%, rgba(13, 31, 56, 0.9) 100%)', cores.superficie),
                             backdropFilter: 'blur(16px)',
                             border: resultadoConsulta.autorizado
-                                ? '1px solid rgba(0, 230, 118, 0.4)'
+                                ? `1px solid ${doVisual('rgba(0, 230, 118, 0.4)', tom(cores.sucesso, 0.4))}`
                                 : (resultadoConsulta.motivo === 'BLOQUEADO'
                                     ? '1px solid rgba(255, 51, 102, 0.4)'
                                     : '1px solid rgba(255, 171, 64, 0.4)'),
@@ -1004,7 +1004,7 @@ const Veiculos = () => {
                                                 minHeight: 32,
                                                 borderRadius: '8px',
                                                 background: resultadoConsulta.autorizado ? `linear-gradient(45deg, ${neon('#00FF88')}, ${neon('#00FF88')})` : cores.superficieElevada,
-                                                color: '#000000',
+                                                color: textoSobre(resultadoConsulta.autorizado ? cores.sucesso : cores.superficieElevada),
                                                 fontWeight: 700,
                                                 fontSize: '0.75rem',
                                                 p: '4px 6px',
@@ -1026,7 +1026,7 @@ const Veiculos = () => {
                                                 minHeight: 32,
                                                 borderRadius: '8px',
                                                 background: `linear-gradient(45deg, ${neon('#00D4FF')}, ${neon('#00D4FF')})`,
-                                                color: '#000000',
+                                                color: textoSobre(cores.primaria),
                                                 fontWeight: 700,
                                                 fontSize: '0.75rem',
                                                 p: '4px 6px',
@@ -1175,7 +1175,7 @@ const Veiculos = () => {
                                         minHeight: 38,
                                         borderRadius: '8px',
                                         background: `linear-gradient(45deg, ${neon('#00D4FF')}, ${neon('#00D4FF')})`,
-                                        color: '#000000',
+                                        color: textoSobre(cores.primaria),
                                         fontWeight: 700,
                                         whiteSpace: 'nowrap'
                                     }}
@@ -1610,7 +1610,7 @@ const Veiculos = () => {
                                         size="small"
                                         onClick={capturePhoto}
                                         startIcon={<PhotoCameraIcon />}
-                                        sx={{ height: 34, background: cores.sucesso, color: '#000000', fontWeight: 700, borderRadius: '8px' }}
+                                        sx={{ height: 34, background: cores.sucesso, color: textoSobre(cores.sucesso), fontWeight: 700, borderRadius: '8px' }}
                                     >
                                         Capturar
                                     </Button>
@@ -1636,7 +1636,7 @@ const Veiculos = () => {
                                         size="small"
                                         component="label"
                                         startIcon={<PhotoCameraIcon />}
-                                        sx={{ height: 36, borderRadius: '8px', background: `linear-gradient(45deg, ${neon('#00D4FF')}, ${neon('#00D4FF')})`, color: '#000000', fontWeight: 700 }}
+                                        sx={{ height: 36, borderRadius: '8px', background: `linear-gradient(45deg, ${neon('#00D4FF')}, ${neon('#00D4FF')})`, color: textoSobre(cores.primaria), fontWeight: 700 }}
                                     >
                                         Câmera do celular
                                         <input type="file" accept="image/*" capture="environment" hidden onChange={handleFileUpload} />

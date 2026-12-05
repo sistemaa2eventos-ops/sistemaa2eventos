@@ -10,7 +10,7 @@ import {
 import PessoaFoto from '../common/PessoaFoto';
 import { formatLocalTime } from '../../utils/dateUtils';
 import { cores } from '../../styles/tokens';
-import { branco, preto } from '../../utils/corLegada';
+import { branco, preto, textoSobre } from '../../utils/corLegada';
 
 /**
  * Lista dos últimos acessos (check-in/checkout) em tempo real.
@@ -141,7 +141,7 @@ const RecentAccessList = ({
                       <Chip
                         label={firstLabel}
                         size="small"
-                        sx={{ bgcolor: accentColor, color: '#000000', fontWeight: 700, height: 18, fontSize: '0.6875rem', flexShrink: 0, display: { xs: 'none', sm: 'inline-flex' } }}
+                        sx={{ bgcolor: accentColor, color: textoSobre(accentColor), fontWeight: 700, height: 18, fontSize: '0.6875rem', flexShrink: 0, display: { xs: 'none', sm: 'inline-flex' } }}
                       />
                     )}
                   </Stack>

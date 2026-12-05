@@ -24,7 +24,7 @@ import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 import CameraFormDialog from './CameraFormDialog';
 
 import { botaoSecundario, cores, tom } from '../../styles/tokens';
-import { branco } from '../../utils/corLegada';
+import { branco, doVisual, textoSobre } from '../../utils/corLegada';
 
 const GerenciarCamerasModal = ({ open, onClose, cameras = [], onCamerasUpdated, onCamerasChange, areas = [], eventoId }) => {
     const confirmar = useConfirmacao();
@@ -192,12 +192,12 @@ const GerenciarCamerasModal = ({ open, onClose, cameras = [], onCamerasUpdated, 
                                     onClick={() => handleOpenForm()}
                                     sx={{
                                         bgcolor: cores.primaria,
-                                        color: '#000000',
+                                        color: textoSobre(cores.primaria),
                                         fontWeight: 700,
                                         fontSize: '0.8125rem',
                                         flex: { xs: 1, sm: 'initial' },
                                         whiteSpace: 'nowrap',
-                                        '&:hover': { bgcolor: '#0099BB' }
+                                        '&:hover': { bgcolor: doVisual('#0099BB', cores.primariaHover) }
                                     }}
                                 >
                                     Adicionar câmera

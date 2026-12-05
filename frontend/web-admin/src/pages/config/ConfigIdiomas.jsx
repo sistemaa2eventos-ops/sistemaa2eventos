@@ -16,7 +16,7 @@ import GlassCard from '../../components/common/GlassCard';
 import NeonButton from '../../components/common/NeonButton';
 import api from '../../services/api';
 import { cores, tom } from '../../styles/tokens';
-import { branco, neon, preto } from '../../utils/corLegada';
+import { branco, doVisual, neon, preto } from '../../utils/corLegada';
 
 const normalizeLanguageCode = (code) => {
     if (!code) return 'pt-BR';
@@ -197,9 +197,9 @@ const ConfigIdiomas = () => {
                             <Grid item xs={12} sm={6} md={3} key={item.code}>
                                 <Card
                                     sx={{
-                                        background: isAtivo ? tom(cores.primaria, 0.12) : 'rgba(10, 22, 40, 0.6)',
+                                        background: isAtivo ? tom(cores.primaria, 0.12) : doVisual('rgba(10, 22, 40, 0.6)', cores.superficie),
                                         border: isAtivo ? `2px solid ${neon('#00D4FF')}` : `1px solid ${branco(0.1)}`,
-                                        boxShadow: isAtivo ? '0 0 20px rgba(0, 212, 255, 0.25)' : 'none',
+                                        boxShadow: isAtivo ? doVisual('0 0 20px rgba(0, 212, 255, 0.25)', 'none') : 'none',
                                         borderRadius: 1.5,
                                         transition: 'background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, opacity 0.25s ease, transform 0.25s ease',
                                         cursor: 'pointer',

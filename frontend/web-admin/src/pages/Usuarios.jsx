@@ -29,7 +29,7 @@ import TituloModal from '../components/common/TituloModal';
 
 import { botaoSecundario, direcao, papeis, tom, cores } from '../styles/tokens';
 import UsuariosNzt from '../components/usuarios/nzt/UsuariosNzt';
-import { branco, neon } from '../utils/corLegada';
+import { branco, doVisual, neon } from '../utils/corLegada';
 const RoleChip = styled(Chip)(({ role }) => ({
     fontWeight: 700, fontSize: '0.75rem', height: 24,
     background: role === 'admin_master' ? tom(cores.primaria, 0.1) : tom(cores.primaria, 0.05),
@@ -339,7 +339,7 @@ const Usuarios = () => {
                                 sx={{
                                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                                     flexWrap: 'wrap', gap: 1, p: 1.25, borderRadius: 1.5,
-                                    background: 'rgba(10, 22, 40, 0.65)',
+                                    background: doVisual('rgba(10, 22, 40, 0.65)', cores.superficie),
                                     border: `1px solid ${branco(0.08)}`
                                 }}
                             >
@@ -459,7 +459,7 @@ const Usuarios = () => {
 
                         {/* MODO DE ATIVAÇÃO (somente ao criar novo operador) */}
                         {!selectedUser && (
-                            <Box sx={{ p: 2.5, borderRadius: 1.5, background: 'rgba(10, 22, 40, 0.7)', border: '1px solid rgba(0, 255, 136, 0.25)' }}>
+                            <Box sx={{ p: 2.5, borderRadius: 1.5, background: doVisual('rgba(10, 22, 40, 0.7)', cores.superficie), border: `1px solid ${doVisual('rgba(0, 255, 136, 0.25)', tom(cores.sucesso, 0.35))}` }}>
                                 <Typography variant="subtitle2" fontWeight={700} sx={{ color: cores.sucesso, mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <KeyIcon sx={{ fontSize: 18 }} /> Como o operador vai definir a senha?
                                 </Typography>
@@ -507,7 +507,7 @@ const Usuarios = () => {
                         )}
 
                         {/* SELEÇÃO DO TIPO DE VÍNCULO */}
-                        <Box sx={{ p: 2.5, borderRadius: 1.5, background: 'rgba(10, 22, 40, 0.7)', border: '1px solid rgba(0, 212, 255, 0.2)' }}>
+                        <Box sx={{ p: 2.5, borderRadius: 1.5, background: doVisual('rgba(10, 22, 40, 0.7)', cores.superficie), border: `1px solid ${doVisual('rgba(0, 212, 255, 0.2)', cores.borda)}` }}>
                             <Typography variant="subtitle2" fontWeight={700} sx={{ color: cores.primaria, mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
                                 <ShieldIcon sx={{ fontSize: 18 }} /> Tipo de vínculo com eventos
                             </Typography>
@@ -700,8 +700,8 @@ const Usuarios = () => {
                                             expanded={expandedAccordion === eventoId || (expandedAccordion === false && idx === 0)}
                                             onChange={(_, isExp) => setExpandedAccordion(isExp ? eventoId : false)}
                                             sx={{
-                                                background: 'rgba(10, 22, 40, 0.8)',
-                                                border: '1px solid rgba(0, 212, 255, 0.2)',
+                                                background: doVisual('rgba(10, 22, 40, 0.8)', cores.superficie),
+                                                border: `1px solid ${doVisual('rgba(0, 212, 255, 0.2)', cores.borda)}`,
                                                 borderRadius: '8px !important',
                                                 mb: 1
                                             }}

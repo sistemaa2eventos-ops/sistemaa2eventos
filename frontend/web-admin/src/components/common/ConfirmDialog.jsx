@@ -6,10 +6,11 @@ import { cores, tom } from '../../styles/tokens';
 /**
  * Confirmação padrão do painel (substitui o window.confirm do navegador).
  * `perigo` (padrão: true) pinta a ação de vermelho — use false para confirmações neutras.
+ * `children` aparece abaixo da mensagem (ex.: campo de texto); `confirmDisabled` trava o botão de confirmar.
  */
 const ConfirmDialog = ({
     open, title, message, description, onConfirm, onCancel, onClose, loading,
-    confirmText = 'Confirmar', cancelText = 'Cancelar', perigo = true
+    confirmText = 'Confirmar', cancelText = 'Cancelar', perigo = true, children, confirmDisabled = false
 }) => {
     const cor = perigo ? cores.erro : cores.primaria;
     // Aceita também description/onClose (nomes usados em telas antigas — antes eram ignorados
@@ -26,8 +27,9 @@ const ConfirmDialog = ({
             </DialogTitle>
             <DialogContent>
                 <Typography variant="body2" sx={{ color: cores.textoSuave, whiteSpace: 'pre-line' }}>
-                    {mensagem || 'Esta ação não pode ser desfeita. Deseja continuar?'}
+                    {mensagem || (children ? '' : 'Esta ação não pode ser desfeita. Deseja continuar?')}
                 </Typography>
+                {children}
             </DialogContent>
             <DialogActions>
                 <Button onClick={cancelar} disabled={loading} sx={{ color: cores.textoSecundario }}>
@@ -36,9 +38,9 @@ const ConfirmDialog = ({
                 <Button
                     variant="contained"
                     onClick={onConfirm}
-                    disabled={loading}
+                    disabled={loading || confirmDisabled}
                     color={perigo ? 'error' : 'primary'}
-                    autoFocus
+                    autoFocus={!children}
                 >
                     {loading ? 'Aguarde...' : confirmText}
                 </Button>

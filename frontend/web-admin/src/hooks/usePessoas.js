@@ -4,12 +4,14 @@ import { useAuth } from '../contexts/AuthContext';
 import { useSnackbar } from 'notistack';
 import api from '../services/api';
 import { format } from 'date-fns';
+import { useConfirmacao } from '../contexts/ConfirmacaoContext';
 
 export const usePessoas = () => {
     // Hooks
     const [searchParams] = useSearchParams();
     const { user } = useAuth();
     const { enqueueSnackbar } = useSnackbar();
+    const confirmar = useConfirmacao();
     const searchTimerRef = useRef(null);
     const inicioAtendimentoRef = useRef(null);
     const searchRef = useRef('');
@@ -199,7 +201,7 @@ export const usePessoas = () => {
     };
 
     const handleExpulsar = async (pessoa) => {
-      const motivo = window.prompt(`Motivo da expulsão de ${pessoa.nome}:`);
+      const motivo = await confirmar({ titulo: `Expulsar ${pessoa.nome}`, mensagem: 'A pessoa sai do evento agora. Informe o motivo.', textoConfirmar: 'Expulsar', campo: { rotulo: 'Motivo da expulsão' } });
       if (!motivo) return;
       try {
         setExpulsionLoading(true);
@@ -509,7 +511,7 @@ export const usePessoas = () => {
 
     const handleUploadECM = async (entityId, file) => {
       if (!file) return;
-      const titulo = window.prompt("Título do Documento:", "Documento");
+      const titulo = await confirmar({ titulo: 'Enviar documento', textoConfirmar: 'Enviar', perigo: false, campo: { rotulo: 'Título do documento', valorInicial: 'Documento' } });
       if (!titulo) return;
       const formDataUpload = new FormData();
       formDataUpload.append('arquivo', file);

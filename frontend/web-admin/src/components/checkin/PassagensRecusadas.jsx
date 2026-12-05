@@ -5,7 +5,7 @@ import { ErrorOutline as RecusaIcon } from '@mui/icons-material';
 import api from '../../services/api';
 import { parseLocalDate } from '../../utils/dateUtils';
 import { cores } from '../../styles/tokens';
-import { branco } from '../../utils/corLegada';
+import { branco, doVisual } from '../../utils/corLegada';
 
 const INTERVALO_ATUALIZACAO_MS = 30000;
 // Códigos de recusa que o backend já usa; o resto aparece legível (ou como veio)
@@ -93,7 +93,7 @@ const PassagensRecusadas = ({ eventoId, cor = cores.erro }) => {
             aria-label="Passagens recusadas"
             sx={{ mt: 1.5, p: 1.25, borderRadius: 1.5, border: `1px solid ${cor}66`, bgcolor: `${cor}14`, maxHeight: 220, overflowY: 'auto' }}
         >
-            <Typography variant="body2" fontWeight={700} sx={{ color: '#FFB3C6', display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.75 }}>
+            <Typography variant="body2" fontWeight={700} sx={{ color: doVisual('#FFB3C6', cores.erro), display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.75 }}>
                 <RecusaIcon sx={{ fontSize: 18 }} /> Passagens recusadas ({itens.length})
             </Typography>
             <Typography variant="caption" sx={{ display: 'block', color: branco(0.6), mb: 0.75 }}>
@@ -118,7 +118,7 @@ const PassagensRecusadas = ({ eventoId, cor = cores.erro }) => {
                             <Typography variant="body2" fontWeight={700} noWrap>
                                 {ROTULO_TIPO[item.tipo] || 'Acesso'}: {item.pessoa_nome || `Pessoa ${String(item.pessoa_id || '').slice(0, 8)}`}
                             </Typography>
-                            <Typography variant="caption" sx={{ color: '#FFB3C6', display: 'block' }} noWrap>
+                            <Typography variant="caption" sx={{ color: doVisual('#FFB3C6', cores.erro), display: 'block' }} noWrap>
                                 {horaDe(item.criado_em)} · {descreverMotivo(item.motivo)}
                             </Typography>
                         </Box>

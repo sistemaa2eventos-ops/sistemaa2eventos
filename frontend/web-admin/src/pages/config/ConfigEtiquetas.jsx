@@ -83,6 +83,7 @@ import {
 } from './etiquetas/camadas';
 import ReguaEditor from './etiquetas/ReguaEditor';
 import ElementoVisual from './etiquetas/ElementoVisual';
+import { doVisual, textoSobre } from '../../utils/corLegada';
 import {
     MODELOS_SISTEMA,
     lerModelosSalvos,
@@ -156,7 +157,7 @@ const ELEMENTOS_INICIAIS = normalizarCamadas([
     { id: '1', type: 'text', content: '{nome_pessoa}', x: 10, y: 15, width: 220, height: 35, fontSize: 18, fontWeight: 'bold', color: '#000000', textAlign: 'center', zIndex: 10 },
     { id: '2', type: 'text', content: '{funcao}', x: 10, y: 55, width: 220, height: 25, fontSize: 14, fontWeight: 'normal', color: '#555555', textAlign: 'center', zIndex: 9 },
     { id: '3', type: 'qrcode', content: '{qr_code}', x: 75, y: 95, width: 90, height: 90, lockAspectRatio: true, zIndex: 8 },
-    { id: '4', type: 'foto', content: '{foto_url}', x: 80, y: 200, width: 80, height: 80, borderRadius: 8, borderColor: cores.primaria, borderWidth: 2, lockAspectRatio: true, zIndex: 7 }
+    { id: '4', type: 'foto', content: '{foto_url}', x: 80, y: 200, width: 80, height: 80, borderRadius: 8, borderColor: '#00D4FF', borderWidth: 2, lockAspectRatio: true, zIndex: 7 }
 ]);
 
 const alcasDeRedimensionar = (cor, redondo) => {
@@ -285,7 +286,7 @@ const ConfigEtiquetas = () => {
         layout: 'zebra_tlp2844',
         width: 100,
         height: 150,
-        corFundo: cores.textoForte,
+        corFundo: '#FFFFFF', // cor do papel impresso: fixa, não segue o tema do painel
         background_url: '',
         fundo_como_referencia: false,
         imprimir_fundo: true,
@@ -421,9 +422,9 @@ const ConfigEtiquetas = () => {
             text: { content: '{nome_pessoa}', fontSize: 16, fontWeight: 'bold', color: '#000000', textAlign: 'left', autoAjuste: true },
             qrcode: { content: '{qr_code}', width: 80, height: 80, lockAspectRatio: true, color: '#000000' },
             barcode: { content: '{pulseira}', width: 160, height: 55, exibirTexto: true, color: '#000000' },
-            foto: { content: '{foto_url}', width: 80, height: 80, borderRadius: 8, borderColor: cores.primaria, borderWidth: 2, lockAspectRatio: true },
-            shape: { width: 200, height: 35, backgroundColor: cores.primaria, semPreenchimento: false, forma: 'retangulo', borderColor: '#000000', borderWidth: 0, borderRadius: 1.5, opacity: 1 },
-            circle: { width: 60, height: 60, backgroundColor: cores.sucesso, semPreenchimento: false, forma: 'elipse', borderColor: '#000000', borderWidth: 0, opacity: 1, lockAspectRatio: true },
+            foto: { content: '{foto_url}', width: 80, height: 80, borderRadius: 8, borderColor: '#00D4FF', borderWidth: 2, lockAspectRatio: true },
+            shape: { width: 200, height: 35, backgroundColor: '#00D4FF', semPreenchimento: false, forma: 'retangulo', borderColor: '#000000', borderWidth: 0, borderRadius: 4, opacity: 1 },
+            circle: { width: 60, height: 60, backgroundColor: '#00FF88', semPreenchimento: false, forma: 'elipse', borderColor: '#000000', borderWidth: 0, opacity: 1, lockAspectRatio: true },
             line: { width: 200, height: 4, borderColor: '#000000', borderWidth: 2, opacity: 1 },
             icone: { width: 40, height: 40, icone: 'estrela', color: cores.primaria, lockAspectRatio: true }
         };
@@ -1142,7 +1143,7 @@ const ConfigEtiquetas = () => {
 
                             {!el.semPreenchimento && (
                                 <>
-                                    <TextField label="Cor do Fundo" type="color" fullWidth size="small" value={el.backgroundColor || cores.primaria} onChange={e => updateElement(el.id, { backgroundColor: e.target.value })} />
+                                    <TextField label="Cor do Fundo" type="color" fullWidth size="small" value={el.backgroundColor || '#00D4FF'} onChange={e => updateElement(el.id, { backgroundColor: e.target.value })} />
                                     <Paleta onEscolher={hex => updateElement(el.id, { backgroundColor: hex })} />
                                 </>
                             )}
@@ -1435,7 +1436,7 @@ const ConfigEtiquetas = () => {
                                             <TextField label="Altura (mm)" type="number" fullWidth size="small" value={config.height} onChange={(e) => handleChangeConfig('height', Number(e.target.value))} />
                                         </Grid>
                                     </Grid>
-                                    <TextField label="Cor de Fundo da Base" type="color" fullWidth size="small" value={config.corFundo || cores.textoForte} onChange={(e) => handleChangeConfig('corFundo', e.target.value)} />
+                                    <TextField label="Cor de Fundo da Base" type="color" fullWidth size="small" value={config.corFundo || '#FFFFFF'} onChange={(e) => handleChangeConfig('corFundo', e.target.value)} />
                                 </Stack>
 
                                 <Divider sx={{ borderColor: cores.borda }} />
@@ -1659,7 +1660,7 @@ const ConfigEtiquetas = () => {
                                             sx={{
                                                 width: canvasWidth,
                                                 height: canvasHeight,
-                                                backgroundColor: config.corFundo || cores.textoForte,
+                                                backgroundColor: config.corFundo || '#FFFFFF',
                                                 backgroundImage: 'none',
                                                 position: 'relative',
                                                 borderRadius: config.layout?.includes('cr80') ? '12px' : '4px',
@@ -1959,7 +1960,7 @@ const ConfigEtiquetas = () => {
                     <Button
                         variant="contained"
                         onClick={handleSalvarComoModelo}
-                        sx={{ bgcolor: cores.sucesso, color: '#000', fontWeight: 700, '&:hover': { bgcolor: '#00cc6a' } }}
+                        sx={{ bgcolor: cores.sucesso, color: textoSobre(cores.sucesso), fontWeight: 700, '&:hover': { bgcolor: doVisual('#00cc6a', cores.sucesso) } }}
                     >
                         Salvar Modelo
                     </Button>

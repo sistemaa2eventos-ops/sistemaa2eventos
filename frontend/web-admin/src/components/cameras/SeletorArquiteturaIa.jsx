@@ -11,8 +11,8 @@ import {
     InfoOutlined as InfoIcon
 } from '@mui/icons-material';
 import GlassCard from '../common/GlassCard';
-import { cores } from '../../styles/tokens';
-import { branco } from '../../utils/corLegada';
+import { cores, tom } from '../../styles/tokens';
+import { branco, doVisual, textoSobre } from '../../utils/corLegada';
 
 export const MODOS_ARQUITETURA = [
     {
@@ -136,7 +136,7 @@ const SeletorArquiteturaIa = ({
                                     transition: 'background-color 0.25s ease-in-out, border-color 0.25s ease-in-out, color 0.25s ease-in-out, opacity 0.25s ease-in-out, transform 0.25s ease-in-out',
                                     border: ativo ? `1px solid ${modo.cor}` : `1px solid ${branco(0.08)}`,
                                     boxShadow: ativo ? `0 0 16px ${modo.cor}25` : 'none',
-                                    background: ativo ? `linear-gradient(180deg, ${modo.cor}0c 0%, rgba(5,11,24,0.6) 100%)` : undefined,
+                                    background: ativo ? doVisual(`linear-gradient(180deg, ${modo.cor}0c 0%, rgba(5,11,24,0.6) 100%)`, tom(modo.cor, 0.08)) : undefined,
                                     cursor: disabled ? 'default' : 'pointer'
                                 }}
                                 onClick={() => {
@@ -352,7 +352,7 @@ const SeletorArquiteturaIa = ({
                                     }}
                                     sx={{
                                         bgcolor: dialogo.cor,
-                                        color: '#000',
+                                        color: textoSobre(dialogo.cor),
                                         fontWeight: 700,
                                         '&:hover': { bgcolor: dialogo.cor }
                                     }}
