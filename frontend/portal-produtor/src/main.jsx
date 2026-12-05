@@ -1,30 +1,5 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import { CssBaseline, ThemeProvider } from '@mui/material';
-import { SnackbarProvider } from 'notistack';
-import theme from './styles/theme';
-import { ConfirmacaoProvider } from './contexts/ConfirmacaoContext';
-import App from './App';
-import './index.css';
+// Primeiro descobre o visual escolhido pelo admin (atual, NZT escuro ou NZT claro); depois carrega o app,
+// porque as cores e o tema são montados na primeira leitura de styles/tokens.js.
+import { prepararVisual } from './styles/visualDoAdmin';
 
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw-produtor.js', { updateViaCache: 'none' }).catch(() => {});
-    });
-}
-
-ReactDOM.createRoot(document.getElementById('root')).render(
-    <React.StrictMode>
-        <ThemeProvider theme={theme}>
-            <CssBaseline />
-            <SnackbarProvider maxSnack={3} autoHideDuration={3500}>
-                <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-                    <ConfirmacaoProvider>
-                        <App />
-                    </ConfirmacaoProvider>
-                </BrowserRouter>
-            </SnackbarProvider>
-        </ThemeProvider>
-    </React.StrictMode>
-);
+prepararVisual().finally(() => import('./bootstrap'));

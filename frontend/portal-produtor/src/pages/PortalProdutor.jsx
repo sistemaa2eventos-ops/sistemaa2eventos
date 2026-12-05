@@ -666,7 +666,7 @@ const PortalProdutor = () => {
                         {exibirModoCampo ? 'Visão completa' : 'Modo celular (campo)'}
                     </Button>
 
-                    {direcao.nzt && (
+                    {direcao.nzt && !direcao.doAdmin && (
                         <Button
                             fullWidth
                             size="small"

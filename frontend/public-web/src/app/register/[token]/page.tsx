@@ -13,10 +13,11 @@ function RegisterPage({ token }: { token: string }) {
     const [loading, setLoading] = useState<boolean>(Boolean(token));
     const [error, setError] = useState<string | null>(!token ? 'Identificador de convite ausente.' : null);
     const [data, setData] = useState<any>(null);
-    // Visual NZT (guia, modelo D): só com ?direcao=nzt ou com o build NEXT_PUBLIC_VISUAL_NZT=true.
-    // ?tema=claro|escuro força o tema; sem ele, segue o do aparelho.
-    // O primeiro desenho é a tela de carregamento (igual nos dois visuais), então ler a URL aqui não muda a hidratação
-    const [visual] = useState<{ nzt: boolean; tema: 'claro' | 'escuro' | null }>(() => {
+    // Visual: o que o admin escolheu no painel (Configurações > Geral: atual, NZT escuro ou NZT claro),
+    // lido de /public/branding junto com o convite. Sem escolha: build NEXT_PUBLIC_VISUAL_NZT e tema do aparelho.
+    // ?direcao=nzt|atual e ?tema=claro|escuro na URL continuam valendo para teste.
+    // O primeiro desenho é a tela de carregamento (igual nos dois visuais), então isto não muda a hidratação
+    const [visual, setVisual] = useState<{ nzt: boolean; tema: 'claro' | 'escuro' | null }>(() => {
         const padrao = process.env.NEXT_PUBLIC_VISUAL_NZT === 'true';
         if (typeof window === 'undefined') return { nzt: padrao, tema: null };
         const q = new URLSearchParams(window.location.search);
@@ -31,10 +32,28 @@ function RegisterPage({ token }: { token: string }) {
     useEffect(() => {
         if (!token) return;
 
+        // Escolha do admin; a URL de teste (?direcao / ?tema) vale por cima
+        const aplicarVisualDoAdmin = async () => {
+            try {
+                const { data: b } = await api.get('/public/branding', { timeout: 4000 });
+                const escolha = b?.data?.visual_padrao;
+                if (!['atual', 'nzt-escuro', 'nzt-claro'].includes(escolha)) return;
+                const q = new URLSearchParams(window.location.search);
+                const direcaoUrl = q.get('direcao');
+                const temaUrl = q.get('tema');
+                setVisual({
+                    nzt: direcaoUrl === 'nzt' ? true : direcaoUrl === 'atual' ? false : escolha !== 'atual',
+                    tema: temaUrl === 'claro' || temaUrl === 'escuro' ? temaUrl : (escolha === 'nzt-claro' ? 'claro' : escolha === 'nzt-escuro' ? 'escuro' : null)
+                });
+            } catch {
+                // sem resposta: fica o padrão
+            }
+        };
+
         const fetchData = async () => {
             try {
                 // Correção de auditoria: usando o cliente configurado com variáveis de ambiente
-                const res = await api.get(`/public/company/${token}`);
+                const [res] = await Promise.all([api.get(`/public/company/${token}`), aplicarVisualDoAdmin()]);
                 setData(res.data);
             } catch (err: any) {
                 const message = err.response?.data?.error || 'Link de cadastro inválido ou já utilizado.';

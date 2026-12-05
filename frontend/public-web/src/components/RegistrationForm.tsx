@@ -68,7 +68,7 @@ export default function RegistrationForm({ token, company, branding, requiredFie
                     </div>
                     <div className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap" style={{ backgroundColor: 'color-mix(in srgb, var(--brand-primary, #06b6d4) 10%, transparent)', color: 'var(--brand-primary, #06b6d4)', borderColor: 'color-mix(in srgb, var(--brand-primary, #06b6d4) 25%, transparent)' }}>
                         <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: 'var(--brand-primary, #06b6d4)' }}></span>
-                        {company.vagas === Infinity ? '∞ vagas' : `${company.vagas} vaga${company.vagas !== 1 ? 's' : ''}`}
+                        {typeof company.vagas === 'number' && Number.isFinite(company.vagas) ? `${company.vagas} vaga${company.vagas !== 1 ? 's' : ''}` : '∞ vagas'}
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">

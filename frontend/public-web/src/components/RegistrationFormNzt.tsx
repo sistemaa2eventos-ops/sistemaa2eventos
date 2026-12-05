@@ -373,7 +373,12 @@ export default function RegistrationFormNzt(props: RegistrationFormProps & { tem
     }
 
     return (
-        <div className={s.raiz} data-tema={tema || undefined}>
+        <div
+            className={s.raiz}
+            data-tema={tema || undefined}
+            // Cor primária do evento (Eventos > Identidade visual) pinta a faixa do topo quando não há capa
+            style={/^#[0-9a-f]{6}$/i.test(branding?.cor_primaria || '') ? ({ '--evento': branding?.cor_primaria } as React.CSSProperties) : undefined}
+        >
             <header className={s.faixa} style={branding?.banner_url ? { backgroundImage: `linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)), url("${branding.banner_url}")` } : undefined}>
                 <div className={s.faixaInterna}>
                     <div className={s.logo}>
@@ -383,7 +388,7 @@ export default function RegistrationFormNzt(props: RegistrationFormProps & { tem
                     <div style={{ minWidth: 0 }}>
                         <p className={s.convite}>{company.nome} convidou você para trabalhar no</p>
                         <h1 className={s.evento}>{nomeEvento}</h1>
-                        <p className={s.periodo}>{[periodo, company.vagas === Infinity ? null : `${company.vagas} ${company.vagas === 1 ? 'vaga' : 'vagas'}`].filter(Boolean).join(' · ')}</p>
+                        <p className={s.periodo}>{[periodo, typeof company.vagas === 'number' && Number.isFinite(company.vagas) ? `${company.vagas} ${company.vagas === 1 ? 'vaga' : 'vagas'}` : null].filter(Boolean).join(' · ')}</p>
                     </div>
                 </div>
             </header>
