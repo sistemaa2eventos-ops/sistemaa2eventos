@@ -208,7 +208,7 @@ const ElementoVisualComponent = memo(({ el, dados }) => {
     );
 });
 
-export default ElementoVisual;
-
 ElementoVisualComponent.displayName = 'ElementoVisual';
 export const ElementoVisual = ElementoVisualComponent;
+
+export default ElementoVisual;
