@@ -22,7 +22,12 @@ import MotivoPulseiraDialog from '../components/checkin/MotivoPulseiraDialog';
 import ConferenciaSaidaDialog, { identificarLeitura } from '../components/checkin/ConferenciaSaidaDialog';
 import PassagensRecusadas from '../components/checkin/PassagensRecusadas';
 import RecusadosSincronizacao from '../components/checkin/RecusadosSincronizacao';
-import { funcao, tom } from '../styles/tokens';
+import { funcao, tom, direcao } from '../styles/tokens';
+import { CabecalhoPortaria, ResultadoPortaria, ListaPassagens, FaixaResultadoTela } from '../components/checkin/nzt/PortariaNzt';
+import ResultadosBuscaNzt from '../components/checkin/nzt/ResultadosBuscaNzt';
+import { Contador, Button as BotaoNzt } from '../components/nzt';
+import { t as tNzt } from '../components/nzt/base';
+import { useAuth } from '../contexts/AuthContext';
 
 // Saída tem cor própria; vermelho fica só para acesso negado
 const COR = funcao.saida;
@@ -100,7 +105,7 @@ const Checkout = () => {
     checkinResult, resultMessage, loading,
     modoQuiosque, toggleQuiosque,
     searchQuery, handleSearch, searchResults, searchLoading,
-    recentLogs,
+    recentLogs, realtimeStats, offlineCount,
     areaId, changeAreaId, eventAreas, pulseiraTypes,
     selectedPessoa, setSelectedPessoa,
     abrirConferenciaPorCodigo, performCheckin, manualSaving,
@@ -116,6 +121,7 @@ const Checkout = () => {
     motivoPulseira, confirmarMotivoPulseira, cancelarMotivoPulseira,
     eventoId,
   } = useCheckin('checkout', { logsTipo: 'checkout' });
+  const { user } = useAuth();
 
 
   const [cardLog, setCardLog] = useState(null);
@@ -195,6 +201,135 @@ const Checkout = () => {
     }
     return processarCodigo(texto, origem);
   };
+
+  // Janelas da operação: iguais nos dois visuais
+  const janelas = (
+    <>
+      {/* Saída de um dia anterior: confirmar o horário */}
+      <CorrigirTurnoDialog turno={turnoAnterior} onConfirmar={confirmarTurnoAnterior} onCancelar={cancelarTurnoAnterior} />
+
+      {/* Saída de pulseira entregue fora do horário: o motivo é obrigatório */}
+      <MotivoPulseiraDialog motivo={motivoPulseira} onConfirmar={confirmarMotivoPulseira} onCancelar={cancelarMotivoPulseira} />
+
+      <LeitorQrCamera
+          open={lendoCamera}
+          onClose={() => setLendoCamera(false)}
+          titulo="Saída pela câmera"
+          instrucao="Aponte a câmera para o QR Code ou código de barras da pulseira ou do crachá — a saída será registrada automaticamente."
+          onLeitura={(cod) => {
+              setLendoCamera(false);
+              processarCodigo(cod, 'camera');
+          }}
+      />
+
+      {/* CONFERÊNCIA DA SAÍDA: a saída é registrada aqui, pela pulseira desta pessoa */}
+      <ConferenciaSaidaDialog
+          open={!!pessoaJanela}
+          pessoa={pessoaJanela}
+          onClose={fecharJanela}
+          onRegistrar={registrarSaidaNaJanela}
+          codigoInicial={codigoInicialJanela}
+          ocupado={manualSaving}
+          accentColor={COR}
+      />
+
+      {/* DIALOG DETALHADO DO CARD DO PARTICIPANTE */}
+      <PessoaCardDialog
+          open={!!cardLog}
+          log={cardLog}
+          onClose={() => setCardLog(null)}
+          accentColor={COR}
+      />
+    </>
+  );
+
+  if (direcao.nzt) {
+    const areaNome = eventAreas.find((a) => a.id === areaId)?.nome_area;
+    const local = [sessaoAtiva?.estacao_nome, areaNome ? `área ${areaNome}` : 'todas as áreas'].filter(Boolean).join(', ');
+    return (
+      <Box sx={{ p: modoQuiosque ? 2 : { xs: 1.5, sm: 2, md: 3 }, minHeight: modoQuiosque ? '100dvh' : 'auto', display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <CabecalhoPortaria
+            titulo="Check-out"
+            contexto={<>{local.charAt(0).toUpperCase() + local.slice(1)}. Operando: {user?.nome || 'operador'}. <RelogioSincronizado /></>}
+            cor={tNzt.saida}
+            estacao={{
+                sessaoAtiva,
+                dispositivos: dispositivosDisponiveis,
+                cameras: camerasDisponiveis,
+                loading: loadingSessao,
+                onVincular: vincularLeitor,
+                onDesvincular: desvincularLeitor,
+                onRecarregar: carregarDispositivosDisponiveis
+            }}
+            areas={eventAreas}
+            areaId={areaId}
+            onAreaChange={changeAreaId}
+            modoQuiosque={modoQuiosque}
+            onToggleQuiosque={toggleQuiosque}
+        />
+
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) 380px' }, gap: 3, alignItems: 'start' }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+            <Box>
+              <UniversalPulseiraInput
+                  value={pulseiraValue}
+                  onChange={(val) => { setPulseiraValue(val); handleSearch(val); }}
+                  onClear={() => { setPulseiraValue(''); handleSearch(''); }}
+                  accentColor={tNzt.saida}
+                  label="Bipe a pulseira, use a câmera ou digite nome ou CPF"
+                  placeholder="Pulseira, nome ou CPF"
+                  helperText="Pulseira bipada ou pela câmera: saída na hora. Número digitado: Enter abre a conferência preenchida."
+                  pulseiraTypes={pulseiraTypes}
+                  ultimoCodigoLido={ultimoCodigoLido}
+                  onConfirm={confirmarCampo}
+                  loading={loading}
+                  autoFocus={!modoQuiosque && !pessoaJanela}
+                  onAbrirCamera={() => setLendoCamera(true)}
+              />
+              <ResultadosBuscaNzt
+                  resultados={searchResults}
+                  buscando={searchLoading}
+                  termo={searchQuery}
+                  onEscolher={(p) => { setCodigoInicialJanela(''); setSelectedPessoa(p); }}
+              />
+              {pulseiraValue.trim() && (
+                  <Box sx={{ mt: 1.5 }}>
+                      <BotaoNzt variante="secundario" onClick={() => confirmarCampo(pulseiraValue, 'manual')} disabled={loading}>Abrir conferência</BotaoNzt>
+                  </Box>
+              )}
+            </Box>
+
+            <ResultadoPortaria
+                status={checkinResult}
+                mensagem={resultMessage}
+                tipoSucesso="saida"
+                textoSucesso="Saída registrada"
+                textoNegado="Saída negada"
+                ultimo={checkoutLogs[0]}
+                rotuloUltimo="Última saída"
+                onAbrirFicha={abrirCardLog}
+            />
+
+            <PassagensRecusadas eventoId={eventoId} />
+            <RecusadosSincronizacao />
+
+            {!modoQuiosque && (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                    <Contador valor={realtimeStats?.presentes ?? 0} rotulo="dentro do evento agora" />
+                    <Contador valor={realtimeStats?.checkouts_hoje ?? checkoutLogs.length} rotulo="saídas hoje no evento" />
+                    {offlineCount > 0 && <Contador valor={offlineCount} rotulo="aguardando envio (sem internet)" cor={tNzt.saida} />}
+                </Box>
+            )}
+          </Box>
+
+          <ListaPassagens logs={checkoutLogs} titulo="Saídas" onSelect={abrirCardLog} tipoJanela="checkout" vazio="Nenhuma saída registrada ainda." />
+        </Box>
+
+        <FaixaResultadoTela status={checkinResult} mensagem={resultMessage} tipoSucesso="saida" textoSucesso="Saída registrada" textoNegado="Saída negada" />
+        {janelas}
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{
@@ -337,12 +472,6 @@ const Checkout = () => {
         </Grid>
       </Grid>
 
-      {/* Saída de um dia anterior: confirmar o horário */}
-      <CorrigirTurnoDialog turno={turnoAnterior} onConfirmar={confirmarTurnoAnterior} onCancelar={cancelarTurnoAnterior} />
-
-      {/* Saída de pulseira entregue fora do horário: o motivo é obrigatório */}
-      <MotivoPulseiraDialog motivo={motivoPulseira} onConfirmar={confirmarMotivoPulseira} onCancelar={cancelarMotivoPulseira} />
-
       {/* FEEDBACK OVERLAY */}
       {checkinResult && (
           <FeedbackOverlay status={checkinResult}>
@@ -363,35 +492,7 @@ const Checkout = () => {
           </FeedbackOverlay>
       )}
 
-      <LeitorQrCamera
-          open={lendoCamera}
-          onClose={() => setLendoCamera(false)}
-          titulo="Saída pela câmera"
-          instrucao="Aponte a câmera para o QR Code ou código de barras da pulseira ou do crachá — a saída será registrada automaticamente."
-          onLeitura={(cod) => {
-              setLendoCamera(false);
-              processarCodigo(cod, 'camera');
-          }}
-      />
-
-      {/* CONFERÊNCIA DA SAÍDA: a saída é registrada aqui, pela pulseira desta pessoa */}
-      <ConferenciaSaidaDialog
-          open={!!pessoaJanela}
-          pessoa={pessoaJanela}
-          onClose={fecharJanela}
-          onRegistrar={registrarSaidaNaJanela}
-          codigoInicial={codigoInicialJanela}
-          ocupado={manualSaving}
-          accentColor={COR}
-      />
-
-      {/* DIALOG DETALHADO DO CARD DO PARTICIPANTE */}
-      <PessoaCardDialog
-          open={!!cardLog}
-          log={cardLog}
-          onClose={() => setCardLog(null)}
-          accentColor={COR}
-      />
+      {janelas}
     </Box>
   );
 };
