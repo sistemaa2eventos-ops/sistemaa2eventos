@@ -1,5 +1,6 @@
 const { supabase } = require('../../config/supabase');
 const logger = require('../../services/logger');
+const { separarIdentidade, mesclarNoConfig, comIdentidade } = require('./identidadeEvento');
 
 class EventService {
     /**
@@ -29,7 +30,7 @@ class EventService {
         (pesResult.data || []).forEach(p => { pesCounts[p.evento_id] = (pesCounts[p.evento_id] || 0) + 1; });
 
         return eventos.map(evento => ({
-            ...evento,
+            ...comIdentidade(evento),
             total_empresas: empCounts[evento.id] || 0,
             total_pessoas: pesCounts[evento.id] || 0
         }));
@@ -52,7 +53,7 @@ class EventService {
         }
 
         return {
-            ...eventoResult.data,
+            ...comIdentidade(eventoResult.data),
             event_modules: modulesResult.data || []
         };
     }
@@ -61,7 +62,10 @@ class EventService {
      * Cria um novo evento com slug automático
      */
     async createEvent(supabaseClient, eventData, creatorId) {
-        const { nome, ...otherData } = eventData;
+        // Cores e capa não são colunas: vão para config.identidade
+        const { resto, identidade } = separarIdentidade(eventData);
+        const { nome, ...otherData } = resto;
+        if (identidade) otherData.config = mesclarNoConfig(otherData.config, identidade);
 
         if (!nome) throw new Error('Nome do evento é obrigatório.');
 
@@ -88,10 +92,23 @@ class EventService {
 
         if (error) throw error;
         logger.info(`🎉 Evento [${data.id}] criado: ${nome}`);
-        return data;
+        return comIdentidade(data);
     }
 
-    async updateEvent(supabaseClient, id, updates) {
+    async updateEvent(supabaseClient, id, bruto) {
+        // Cores e capa não são colunas de eventos: entram em config.identidade (sem apagar o resto do config)
+        const { resto: updates, identidade } = separarIdentidade(bruto);
+        if (identidade) {
+            let configBase = updates.config;
+            if (!configBase) {
+                const { data: atual, error: errAtual } = await supabaseClient
+                    .from('eventos').select('config').eq('id', id).maybeSingle();
+                if (errAtual) throw errAtual;
+                configBase = atual?.config;
+            }
+            updates.config = mesclarNoConfig(configBase, identidade);
+        }
+
         const { data, error } = await supabaseClient
             .from('eventos')
             .update({
@@ -136,7 +153,7 @@ class EventService {
             }
         }
 
-        return data;
+        return comIdentidade(data);
     }
 
     async setStatus(supabaseClient, id, status) {

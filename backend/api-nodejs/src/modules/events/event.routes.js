@@ -17,6 +17,8 @@ router.use((req, res, next) => {
     next();
 });
 
+// Logo e capa do evento (recortadas no painel); devolve o link público
+router.post('/identidade/imagem', authorize('admin'), eventoController.uploadImagemIdentidade);
 router.put('/:id', authorize('admin'), eventoController.update);
 router.patch('/:id/activate', authorize('admin'), eventoController.activate);
 router.patch('/:id/deactivate', authorize('admin'), eventoController.deactivate);

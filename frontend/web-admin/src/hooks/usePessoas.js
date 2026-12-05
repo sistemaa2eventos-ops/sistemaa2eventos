@@ -108,9 +108,17 @@ export const usePessoas = () => {
         }
         
         const resData = response.data?.data || response.data || {};
-        setPessoas(resData.data || []);
-        setTotalPages(resData.pages || 1);
-        setTotalCount(resData.total || 0);
+        if (Array.isArray(resData)) {
+          // /pessoas/search devolve a lista inteira (até 200, ordem alfabética): pagina aqui
+          const inicio = (p - 1) * limit;
+          setPessoas(resData.slice(inicio, inicio + limit));
+          setTotalPages(Math.max(1, Math.ceil(resData.length / limit)));
+          setTotalCount(resData.length);
+        } else {
+          setPessoas(resData.data || []);
+          setTotalPages(resData.pages || 1);
+          setTotalCount(resData.total || 0);
+        }
       } catch (error) {
         if (error?.code === 'ERR_CANCELED') return;
         enqueueSnackbar('Erro ao carregar lista de pessoas.', { variant: 'error' });

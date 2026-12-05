@@ -298,7 +298,7 @@ class PublicController {
                 .select(`
                     id, nome, datas_presenca, max_colaboradores, registration_token_expires_at, evento_id,
                     eventos (
-                        nome, logo_url, campos_obrigatorios, politica_privacidade_url, datas_montagem, datas_evento, datas_desmontagem
+                        nome, logo_url, identidade:config->identidade, campos_obrigatorios, politica_privacidade_url, datas_montagem, datas_evento, datas_desmontagem
                     )
                 `)
                 .eq('registration_token', token)
@@ -345,7 +345,10 @@ class PublicController {
 
             const branding = evento ? {
                 evento_nome: evento.nome,
+                cor_primaria: evento.identidade?.cor_primaria || null,
+                cor_secundaria: evento.identidade?.cor_secundaria || null,
                 logo_url: evento.logo_url || null,
+                banner_url: evento.identidade?.banner_url || null,
                 politica_url: evento.politica_privacidade_url || null
             } : null;
 
@@ -435,7 +438,7 @@ class PublicController {
                 .select(`
                     id, nome, cpf, email, funcao, registration_token_expires_at, evento_id, empresa_id,
                     eventos (
-                        nome, cor_primaria, cor_secundaria, logo_url, banner_url, campos_obrigatorios, politica_privacidade_url
+                        nome, logo_url, identidade:config->identidade, campos_obrigatorios, politica_privacidade_url
                     ),
                     empresas ( nome )
                 `)
@@ -454,10 +457,10 @@ class PublicController {
             const evento = pessoa.eventos;
             const branding = evento ? {
                 evento_nome: evento.nome,
-                cor_primaria: evento.cor_primaria || null,
-                cor_secundaria: evento.cor_secundaria || null,
+                cor_primaria: evento.identidade?.cor_primaria || null,
+                cor_secundaria: evento.identidade?.cor_secundaria || null,
                 logo_url: evento.logo_url || null,
-                banner_url: evento.banner_url || null,
+                banner_url: evento.identidade?.banner_url || null,
                 politica_url: evento.politica_privacidade_url || null
             } : null;
 
@@ -994,11 +997,11 @@ class PublicController {
 
             const { data: empresa, error } = await supabase
                 .from('empresas')
-                // Só colunas que existem em eventos (cor_primaria, cor_secundaria e banner_url não existem no banco)
+                // Cores e capa ficam em config.identidade (não são colunas de eventos)
                 .select(`
                     id, nome, cnpj, servico, responsavel, registration_token_expires_at, evento_id,
                     eventos (
-                        nome, logo_url, politica_privacidade_url
+                        nome, logo_url, identidade:config->identidade, politica_privacidade_url
                     )
                 `)
                 .eq('registration_token', token)
@@ -1029,10 +1032,10 @@ class PublicController {
             const evento = empresa.eventos;
             const branding = evento ? {
                 evento_nome: evento.nome,
-                cor_primaria: evento.cor_primaria || null,
-                cor_secundaria: evento.cor_secundaria || null,
+                cor_primaria: evento.identidade?.cor_primaria || null,
+                cor_secundaria: evento.identidade?.cor_secundaria || null,
                 logo_url: evento.logo_url || null,
-                banner_url: evento.banner_url || null,
+                banner_url: evento.identidade?.banner_url || null,
                 politica_url: evento.politica_privacidade_url || null
             } : null;
 

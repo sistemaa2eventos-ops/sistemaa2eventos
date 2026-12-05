@@ -71,6 +71,13 @@ export const useEventos = () => {
                 tipos_checkin: evento.tipos_checkin || ['facial', 'pulseira'],
                 tipos_checkout: evento.tipos_checkout || ['facial', 'pulseira'],
                 impressao_etiquetas: !!evento.impressao_etiquetas,
+                // Identidade visual (cores e capa vêm de config.identidade pela API)
+                cor_primaria: evento.cor_primaria || '',
+                cor_secundaria: evento.cor_secundaria || '',
+                logo_url: evento.logo_url || '',
+                banner_url: evento.banner_url || '',
+                logo_original_url: evento.logo_original_url || '',
+                banner_original_url: evento.banner_original_url || '',
                 modules: evento.event_modules || []
             });
         } else {

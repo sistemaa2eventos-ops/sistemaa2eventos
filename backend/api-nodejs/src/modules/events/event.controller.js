@@ -71,7 +71,7 @@ class EventoController {
             return ApiResponse.success(res, data, 201);
         } catch (error) {
             logger.error('Erro ao criar evento:', error.message);
-            return ApiResponse.error(res, error.message);
+            return ApiResponse.error(res, error.message, error.status || 500);
         }
     }
 
@@ -102,7 +102,40 @@ class EventoController {
             return ApiResponse.success(res, data);
         } catch (error) {
             logger.error('Erro ao atualizar evento:', error.message);
-            return ApiResponse.error(res, error.message);
+            return ApiResponse.error(res, error.message, error.status || 500);
+        }
+    }
+
+    // Envio de imagem da identidade do evento (logo ou capa), já recortada no painel.
+    // Só grava o arquivo e devolve o link; quem salva no evento é o "Salvar" do formulário.
+    async uploadImagemIdentidade(req, res) {
+        try {
+            const { tipo, imagem_base64 } = req.body || {};
+            if (!['logo', 'banner', 'logo_original', 'banner_original'].includes(tipo)) {
+                return ApiResponse.error(res, 'Tipo de imagem inválido.', 400);
+            }
+            const m = String(imagem_base64 || '').trim().match(/^data:(image\/(?:png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=\s]+)$/i);
+            if (!m) return ApiResponse.error(res, 'Envie uma imagem PNG, JPG ou WEBP.', 400);
+            const mime = m[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : m[1].toLowerCase();
+            const ext = mime === 'image/png' ? 'png' : (mime === 'image/webp' ? 'webp' : 'jpg');
+            const buffer = Buffer.from(m[2].replace(/\s+/g, ''), 'base64');
+            const limite = tipo.endsWith('_original') ? 8 : 4;
+            if (!buffer.length || buffer.length > limite * 1024 * 1024) {
+                return ApiResponse.error(res, `A imagem deve ter no máximo ${limite} MB.`, 400);
+            }
+            const sufixo = Math.random().toString(36).slice(2, 8);
+            const caminho = `eventos/identidade/${tipo}-${Date.now()}-${sufixo}.${ext}`;
+            const { error } = await supabase.storage.from('avatars')
+                .upload(caminho, buffer, { contentType: mime, upsert: false });
+            if (error) {
+                logger.error('Erro ao enviar imagem do evento:', error.message);
+                return ApiResponse.error(res, 'Não foi possível salvar a imagem no armazenamento.');
+            }
+            const { data } = supabase.storage.from('avatars').getPublicUrl(caminho);
+            return ApiResponse.success(res, { url: data?.publicUrl || '' }, 201);
+        } catch (error) {
+            logger.error('Erro ao enviar imagem do evento:', error.message);
+            return ApiResponse.error(res, 'Erro ao enviar a imagem.');
         }
     }
 

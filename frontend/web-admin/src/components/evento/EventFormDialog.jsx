@@ -22,9 +22,58 @@ import {
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import NeonButton from '../common/NeonButton';
+import CampoImagemEvento from './identidade/CampoImagemEvento';
 
 import { botaoSecundario, cores, tom } from '../../styles/tokens';
 import { branco, preto } from '../../utils/corLegada';
+const COR_VALIDA = /^#[0-9a-f]{6}$/i;
+
+/** Cor com amostra clicável e código #RRGGBB digitável; vazio = cor padrão do sistema. */
+const CampoCor = ({ rotulo, ajuda, valor, padrao, onChange }) => {
+    const [texto, setTexto] = React.useState(valor || '');
+    React.useEffect(() => { setTexto(valor || ''); }, [valor]);
+    const efetiva = COR_VALIDA.test(valor || '') ? valor : padrao;
+    return (
+        <Box>
+            <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.75 }}>{rotulo}</Typography>
+            <Stack direction="row" spacing={1} alignItems="center">
+                <Box
+                    component="label"
+                    title="Escolher cor"
+                    sx={{ position: 'relative', width: 44, height: 40, flexShrink: 0, borderRadius: 1, cursor: 'pointer', bgcolor: efetiva, border: `1px solid ${branco(0.3)}` }}
+                >
+                    <input
+                        type="color"
+                        value={efetiva}
+                        onChange={(e) => onChange(e.target.value)}
+                        aria-label={rotulo}
+                        style={{ position: 'absolute', inset: 0, opacity: 0, width: '100%', height: '100%', cursor: 'pointer' }}
+                    />
+                </Box>
+                <TextField
+                    size="small"
+                    value={texto}
+                    placeholder={padrao}
+                    onChange={(e) => {
+                        const v = e.target.value.trim();
+                        setTexto(v);
+                        const comHash = v && !v.startsWith('#') ? `#${v}` : v;
+                        if (!v) onChange('');
+                        else if (COR_VALIDA.test(comHash)) onChange(comHash.toLowerCase());
+                    }}
+                    error={!!texto && !COR_VALIDA.test(texto.startsWith('#') ? texto : `#${texto}`)}
+                    inputProps={{ 'aria-label': `${rotulo} (código)`, maxLength: 7, spellCheck: false }}
+                    sx={{ flex: 1, minWidth: 0 }}
+                />
+                {valor && (
+                    <Button size="small" onClick={() => onChange('')} sx={{ flexShrink: 0 }}>Padrão</Button>
+                )}
+            </Stack>
+            {ajuda && <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.5 }}>{ajuda}</Typography>}
+        </Box>
+    );
+};
+
 const EventFormDialog = ({
     open,
     onClose,
@@ -63,13 +112,13 @@ const EventFormDialog = ({
                 fontWeight: 700,
                 borderBottom: `1px solid ${branco(0.05)}`, 
                 py: 2.5, 
-                px: 4 
+                px: { xs: 2.5, md: 4 } 
             }}>
                 {isNew ? 'Novo evento' : 'Modificar evento'}
             </DialogTitle>
             <DialogContent sx={{ 
-                p: { xs: 3, md: 5 }, 
-                pr: { xs: 3, md: 2 }, 
+                p: { xs: 2, md: 5 }, 
+                pr: { xs: 2, md: 2 }, 
                 pb: 8,
                 overflowY: 'auto', 
                 display: 'flex', 
@@ -237,51 +286,41 @@ const EventFormDialog = ({
                             Identidade visual do evento
                         </Typography>
 
-                        <Box sx={{ p: 2, background: preto(0.2), borderRadius: 1.5, border: '1px solid rgba(123,47,190,0.1)' }}>
-                            <Grid container spacing={2}>
-                                <Grid item xs={6}>
-                                    <TextField
-                                        label="Cor primária"
-                                        type="color"
-                                        fullWidth
-                                        value={formData.cor_primaria || cores.primaria}
-                                        onChange={(e) => setFormData({ ...formData, cor_primaria: e.target.value })}
-                                        InputLabelProps={{ shrink: true }}
-                                        helperText="Cor principal do evento"
-                                    />
-                                </Grid>
-                                <Grid item xs={6}>
-                                    <TextField
-                                        label="Cor secundária"
-                                        type="color"
-                                        fullWidth
-                                        value={formData.cor_secundaria || cores.secundaria}
-                                        onChange={(e) => setFormData({ ...formData, cor_secundaria: e.target.value })}
-                                        InputLabelProps={{ shrink: true }}
-                                        helperText="Cor de destaque"
-                                    />
-                                </Grid>
-                                <Grid item xs={12}>
-                                    <TextField
-                                        label="URL do Logo"
-                                        fullWidth
-                                        value={formData.logo_url || ''}
-                                        onChange={(e) => setFormData({ ...formData, logo_url: e.target.value })}
-                                        placeholder="https://storage.../logo.png"
-                                        helperText="Logo exibido no site público e crachás"
-                                    />
-                                </Grid>
-                                <Grid item xs={12}>
-                                    <TextField
-                                        label="URL do Banner"
-                                        fullWidth
-                                        value={formData.banner_url || ''}
-                                        onChange={(e) => setFormData({ ...formData, banner_url: e.target.value })}
-                                        placeholder="https://storage.../banner.jpg"
-                                        helperText="Banner de cabeçalho do formulário público"
-                                    />
-                                </Grid>
-                            </Grid>
+                        <Box sx={{ p: { xs: 1.5, sm: 2 }, background: preto(0.2), borderRadius: 1.5, border: '1px solid rgba(123,47,190,0.1)' }}>
+                            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+                                <CampoCor
+                                    rotulo="Cor primária"
+                                    ajuda="Cor principal do evento"
+                                    valor={formData.cor_primaria || ''}
+                                    padrao="#00d4ff"
+                                    onChange={(v) => setFormData(f => ({ ...f, cor_primaria: v }))}
+                                />
+                                <CampoCor
+                                    rotulo="Cor secundária"
+                                    ajuda="Cor de destaque"
+                                    valor={formData.cor_secundaria || ''}
+                                    padrao="#7b2fbe"
+                                    onChange={(v) => setFormData(f => ({ ...f, cor_secundaria: v }))}
+                                />
+                            </Box>
+                            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 2fr' }, gap: 2.5, mt: 2.5 }}>
+                                <CampoImagemEvento
+                                    tipo="logo"
+                                    rotulo="Logo"
+                                    ajuda="Aparece no site público, no portal da empresa e nos crachás"
+                                    valor={formData.logo_url || ''}
+                                    original={formData.logo_original_url || ''}
+                                    onChange={({ url, original }) => setFormData(f => ({ ...f, logo_url: url, logo_original_url: original }))}
+                                />
+                                <CampoImagemEvento
+                                    tipo="banner"
+                                    rotulo="Capa (banner)"
+                                    ajuda="Faixa no topo do formulário público e do portal. Recomendado 3:1"
+                                    valor={formData.banner_url || ''}
+                                    original={formData.banner_original_url || ''}
+                                    onChange={({ url, original }) => setFormData(f => ({ ...f, banner_url: url, banner_original_url: original }))}
+                                />
+                            </Box>
                         </Box>
 
                         <Divider sx={{ my: 2, borderColor: branco(0.05) }} />
@@ -309,7 +348,7 @@ const EventFormDialog = ({
                                         <Box 
                                             key={phase.id} 
                                             sx={{ 
-                                                p: 2.5, 
+                                                p: { xs: 1.5, sm: 2.5 }, 
                                                 borderRadius: 1.5, 
                                                 bgcolor: phase.bg, 
                                                 border: `1px solid ${phase.border}` 
@@ -342,7 +381,7 @@ const EventFormDialog = ({
                                                     </Button>
                                                 </Stack>
                                             </Box>
-                                            <FormGroup row sx={{ gap: 1 }}>
+                                            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: 1 }}>
                                                 {allDates.map(date => {
                                                     const isChecked = formData[`datas_${phase.id}`]?.includes(date);
                                                     return (
@@ -367,9 +406,11 @@ const EventFormDialog = ({
                                                                 </Box>
                                                             }
                                                             sx={{
-                                                                mr: 0,
-                                                                p: 0.8,
-                                                                px: 1.2,
+                                                                m: 0,
+                                                                minWidth: 0,
+                                                                p: 0.75,
+                                                                pr: 1,
+                                                                boxSizing: 'border-box',
                                                                 borderRadius: 1.5,
                                                                 border: `1px solid ${isChecked ? phase.color : branco(0.06)}`,
                                                                 bgcolor: isChecked ? phase.bg : branco(0.02),
@@ -379,7 +420,7 @@ const EventFormDialog = ({
                                                         />
                                                     );
                                                 })}
-                                            </FormGroup>
+                                            </Box>
                                         </Box>
                                     );
                                 })}
@@ -389,7 +430,7 @@ const EventFormDialog = ({
                 )}
                 </Box>
             </DialogContent>
-            <DialogActions sx={{ p: 3, px: 6, justifyContent: 'space-between', borderTop: `1px solid ${branco(0.05)}`, bgcolor: 'rgba(10, 25, 41, 0.5)' }}>
+            <DialogActions sx={{ p: { xs: 2, md: 3 }, px: { xs: 2, md: 6 }, justifyContent: 'space-between', borderTop: `1px solid ${branco(0.05)}`, bgcolor: 'rgba(10, 25, 41, 0.5)' }}>
                 <Button variant="outlined" onClick={onClose} disabled={saving} sx={botaoSecundario}>
                     Cancelar
                 </Button>

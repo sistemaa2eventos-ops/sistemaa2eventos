@@ -85,7 +85,7 @@ class PortalEmpresaService {
     /** Dados da empresa, do evento, cota e link de cadastro da equipe. */
     async perfil({ id, evento_id }) {
         const { data: e, error } = await supabase.from('empresas')
-            .select('id, nome, cnpj, email, responsavel, responsavel_legal, telefone, servico, max_colaboradores, datas_presenca, registration_token, registration_token_expires_at, eventos(nome, local, logo_url, banner_url, datas_montagem, datas_evento, datas_desmontagem)')
+            .select('id, nome, cnpj, email, responsavel, responsavel_legal, telefone, servico, max_colaboradores, datas_presenca, registration_token, registration_token_expires_at, eventos(nome, local, logo_url, identidade:config->identidade, datas_montagem, datas_evento, datas_desmontagem)')
             .eq('id', id).eq('evento_id', evento_id).single();
         if (error) throw error;
         const { count } = await supabase.from('pessoas').select('id', { count: 'exact', head: true })
@@ -98,7 +98,7 @@ class PortalEmpresaService {
                 // Faixa do evento no portal (mesmos campos que o painel usa): local, logo e capa
                 local: eventos?.local || null,
                 logo_url: eventos?.logo_url || null,
-                banner_url: eventos?.banner_url || null,
+                banner_url: eventos?.identidade?.banner_url || null,
                 datas: [...new Set([...(eventos?.datas_montagem || []), ...(eventos?.datas_evento || []), ...(eventos?.datas_desmontagem || [])])].sort()
             },
             cota: { usados: count || 0, limite: e.max_colaboradores || 0 },
