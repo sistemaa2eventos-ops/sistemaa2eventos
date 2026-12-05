@@ -745,6 +745,22 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-12-05 - Deploy c70f9a2 (Fases 1 e 2 do visual NZT; admin escolhe o visual do painel)
+├─ Mudanças: 49 commits (fase-1-confianca + fase-2 blocos 1 a 4 + fim da Fase 2): visual NZT claro e escuro em
+│            painel, portais, cadastro público e Central, aditivo; Configurações > Geral > "Visual do painel"
+│            (atual / NZT escuro / NZT claro, vale para todos na próxima abertura; só a tela de login recarrega);
+│            chave visual_padrao em system_settings.config, devolvida por /public/branding; botão de tema saiu
+│            do menu do operador; ?direcao=/?tema= viram teste só da aba; Stack+Grid com useFlexGap (cartões
+│            que passavam da borda, também no visual atual); cores fixas via corLegada
+├─ Migrations: nenhuma (supabase/scripts/limpeza_dados_teste_20261201.sql só versionado, NÃO executado)
+├─ Status: ✅ OK (GitHub Actions run 47512814226); painel, empresa e produtor 200, /api/ready 200,
+│          /api/public/branding com visual_padrao null (todos no visual atual até o admin escolher),
+│          PUT /api/settings 401 sem login, bundle novo no ar
+├─ Testes: backend 886 ✅ (3 novos); lint e build de painel, portais e site público ✅; navegador com API
+│          simulada; leitor, tablet e celular reais NÃO testados
+├─ Agente: Central com visual novo só depois do ligar-ia-facial.bat no PC do evento
+└─ Rollback: tag antes-deploy-20261205-visual-nzt (5371397)
+
 2026-12-01 - Deploy 7d82489 (áreas: regra única por pulseira ou função)
 ├─ Mudanças: com pulseira, só as áreas do tipo de pulseira; sem pulseira, as da função (+ "todas as funções"),
 │            pelo rosto; sem liberação avulsa por pessoa (aprovação não grava mais áreas); areasAcesso.service
@@ -1410,5 +1426,5 @@ docker system prune -af
 
 ---
 
-**Última verificação:** 2026-12-01  
+**Última verificação:** 2026-12-05  
 **Próxima revisão:** Quando adicionar novos serviços externos
