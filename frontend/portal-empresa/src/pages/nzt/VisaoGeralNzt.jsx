@@ -281,6 +281,9 @@ const VisaoGeralNzt = () => {
             faixa={
                 <EventBand
                     nome={nomeEvento || 'Evento'}
+                    cidade={perfil.evento?.local || undefined}
+                    logoUrl={perfil.evento?.logo_url || undefined}
+                    capaUrl={perfil.evento?.banner_url || undefined}
                     dia={indiceHoje >= 0 ? indiceHoje + 1 : null}
                     totalDias={datasEvento.length || null}
                     data={porExtenso(hoje)}

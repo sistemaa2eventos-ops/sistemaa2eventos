@@ -134,3 +134,16 @@ describe('decisão no painel', () => {
         await expect(admin.recusar('ev-1', 's1', { usuarioId: 'op1', resposta: '' })).rejects.toMatchObject({ status: 400 });
     });
 });
+
+describe('Perfil: faixa do evento', () => {
+    it('envia local, logo e capa do evento (sem a cor, como no painel)', async () => {
+        mockTabelas.empresas = [{
+            id: 'emp-faixa', evento_id: 'ev-faixa', nome: 'Segurança Alfa', max_colaboradores: 10,
+            eventos: { nome: 'Sertanejo Série A', local: 'Goiânia', logo_url: 'https://x/logo.png', banner_url: 'https://x/capa.jpg', cor_primaria: '#00D4FF', datas_evento: ['2026-12-05'] }
+        }];
+        mockTabelas.pessoas = [];
+        const p = await portal.perfil({ id: 'emp-faixa', evento_id: 'ev-faixa' });
+        expect(p.evento).toMatchObject({ nome: 'Sertanejo Série A', local: 'Goiânia', logo_url: 'https://x/logo.png', banner_url: 'https://x/capa.jpg', datas: ['2026-12-05'] });
+        expect(p.evento).not.toHaveProperty('cor_primaria');
+    });
+});
