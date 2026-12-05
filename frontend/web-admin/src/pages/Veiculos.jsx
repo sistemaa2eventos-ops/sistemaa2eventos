@@ -1216,9 +1216,9 @@ const Veiculos = () => {
                     page={page}
                     rowsPerPage={rowsPerPage}
                     totalCount={totalCount}
-                    onPageChange={(p) => setPage(p)}
-                    onRowsPerPageChange={(r) => {
-                        setRowsPerPage(r);
+                    onPageChange={(_, novaPagina) => setPage(novaPagina)}
+                    onRowsPerPageChange={(e) => {
+                        setRowsPerPage(parseInt(e.target.value, 10));
                         setPage(0);
                     }}
                     sx={{

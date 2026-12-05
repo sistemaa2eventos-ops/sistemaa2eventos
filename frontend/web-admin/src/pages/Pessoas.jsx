@@ -241,10 +241,10 @@ const Pessoas = () => {
           expulsionLoading={expulsionLoading}
           // Pagination
           totalCount={totalCount}
-          page={page}
+          page={page - 1}
           rowsPerPage={limit}
-          onPageChange={setPage}
-          onRowsPerPageChange={setLimit}
+          onPageChange={(_, novaPagina) => setPage(novaPagina + 1)}
+          onRowsPerPageChange={(e) => { setLimit(parseInt(e.target.value, 10)); setPage(1); }}
         />
       </GlassCard>
       </>)}

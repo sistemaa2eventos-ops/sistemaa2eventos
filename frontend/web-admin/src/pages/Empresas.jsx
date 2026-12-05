@@ -179,7 +179,7 @@ const Empresas = () => {
 
   const {
       empresas, loading, saving, search, setSearch,
-      page, setPage, rowsPerPage, setRowsPerPage, total,
+      rowsPerPage,
       openDialog, setOpenDialog, selectedEmpresa, setSelectedEmpresa,
       activeEvent, dailyQuotas, setDailyQuotas,
       activeStep, setActiveStep, documentos,
@@ -677,11 +677,8 @@ const Empresas = () => {
           columns={columns}
           data={empresas}
           loading={loading}
-          totalCount={total}
-          page={page}
-          onPageChange={setPage}
+          // A API devolve todas as empresas do evento: a tabela pagina no navegador
           rowsPerPage={rowsPerPage}
-          onRowsPerPageChange={setRowsPerPage}
           sx={{
             '& .MuiTableHead-root': { background: tom(cores.primaria, 0.05) },
             border: '1px solid rgba(0,212,255,0.05)'
