@@ -59,11 +59,16 @@ import { useSomAlertas } from '../utils/alertSound';
 import KpiCards from '../components/monitor/KpiCards';
 import AbaSaude from '../components/monitor/AbaSaude';
 
-import { botaoSecundario, cores, tom } from '../styles/tokens';
+import { botaoSecundario, cores, tom, direcao } from '../styles/tokens';
+import FeedMonitorNzt from '../components/monitor/nzt/FeedMonitorNzt';
+import LeitoresMonitorNzt from '../components/monitor/nzt/LeitoresMonitorNzt';
+import { PageHeader as PageHeaderNzt } from '../components/nzt';
+import { t as tNzt, fonte as fonteNzt } from '../components/nzt/base';
 import AbaOperadoresCentral from '../components/monitor/AbaOperadoresCentral';
 import useVisaoNoturna from '../hooks/useVisaoNoturna';
 import { comoRotulo } from '../utils/formatadores';
 import { resolverEnderecoCentral } from '../utils/centralEndereco';
+import { branco, neon, preto } from '../utils/corLegada';
 
 // Central de Monitoramento servida pelo agente do PC do evento (vídeo por WebRTC direto, sem a VPS)
 // Selo de conexão em tempo real
@@ -593,6 +598,41 @@ const Monitor = () => {
 
   return (
     <Box sx={{ p: { xs: 1.5, sm: 2.5, md: 3 }, maxWidth: '100%', overflowX: 'hidden' }}>
+      {direcao.nzt ? (
+        <>
+          <PageHeaderNzt
+            titulo="Monitor"
+            contexto="Passagens, leitores, câmeras e saúde do sistema ao vivo."
+            acoes={(() => {
+              const selo = SELO_CONEXAO[conexao] || SELO_CONEXAO.offline;
+              const cor = conexao === 'conectado' ? tNzt.entrada : conexao === 'offline' ? tNzt.negado : tNzt.saida;
+              return (
+                <Box role="status" title={ultimaAtualizacao ? `Dados atualizados às ${ultimaAtualizacao.toLocaleTimeString('pt-BR')}` : 'Aguardando dados'}
+                  sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, minHeight: 44, px: 1.5, border: `1px solid ${tNzt.regra}`, borderRadius: '8px', background: tNzt.superficie, color: tNzt.tinta, fontSize: '0.9375rem' }}>
+                  <Box component="span" aria-hidden sx={{ width: 10, height: 10, borderRadius: '50%', background: cor }} />
+                  {selo.label}{ultimaAtualizacao ? `, ${ultimaAtualizacao.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : ''}
+                </Box>
+              );
+            })()}
+            sx={{ mb: 2 }}
+          />
+          <Box sx={{ borderBottom: `1px solid ${tNzt.regra}`, mb: 3 }}>
+            <Tabs
+              value={activeTab}
+              onChange={(e, v) => setActiveTab(v)}
+              variant="scrollable"
+              scrollButtons="auto"
+              allowScrollButtonsMobile
+              aria-label="Seções do monitor"
+              TabIndicatorProps={{ style: { backgroundColor: tNzt.tinta, height: 3 } }}
+              sx={{ '& .MuiTab-root': { fontFamily: fonteNzt.texto, fontWeight: 500, fontSize: '0.9375rem', textTransform: 'none', color: tNzt.apagado, minHeight: 48 }, '& .MuiTab-root.Mui-selected': { color: tNzt.tinta, fontWeight: 600 } }}
+            >
+              {TABS_CONFIG.map(tab => <Tab key={tab.id} value={tab.id} label={tab.label} />)}
+            </Tabs>
+          </Box>
+        </>
+      ) : (
+      <>
       <Box sx={{ 
         display: 'flex', 
         justifyContent: 'space-between', 
@@ -646,6 +686,8 @@ const Monitor = () => {
           ))}
         </Tabs>
       </Box>
+      </>
+      )}
 
       {/* NOTIFICAÇÃO DISCRETA DE SEGURANÇA (EXCLUSIVA PARA ADMIN_MASTER - ZERO IMPACTO EM OPERADORES) */}
       {activeAlert && isAdminMaster && !openSecretAlertModal && (
@@ -660,7 +702,7 @@ const Monitor = () => {
             bgcolor: cores.superficie, 
             borderRadius: 1.5,
             p: 2, 
-            boxShadow: '0 10px 40px rgba(0,0,0,0.85), 0 0 1px 1px rgba(255, 184, 0, 0.4)',
+            boxShadow: `0 10px 40px ${preto(0.85)}, 0 0 1px 1px rgba(255, 184, 0, 0.4)`,
             border: '1px solid rgba(255, 184, 0, 0.5)',
             backdropFilter: 'blur(12px)'
           }}>
@@ -678,7 +720,7 @@ const Monitor = () => {
                   <Typography variant="subtitle2" fontWeight={700} sx={{ color: cores.alerta, lineHeight: 1.15 }}>
                     Notificação sigilosa de segurança
                   </Typography>
-                  <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.65)', fontSize: '0.75rem' }}>
+                  <Typography variant="caption" sx={{ color: branco(0.65), fontSize: '0.75rem' }}>
                     Alvo da Watchlist detectado por câmera
                   </Typography>
                 </Box>
@@ -686,20 +728,20 @@ const Monitor = () => {
               <IconButton 
                 size="small" 
                 onClick={() => setActiveAlert(null)} 
-                sx={{ color: 'rgba(255,255,255,0.6)', '&:hover': { color: cores.textoForte } }}
+                sx={{ color: branco(0.6), '&:hover': { color: cores.textoForte } }}
               >
                 <CloseIcon fontSize="small" />
               </IconButton>
             </Stack>
 
-            <Box sx={{ mt: 1.5, p: 1.2, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
+            <Box sx={{ mt: 1.5, p: 1.2, borderRadius: 1.5, bgcolor: branco(0.03), border: `1px solid ${branco(0.06)}` }}>
               <Typography variant="body2" fontWeight={700} color={cores.textoForte} noWrap>
                 {activeAlert?.target_name || activeAlert?.pessoa?.nome || 'Alvo em Monitoramento'}
               </Typography>
               <Typography variant="caption" sx={{ color: cores.primaria, display: 'block', mt: 0.3, fontWeight: 700 }}>
                 {activeAlert?.localizacao?.nome_area || activeAlert?.location || 'Câmera CFTV'}
               </Typography>
-              <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', display: 'block', fontSize: '0.75rem', mt: 0.2 }}>
+              <Typography variant="caption" sx={{ color: branco(0.5), display: 'block', fontSize: '0.75rem', mt: 0.2 }}>
                 Identificado às {activeAlert?.timestamp ? new Date(activeAlert.timestamp).toLocaleTimeString() : 'Agora'}
               </Typography>
             </Box>
@@ -724,7 +766,7 @@ const Monitor = () => {
                 variant="outlined"
                 size="small"
                 onClick={() => setActiveAlert(null)}
-                sx={{ borderColor: 'rgba(255,255,255,0.15)', color: cores.textoSecundario, fontSize: '0.75rem' }}
+                sx={{ borderColor: branco(0.15), color: cores.textoSecundario, fontSize: '0.75rem' }}
               >
                 Dispensar
               </Button>
@@ -742,7 +784,7 @@ const Monitor = () => {
         PaperProps={{
           sx: {
             border: '1px solid #FFB800',
-            boxShadow: '0 0 50px rgba(0,0,0,0.9), 0 0 30px rgba(255, 184, 0, 0.2)',
+            boxShadow: `0 0 50px ${preto(0.9)}, 0 0 30px rgba(255, 184, 0, 0.2)`,
             maxHeight: { sm: '90dvh' },
             overflowY: 'auto',
             '&::-webkit-scrollbar': { width: 6 },
@@ -750,7 +792,7 @@ const Monitor = () => {
                     }
         }}
       >
-        <DialogTitle sx={{ pb: 1, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+        <DialogTitle sx={{ pb: 1, borderBottom: `1px solid ${branco(0.08)}` }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center">
             <Stack direction="row" spacing={1.5} alignItems="center">
               <Box sx={{
@@ -765,7 +807,7 @@ const Monitor = () => {
                 <Typography variant="h6" fontWeight={700} sx={{ color: cores.alerta, fontSize: '1rem', lineHeight: 1.2 }}>
                   Central de inteligência • ocorrência sigilosa
                 </Typography>
-                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.65)' }}>
+                <Typography variant="caption" sx={{ color: branco(0.65) }}>
                   Alvo da watchlist reconhecido por câmera de vigilância facial
                 </Typography>
               </Box>
@@ -1055,7 +1097,7 @@ const Monitor = () => {
           </Box>
 
           {/* DADOS DO ALVO */}
-          <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', mb: 2 }}>
+          <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.03), border: `1px solid ${branco(0.06)}`, mb: 2 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1}>
               <Box>
                 <Typography variant="h6" fontWeight={700} sx={{ color: cores.textoForte, fontSize: '1rem', lineHeight: 1.2 }}>
@@ -1065,7 +1107,7 @@ const Monitor = () => {
                   CPF: {activeAlert?.pessoa?.cpf || 'Não informado'}
                 </Typography>
                 {activeAlert?.pessoa?.funcao && (
-                  <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.7)', display: 'block', mt: 0.2 }}>
+                  <Typography variant="caption" sx={{ color: branco(0.7), display: 'block', mt: 0.2 }}>
                     Função: <b>{activeAlert.pessoa.funcao}</b> {activeAlert.pessoa?.categoria ? `• Categoria: ${activeAlert.pessoa.categoria}` : ''}
                   </Typography>
                 )}
@@ -1077,7 +1119,7 @@ const Monitor = () => {
               />
             </Stack>
 
-            <Divider sx={{ my: 1.5, borderColor: 'rgba(255,255,255,0.08)' }} />
+            <Divider sx={{ my: 1.5, borderColor: branco(0.08) }} />
 
             <Typography variant="body2" sx={{ fontSize: '0.8125rem', color: cores.alerta, lineHeight: 1.4 }}>
               <b>Motivo da restrição:</b> {activeAlert?.watchlist?.motivo || 'Indivíduo cadastrado na Watchlist com restrição de acesso.'}
@@ -1091,13 +1133,13 @@ const Monitor = () => {
                 <Stack direction="row" spacing={1} alignItems="flex-start">
                   <CameraIcon sx={{ color: cores.primaria, fontSize: 20, mt: 0.2 }} />
                   <Box>
-                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontWeight: 700, fontSize: '0.75rem', }}>
+                    <Typography variant="caption" sx={{ color: branco(0.5), fontWeight: 700, fontSize: '0.75rem', }}>
                       Dispositivo CFTV
                     </Typography>
                     <Typography variant="body2" fontWeight={700} color={cores.textoForte}>
                       {activeAlert?.dispositivo?.nome || activeAlert?.location || 'Câmera IP'}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.65)', fontFamily: '"Inter", sans-serif', display: 'block' }}>
+                    <Typography variant="caption" sx={{ color: branco(0.65), fontFamily: '"Inter", sans-serif', display: 'block' }}>
                       {activeAlert?.dispositivo?.fabricante ? `${activeAlert.dispositivo.fabricante} • ` : ''}
                       {activeAlert?.dispositivo?.ip ? `${activeAlert.dispositivo.ip}:${activeAlert.dispositivo.porta || ''}` : 'Rede CFTV'}
                     </Typography>
@@ -1109,13 +1151,13 @@ const Monitor = () => {
                 <Stack direction="row" spacing={1} alignItems="flex-start">
                   <AreaIcon sx={{ color: cores.alerta, fontSize: 20, mt: 0.2 }} />
                   <Box>
-                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontWeight: 700, fontSize: '0.75rem', }}>
+                    <Typography variant="caption" sx={{ color: branco(0.5), fontWeight: 700, fontSize: '0.75rem', }}>
                       Localização no evento
                     </Typography>
                     <Typography variant="body2" fontWeight={700} sx={{ color: cores.alerta }}>
                       {activeAlert?.localizacao?.nome_area || 'Área Principal do Evento'}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.65)', display: 'block' }}>
+                    <Typography variant="caption" sx={{ color: branco(0.65), display: 'block' }}>
                       {activeAlert?.localizacao?.setor ? `Setor: ${activeAlert.localizacao.setor}` : ''}
                       {activeAlert?.localizacao?.localizacao ? ` • ${activeAlert.localizacao.localizacao}` : ''}
                     </Typography>
@@ -1129,7 +1171,7 @@ const Monitor = () => {
           </Box>
         </DialogContent>
 
-        <DialogActions sx={{ p: { xs: 1.5, sm: 2.5 }, borderTop: '1px solid rgba(255,255,255,0.08)', gap: 1, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+        <DialogActions sx={{ p: { xs: 1.5, sm: 2.5 }, borderTop: `1px solid ${branco(0.08)}`, gap: 1, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           {cameras.length > 0 && (
             <Button
               variant="outlined"
@@ -1229,7 +1271,21 @@ const Monitor = () => {
       )}
 
       {/* ABA 0: FEED AO VIVO (KPIs e Filtro de Área exclusivos desta aba) */}
-      {activeTab === 'feed' && (
+      {activeTab === 'feed' && direcao.nzt && (
+        <FeedMonitorNzt
+          stats={stats}
+          areas={areas}
+          dispositivos={dispositivosLista}
+          filtros={filtros}
+          setFiltros={setFiltros}
+          logs={logs}
+          loading={loading}
+          semPermissao={logsSemPermissao}
+          isAdminMaster={isAdminMaster}
+          cpfsWatchlist={cpfsWatchlist}
+        />
+      )}
+      {activeTab === 'feed' && !direcao.nzt && (
         <>
           {/* INDICADORES DO DIA (fuso local) */}
           <KpiCards stats={stats} />
@@ -1262,7 +1318,7 @@ const Monitor = () => {
                                   variant={isSelected ? 'filled' : 'outlined'}
                                   sx={{
                                       fontWeight: 700,
-                                      borderColor: isSelected ? cores.primaria : area.total_negados_hoje > 0 ? cores.erro : 'rgba(255,255,255,0.15)',
+                                      borderColor: isSelected ? cores.primaria : area.total_negados_hoje > 0 ? cores.erro : branco(0.15),
                                       boxShadow: isSelected ? '0 0 10px rgba(0,212,255,0.4)' : 'none'
                                   }}
                               />
@@ -1349,7 +1405,7 @@ const Monitor = () => {
                     display: 'flex', 
                     flexDirection: 'column' 
                 }}>
-                    <Box sx={{ p: 2, background: 'rgba(0,0,0,0.3)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Box sx={{ p: 2, background: preto(0.3), display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <Typography variant="subtitle2" fontWeight={700} color={cores.textoForte}>Acessos em tempo real</Typography>
                         <Stack direction="row" spacing={1} alignItems="center">
                             {loading && <CircularProgress size={12} sx={{ color: cores.primaria }} />}
@@ -1434,7 +1490,8 @@ const Monitor = () => {
       )}
 
       {/* ABA 1: TERMINAIS */}
-      {activeTab === 'terminais' && (
+      {activeTab === 'terminais' && direcao.nzt && <LeitoresMonitorNzt terminais={terminais} />}
+      {activeTab === 'terminais' && !direcao.nzt && (
           <GlassCard sx={{ p: { xs: 1.5, sm: 0 } }}>
               {/* VISÃO MOBILE (CARDS) */}
               <Stack spacing={1.25} sx={{ display: { xs: 'flex', sm: 'none' } }}>
@@ -1451,8 +1508,8 @@ const Monitor = () => {
                           sx={{
                               p: 1.5,
                               borderRadius: 1.5,
-                              bgcolor: 'rgba(255,255,255,0.03)',
-                              border: '1px solid rgba(255,255,255,0.08)'
+                              bgcolor: branco(0.03),
+                              border: `1px solid ${branco(0.08)}`
                           }}
                       >
                           <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1} mb={0.75}>
@@ -1488,7 +1545,7 @@ const Monitor = () => {
                   '&::-webkit-scrollbar-thumb': { bgcolor: tom(cores.primaria, 0.2), borderRadius: 1.5 }
               }}>
                   <Table sx={{ minWidth: 620 }}>
-                      <TableHead sx={{ bgcolor: 'rgba(0,0,0,0.4)' }}>
+                      <TableHead sx={{ bgcolor: preto(0.4) }}>
                           <TableRow>
                               <TableCell>Leitor</TableCell>
                               <TableCell>Área</TableCell>
@@ -1626,7 +1683,7 @@ const Monitor = () => {
                           '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(255, 184, 0, 0.2)', borderRadius: 1.5 }
                       }}>
                           <Table size="small" sx={{ minWidth: 560 }}>
-                              <TableHead sx={{ bgcolor: 'rgba(0,0,0,0.3)' }}>
+                              <TableHead sx={{ bgcolor: preto(0.3) }}>
                                   <TableRow>
                                       <TableCell>CPF</TableCell>
                                       <TableCell>Nome</TableCell>
@@ -1719,7 +1776,7 @@ const Monitor = () => {
                       
                       <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                           {contatos.map(c => (
-                              <GlassCard key={c.id} sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(0,0,0,0.3)' }}>
+                              <GlassCard key={c.id} sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: preto(0.3) }}>
                                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                                       <Avatar sx={{ 
                                           bgcolor: c.canal === 'telegram' ? 'rgba(0, 136, 204, 0.2)' : c.canal === 'whatsapp' ? 'rgba(37, 211, 102, 0.2)' : 'rgba(255, 136, 0, 0.2)',
@@ -1745,7 +1802,7 @@ const Monitor = () => {
                           ))}
 
                           {contatos.length === 0 && (
-                              <Box sx={{ p: 2, textAlign: 'center', bgcolor: 'rgba(255,255,255,0.02)', borderRadius: 1.5 }}>
+                              <Box sx={{ p: 2, textAlign: 'center', bgcolor: branco(0.02), borderRadius: 1.5 }}>
                                   <Typography variant="caption" color="text.secondary">
                                       Nenhum contato externo configurado.<br />
                                       Os alertas serão despachados aos administradores master.
@@ -1876,7 +1933,7 @@ const Monitor = () => {
                 {/* CONTROLES DE GRADE, MODO, VIDEO WALL E ATUALIZAR */}
                 <Stack direction="row" spacing={1} alignItems="center" justifyContent={{ xs: 'space-between', md: 'flex-end' }} sx={{ overflowX: 'auto' }}>
                     {/* SELETOR DE COLUNAS MOBILE (1x1 ou 2x2) */}
-                    <ButtonGroup size="small" variant="outlined" sx={{ height: 32, borderColor: 'rgba(255,255,255,0.15)', display: { xs: 'inline-flex', md: 'none' } }}>
+                    <ButtonGroup size="small" variant="outlined" sx={{ height: 32, borderColor: branco(0.15), display: { xs: 'inline-flex', md: 'none' } }}>
                         {[
                             { id: '1', label: '1x1', active: gridColumns !== '2' },
                             { id: '2', label: '2x2', active: gridColumns === '2' }
@@ -1892,8 +1949,8 @@ const Monitor = () => {
                                     minWidth: 44,
                                     bgcolor: active ? cores.primaria : 'transparent',
                                     color: active ? '#000000' : cores.textoSecundario,
-                                    borderColor: 'rgba(255,255,255,0.15)',
-                                    '&:hover': { bgcolor: active ? cores.primaria : 'rgba(255,255,255,0.05)' }
+                                    borderColor: branco(0.15),
+                                    '&:hover': { bgcolor: active ? cores.primaria : branco(0.05) }
                                 }}
                             >
                                 {label}
@@ -1902,7 +1959,7 @@ const Monitor = () => {
                     </ButtonGroup>
 
                     {/* SELETOR DE COLUNAS DESKTOP */}
-                    <ButtonGroup size="small" variant="outlined" sx={{ height: 32, borderColor: 'rgba(255,255,255,0.15)', display: { xs: 'none', md: 'inline-flex' } }}>
+                    <ButtonGroup size="small" variant="outlined" sx={{ height: 32, borderColor: branco(0.15), display: { xs: 'none', md: 'inline-flex' } }}>
                         {[
                             { id: '4', label: '4 câmeras' },
                             { id: '3', label: '3 câmeras' },
@@ -1920,8 +1977,8 @@ const Monitor = () => {
                                     whiteSpace: 'nowrap',
                                     bgcolor: gridColumns === id ? cores.primaria : 'transparent',
                                     color: gridColumns === id ? '#000000' : cores.textoSecundario,
-                                    borderColor: 'rgba(255,255,255,0.15)',
-                                    '&:hover': { bgcolor: gridColumns === id ? cores.primaria : 'rgba(255,255,255,0.05)' }
+                                    borderColor: branco(0.15),
+                                    '&:hover': { bgcolor: gridColumns === id ? cores.primaria : branco(0.05) }
                                 }}
                             >
                                 {label}
@@ -1930,7 +1987,7 @@ const Monitor = () => {
                     </ButtonGroup>
 
                     {/* MODO DE TRANSMISSÃO */}
-                    <ButtonGroup size="small" variant="outlined" sx={{ height: 32, borderColor: 'rgba(255,255,255,0.15)' }}>
+                    <ButtonGroup size="small" variant="outlined" sx={{ height: 32, borderColor: branco(0.15) }}>
                         <Button
                             onClick={() => handleLiveGridToggle(true)}
                             sx={{
@@ -1941,7 +1998,7 @@ const Monitor = () => {
                                 whiteSpace: 'nowrap',
                                 bgcolor: liveStreamInGrid ? 'rgba(0, 255, 136, 0.15)' : 'transparent',
                                 color: liveStreamInGrid ? cores.sucesso : cores.textoSecundario,
-                                borderColor: liveStreamInGrid ? cores.sucesso : 'rgba(255,255,255,0.15)',
+                                borderColor: liveStreamInGrid ? cores.sucesso : branco(0.15),
                                 '&:hover': { bgcolor: 'rgba(0, 255, 136, 0.2)' }
                             }}
                         >
@@ -1957,7 +2014,7 @@ const Monitor = () => {
                                 whiteSpace: 'nowrap',
                                 bgcolor: !liveStreamInGrid ? tom(cores.primaria, 0.15) : 'transparent',
                                 color: !liveStreamInGrid ? cores.primaria : cores.textoSecundario,
-                                borderColor: !liveStreamInGrid ? cores.primaria : 'rgba(255,255,255,0.15)',
+                                borderColor: !liveStreamInGrid ? cores.primaria : branco(0.15),
                                 '&:hover': { bgcolor: tom(cores.primaria, 0.2) }
                             }}
                         >
@@ -2000,7 +2057,7 @@ const Monitor = () => {
                                 sx={{
                                     height: 32,
                                     width: 32,
-                                    border: '1px solid rgba(255,255,255,0.18)',
+                                    border: `1px solid ${branco(0.18)}`,
                                     color: somAtivo ? cores.sucesso : cores.erro,
                                     borderRadius: 1.5
                                 }}
@@ -2017,7 +2074,7 @@ const Monitor = () => {
                                 sx={{
                                     height: 32,
                                     width: 32,
-                                    border: '1px solid rgba(255,255,255,0.18)',
+                                    border: `1px solid ${branco(0.18)}`,
                                     color: cores.primaria,
                                     borderRadius: 1.5,
                                     '&:hover': { bgcolor: tom(cores.primaria, 0.1), borderColor: cores.primaria }
@@ -2091,12 +2148,12 @@ const Monitor = () => {
                                     transition: 'background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease',
                                     opacity: isDesativada ? 0.72 : 1,
                                     border: isAlertActive
-                                        ? '2px solid #FF3366'
+                                        ? `2px solid ${neon('#FF3366')}`
                                         : isDesativada
                                             ? '1px dashed rgba(255, 184, 0, 0.35)'
                                             : '1px solid rgba(0, 212, 255, 0.2)',
                                     bgcolor: cores.fundo,
-                                    boxShadow: isAlertActive ? '0 0 30px rgba(255, 30, 86, 0.7)' : '0 10px 25px rgba(0,0,0,0.6)',
+                                    boxShadow: isAlertActive ? '0 0 30px rgba(255, 30, 86, 0.7)' : `0 10px 25px ${preto(0.6)}`,
                                     display: 'flex',
                                     flexDirection: 'column'
                                 }}>
@@ -2107,8 +2164,8 @@ const Monitor = () => {
                                         display: 'flex',
                                         justifyContent: 'space-between',
                                         alignItems: 'center',
-                                        background: 'rgba(10, 15, 26, 0.95)',
-                                        borderBottom: '1px solid rgba(255,255,255,0.06)'
+                                        background: direcao.nzt ? tNzt.superficie : 'rgba(10, 15, 26, 0.95)',
+                                        borderBottom: `1px solid ${branco(0.06)}`
                                     }}>
                                         <Stack direction="row" spacing={0.75} alignItems="center" sx={{ overflow: 'hidden', flex: 1, mr: 0.75 }}>
                                             <CameraIcon sx={{ fontSize: 15, color: isDesativada ? cores.alerta : cores.primaria, flexShrink: 0 }} />
@@ -2119,7 +2176,7 @@ const Monitor = () => {
                                                 <Chip
                                                     label={cam.area.nome_area}
                                                     size="small"
-                                                    sx={{ display: { xs: isCompactMobile ? 'none' : 'inline-flex', sm: 'inline-flex' }, height: 18, fontSize: '0.75rem', bgcolor: 'rgba(255,255,255,0.08)', color: cores.textoSecundario, fontWeight: 700 }}
+                                                    sx={{ display: { xs: isCompactMobile ? 'none' : 'inline-flex', sm: 'inline-flex' }, height: 18, fontSize: '0.75rem', bgcolor: branco(0.08), color: cores.textoSecundario, fontWeight: 700 }}
                                                 />
                                             )}
                                         </Stack>
@@ -2208,7 +2265,7 @@ const Monitor = () => {
                                     </Box>
 
                                     {/* BARRA DE AÇÕES DO CARD */}
-                                    <Box sx={{ p: { xs: isCompactMobile ? 0.75 : 1, sm: 1 }, display: 'flex', gap: 0.75, alignItems: 'center', bgcolor: 'rgba(0,0,0,0.6)', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
+                                    <Box sx={{ p: { xs: isCompactMobile ? 0.75 : 1, sm: 1 }, display: 'flex', gap: 0.75, alignItems: 'center', bgcolor: preto(0.6), borderTop: `1px solid ${branco(0.04)}` }}>
                                         {isDesativada ? (
                                             <Button
                                                 size="small" fullWidth variant="contained" color="success"
@@ -2287,7 +2344,7 @@ const Monitor = () => {
                                 spacing={1.5}
                                 alignItems="center"
                                 onClick={() => { setActiveAlert(a); setOpenSecretAlertModal(true); }}
-                                sx={{ cursor: 'pointer', p: 0.75, borderRadius: 1, '&:hover': { bgcolor: 'rgba(255,255,255,0.04)' } }}
+                                sx={{ cursor: 'pointer', p: 0.75, borderRadius: 1, '&:hover': { bgcolor: branco(0.04) } }}
                             >
                                 <Typography variant="caption" sx={{ color: 'text.secondary', minWidth: 64 }}>
                                     {new Date(a.timestamp).toLocaleTimeString()}
@@ -2718,7 +2775,7 @@ const Monitor = () => {
               }
           }}
       >
-          <DialogTitle sx={{ pb: 1, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+          <DialogTitle sx={{ pb: 1, borderBottom: `1px solid ${branco(0.08)}` }}>
               <Stack direction="row" spacing={1.5} alignItems="center">
                   <GridViewIcon sx={{ fontSize: 24, color: cores.primaria, flexShrink: 0 }} />
                   <Box sx={{ minWidth: 0 }}>
@@ -2740,7 +2797,7 @@ const Monitor = () => {
                           size="small" 
                           variant="outlined" 
                           onClick={handleSelectAllCameras}
-                          sx={{ fontSize: '0.75rem', borderColor: 'rgba(255,255,255,0.2)', color: cores.primaria }}
+                          sx={{ fontSize: '0.75rem', borderColor: branco(0.2), color: cores.primaria }}
                       >
                           Marcar todas ({cameras.length})
                       </Button>
@@ -2748,7 +2805,7 @@ const Monitor = () => {
                           size="small" 
                           variant="outlined" 
                           onClick={handleClearSelectedCameras}
-                          sx={{ fontSize: '0.75rem', borderColor: 'rgba(255,255,255,0.2)', color: cores.textoSecundario }}
+                          sx={{ fontSize: '0.75rem', borderColor: branco(0.2), color: cores.textoSecundario }}
                       >
                           Limpar
                       </Button>
@@ -2762,7 +2819,7 @@ const Monitor = () => {
 
               {/* LISTA DE CÂMERAS DISPONÍVEIS */}
               {cameras.length === 0 ? (
-                  <Box sx={{ p: 4, textAlign: 'center', bgcolor: 'rgba(255,255,255,0.02)', borderRadius: 1.5 }}>
+                  <Box sx={{ p: 4, textAlign: 'center', bgcolor: branco(0.02), borderRadius: 1.5 }}>
                       <CameraIcon sx={{ fontSize: 48, color: 'text.secondary', opacity: 0.5, mb: 1 }} />
                       <Typography variant="subtitle2" color={cores.textoForte} fontWeight={700}>
                           Nenhuma câmera cadastrada no sistema.
@@ -2791,8 +2848,8 @@ const Monitor = () => {
                                   sx={{ 
                                       mb: 1, 
                                       borderRadius: 1.5, 
-                                      bgcolor: isChecked ? tom(cores.primaria, 0.06) : 'rgba(255,255,255,0.02)',
-                                      border: isChecked ? '1px solid rgba(0, 212, 255, 0.3)' : '1px solid rgba(255,255,255,0.06)'
+                                      bgcolor: isChecked ? tom(cores.primaria, 0.06) : branco(0.02),
+                                      border: isChecked ? '1px solid rgba(0, 212, 255, 0.3)' : `1px solid ${branco(0.06)}`
                                   }}
                               >
                                   <ListItemButton onClick={() => handleToggleSelectCamera(cam.id)} dense>
@@ -2820,7 +2877,7 @@ const Monitor = () => {
                                               </Stack>
                                           }
                                           secondary={
-                                              <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', display: 'block', wordBreak: 'break-word' }}>
+                                              <Typography variant="caption" sx={{ color: branco(0.6), display: 'block', wordBreak: 'break-word' }}>
                                                   {cam.fabricante} • {cam.ip_address}:{cam.porta} 
                                                   {cam.area?.nome_area ? ` • Área: ${cam.area.nome_area}` : ''}
                                               </Typography>
@@ -2834,7 +2891,7 @@ const Monitor = () => {
               )}
 
               {/* ATALHO PARA GERENCIAR CÂMERAS */}
-              <Box sx={{ mt: 2, p: 1.5, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.03)', border: '1px dashed rgba(255,255,255,0.1)' }}>
+              <Box sx={{ mt: 2, p: 1.5, borderRadius: 1.5, bgcolor: branco(0.03), border: `1px dashed ${branco(0.1)}` }}>
                   <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'stretch', sm: 'center' }} spacing={1}>
                       <Typography variant="caption" color="text.secondary">
                           Precisa cadastrar, editar IP ou testar uma nova câmera?
@@ -2852,7 +2909,7 @@ const Monitor = () => {
               </Box>
           </DialogContent>
 
-          <DialogActions sx={{ p: { xs: 1.5, sm: 2 }, borderTop: '1px solid rgba(255,255,255,0.08)', gap: 1 }}>
+          <DialogActions sx={{ p: { xs: 1.5, sm: 2 }, borderTop: `1px solid ${branco(0.08)}`, gap: 1 }}>
               <Button
                   variant="outlined" 
                   onClick={() => setOpenSelectCamerasDialog(false)}
@@ -3035,7 +3092,7 @@ const Monitor = () => {
               </Typography>
 
               {targetToUnblock && (
-                  <Paper sx={{ p: 2, mb: 2.5, bgcolor: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 1.5 }}>
+                  <Paper sx={{ p: 2, mb: 2.5, bgcolor: preto(0.5), border: `1px solid ${branco(0.1)}`, borderRadius: 1.5 }}>
                       <Typography variant="subtitle1" fontWeight={700} color={cores.textoForte}>
                           {targetToUnblock.nome || 'Nome Não Informado'}
                       </Typography>
@@ -3096,7 +3153,7 @@ const Monitor = () => {
               </Typography>
 
               {targetToStopMonitoring && (
-                  <Paper sx={{ p: 2, mb: 2, bgcolor: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 1.5 }}>
+                  <Paper sx={{ p: 2, mb: 2, bgcolor: preto(0.5), border: `1px solid ${branco(0.1)}`, borderRadius: 1.5 }}>
                       <Typography variant="subtitle1" fontWeight={700} color={cores.textoForte}>
                           {targetToStopMonitoring.nome || 'Nome Não Informado'}
                       </Typography>

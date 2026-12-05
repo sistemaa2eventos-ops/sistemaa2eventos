@@ -7,16 +7,17 @@ import GlassCard from '../common/GlassCard';
 
 import { comoRotulo } from '../../utils/formatadores';
 import { cores } from '../../styles/tokens';
-const COR_STATUS = { online: cores.sucesso, local: cores.alerta, offline: cores.erro, migrado: 'rgba(255,255,255,0.4)', desativado: 'rgba(255,255,255,0.4)' };
+import { branco } from '../../utils/corLegada';
+const COR_STATUS = { online: cores.sucesso, local: cores.alerta, offline: cores.erro, migrado: branco(0.4), desativado: branco(0.4) };
 const ROTULO_SERVICO = { supabase: 'Banco (Supabase)', postgresql_edge: 'Banco local (Edge)', redis: 'Redis (filas/tempo real)', tempo_real: 'Tempo real (WebSocket)' };
-const COR_NIVEL = { error: cores.erro, warn: cores.alerta, info: 'rgba(255,255,255,0.75)', debug: 'rgba(255,255,255,0.45)' };
+const COR_NIVEL = { error: cores.erro, warn: cores.alerta, info: branco(0.75), debug: branco(0.45) };
 
 const Titulo = ({ children }) => (
     <Typography variant="subtitle2" sx={{ color: cores.primaria, fontWeight: 700, mb: 1.5, letterSpacing: 1 }}>{children}</Typography>
 );
 const Linha = ({ rotulo, valor, cor }) => (
     <Stack direction="row" justifyContent="space-between" sx={{ py: 0.5 }}>
-        <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.65)' }}>{rotulo}</Typography>
+        <Typography variant="body2" sx={{ color: branco(0.65) }}>{rotulo}</Typography>
         <Typography variant="body2" sx={{ color: cor || cores.textoForte, fontWeight: 700 }}>{valor}</Typography>
     </Stack>
 );
@@ -52,7 +53,7 @@ const AbaSaude = ({ sysStatus, sysPerf, sysLogs = [], sysError, terminais = [], 
     return (
         <Box>
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-                <Typography variant="caption" sx={{ color: sysError ? cores.alerta : 'rgba(255,255,255,0.5)' }}>
+                <Typography variant="caption" sx={{ color: sysError ? cores.alerta : branco(0.5) }}>
                     {sysError ? 'Algumas informações não puderam ser carregadas. ' : ''}
                     Atualiza a cada 15 s{atualizadoEm ? ` · última às ${atualizadoEm.toLocaleTimeString('pt-BR')}` : ''}
                 </Typography>
@@ -63,10 +64,10 @@ const AbaSaude = ({ sysStatus, sysPerf, sysLogs = [], sysError, terminais = [], 
                 <Grid item xs={12} md={4}>
                     <GlassCard sx={{ p: 2.5, height: '100%' }}>
                         <Titulo>Serviços</Titulo>
-                        {servicos.length === 0 && <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.5)' }}>Sem dados</Typography>}
+                        {servicos.length === 0 && <Typography variant="body2" sx={{ color: branco(0.5) }}>Sem dados</Typography>}
                         {servicos.map(([k, v]) => (
                             <Stack key={k} direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 0.5 }}>
-                                <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.75)' }}>{ROTULO_SERVICO[k] || k}</Typography>
+                                <Typography variant="body2" sx={{ color: branco(0.75) }}>{ROTULO_SERVICO[k] || k}</Typography>
                                 <Chip size="small" label={comoRotulo(v)}
                                     sx={{ fontWeight: 700, bgcolor: `${COR_STATUS[v] || cores.textoSecundario}22`, color: COR_STATUS[v] || cores.textoSecundario }} />
                             </Stack>
@@ -111,7 +112,7 @@ const AbaSaude = ({ sysStatus, sysPerf, sysLogs = [], sysError, terminais = [], 
                                     const est = estadoCamera(c);
                                     return (
                                         <Stack key={c.camera_id || c.nome} direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 0.5 }}>
-                                            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.8)' }}>
+                                            <Typography variant="body2" sx={{ color: branco(0.8) }}>
                                                 {c.nome} · {c.resolucao || '—'} · {c.fps.toFixed(1)} fps · {c.reconexoes} reconexões · IA {c.ia_ms.toFixed(0)} ms
                                             </Typography>
                                             <Chip size="small" label={est.rotulo}
@@ -148,12 +149,12 @@ const AbaSaude = ({ sysStatus, sysPerf, sysLogs = [], sysError, terminais = [], 
                             </TextField>
                         </Stack>
                         <Box sx={{ maxHeight: 360, overflowY: 'auto', fontFamily: '"Inter", sans-serif', fontSize: '0.75rem' }}>
-                            {logsFiltrados.length === 0 && <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.5)' }}>Nenhum log.</Typography>}
+                            {logsFiltrados.length === 0 && <Typography variant="body2" sx={{ color: branco(0.5) }}>Nenhum log.</Typography>}
                             {logsFiltrados.map((l, i) => {
                                 const msg = (l.message || '').trim();
                                 const nivelLinha = /\[ERROR\]/.test(msg) ? 'error' : /\[WARN\]/.test(msg) ? 'warn' : (l.level || 'info');
                                 return (
-                                    <Box key={i} sx={{ color: COR_NIVEL[nivelLinha] || COR_NIVEL.info, py: 0.3, borderBottom: '1px solid rgba(255,255,255,0.04)', wordBreak: 'break-word' }}>
+                                    <Box key={i} sx={{ color: COR_NIVEL[nivelLinha] || COR_NIVEL.info, py: 0.3, borderBottom: `1px solid ${branco(0.04)}`, wordBreak: 'break-word' }}>
                                         {msg}
                                     </Box>
                                 );
