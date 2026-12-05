@@ -24,6 +24,7 @@ import { ptBR } from 'date-fns/locale';
 import NeonButton from '../common/NeonButton';
 
 import { botaoSecundario, cores, tom } from '../../styles/tokens';
+import { branco, preto } from '../../utils/corLegada';
 const EventFormDialog = ({
     open,
     onClose,
@@ -60,7 +61,7 @@ const EventFormDialog = ({
             <DialogTitle sx={{ 
                 fontFamily: '"Space Grotesk", sans-serif', 
                 fontWeight: 700,
-                borderBottom: '1px solid rgba(255, 255, 255, 0.05)', 
+                borderBottom: `1px solid ${branco(0.05)}`, 
                 py: 2.5, 
                 px: 4 
             }}>
@@ -77,13 +78,13 @@ const EventFormDialog = ({
                 flex: '1 1 auto', 
                 '&::-webkit-scrollbar': { width: '8px' }, 
                 '&::-webkit-scrollbar-thumb': { background: tom(cores.primaria, 0.4), borderRadius: '8px' }, 
-                '&::-webkit-scrollbar-track': { background: 'rgba(255,255,255,0.02)' } 
+                '&::-webkit-scrollbar-track': { background: branco(0.02) } 
             }}>
                 <Box sx={{ pr: { xs: 0, md: 1 }, pb: 6, flex: 1 }}>
                 <Tabs
                     value={tabValue}
                     onChange={(e, v) => setTabValue(v)}
-                    sx={{ borderBottom: '1px solid rgba(255,255,255,0.1)', mb: 3 }}
+                    sx={{ borderBottom: `1px solid ${branco(0.1)}`, mb: 3 }}
                 >
                     <Tab label="Informações" sx={{ fontWeight: 700 }} />
                     <Tab label="Fases e datas" sx={{ fontWeight: 700 }} />
@@ -146,13 +147,13 @@ const EventFormDialog = ({
                             </Grid>
                         </Grid>
 
-                        <Divider sx={{ my: 1, borderColor: 'rgba(255,255,255,0.05)' }} />
+                        <Divider sx={{ my: 1, borderColor: branco(0.05) }} />
 
                         <Typography variant="subtitle2" sx={{ color: cores.primaria, fontWeight: 700, mb: 1 }}>
                             Configurações de fluxo
                         </Typography>
 
-                        <Box sx={{ p: 2, background: 'rgba(0,0,0,0.2)', borderRadius: 1.5, border: '1px solid rgba(0,212,255,0.1)' }}>
+                        <Box sx={{ p: 2, background: preto(0.2), borderRadius: 1.5, border: '1px solid rgba(0,212,255,0.1)' }}>
                             <FormControlLabel
                                 control={
                                     <Switch
@@ -230,13 +231,13 @@ const EventFormDialog = ({
                             </FormGroup>
                         </Box>
 
-                        <Divider sx={{ my: 2, borderColor: 'rgba(255,255,255,0.05)' }} />
+                        <Divider sx={{ my: 2, borderColor: branco(0.05) }} />
 
                         <Typography variant="subtitle2" sx={{ color: cores.secundaria, fontWeight: 700, mb: 1 }}>
                             Identidade visual do evento
                         </Typography>
 
-                        <Box sx={{ p: 2, background: 'rgba(0,0,0,0.2)', borderRadius: 1.5, border: '1px solid rgba(123,47,190,0.1)' }}>
+                        <Box sx={{ p: 2, background: preto(0.2), borderRadius: 1.5, border: '1px solid rgba(123,47,190,0.1)' }}>
                             <Grid container spacing={2}>
                                 <Grid item xs={6}>
                                     <TextField
@@ -283,7 +284,7 @@ const EventFormDialog = ({
                             </Grid>
                         </Box>
 
-                        <Divider sx={{ my: 2, borderColor: 'rgba(255,255,255,0.05)' }} />
+                        <Divider sx={{ my: 2, borderColor: branco(0.05) }} />
 
                         {/* Os campos do formulário de pré-cadastro ficam em Configurações → Credenciamento (lugar único) */}
                         <Alert severity="info" sx={{ mt: 1 }}>
@@ -319,7 +320,7 @@ const EventFormDialog = ({
                                                     <Typography variant="subtitle2" sx={{ color: phase.color, fontWeight: 700, letterSpacing: '1px' }}>
                                                         {phase.label}
                                                     </Typography>
-                                                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.75rem' }}>
+                                                    <Typography variant="caption" sx={{ color: branco(0.5), fontSize: '0.75rem' }}>
                                                         ({selectedCount}/{allDates.length} dias selecionados)
                                                     </Typography>
                                                 </Box>
@@ -352,12 +353,12 @@ const EventFormDialog = ({
                                                                     size="small"
                                                                     checked={!!isChecked}
                                                                     onChange={() => handleDateToggle(date, phase.id)}
-                                                                    sx={{ color: 'rgba(255,255,255,0.2)', '&.Mui-checked': { color: phase.color } }}
+                                                                    sx={{ color: branco(0.2), '&.Mui-checked': { color: phase.color } }}
                                                                 />
                                                             }
                                                             label={
                                                                 <Box sx={{ lineHeight: 1 }}>
-                                                                    <Typography variant="caption" sx={{ fontWeight: isChecked ? 800 : 600, display: 'block', color: isChecked ? cores.textoForte : 'rgba(255,255,255,0.7)' }}>
+                                                                    <Typography variant="caption" sx={{ fontWeight: isChecked ? 800 : 600, display: 'block', color: isChecked ? cores.textoForte : branco(0.7) }}>
                                                                         {format(new Date(date + 'T00:00:00'), "dd/MM")}
                                                                     </Typography>
                                                                     <Typography variant="caption" sx={{ fontSize: '0.75rem', color: isChecked ? phase.color : 'text.secondary' }}>
@@ -370,10 +371,10 @@ const EventFormDialog = ({
                                                                 p: 0.8,
                                                                 px: 1.2,
                                                                 borderRadius: 1.5,
-                                                                border: `1px solid ${isChecked ? phase.color : 'rgba(255,255,255,0.06)'}`,
-                                                                bgcolor: isChecked ? phase.bg : 'rgba(255,255,255,0.02)',
+                                                                border: `1px solid ${isChecked ? phase.color : branco(0.06)}`,
+                                                                bgcolor: isChecked ? phase.bg : branco(0.02),
                                                                 transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, transform 0.15s ease',
-                                                                '&:hover': { background: 'rgba(255,255,255,0.05)' }
+                                                                '&:hover': { background: branco(0.05) }
                                                             }}
                                                         />
                                                     );
@@ -388,7 +389,7 @@ const EventFormDialog = ({
                 )}
                 </Box>
             </DialogContent>
-            <DialogActions sx={{ p: 3, px: 6, justifyContent: 'space-between', borderTop: '1px solid rgba(255, 255, 255, 0.05)', bgcolor: 'rgba(10, 25, 41, 0.5)' }}>
+            <DialogActions sx={{ p: 3, px: 6, justifyContent: 'space-between', borderTop: `1px solid ${branco(0.05)}`, bgcolor: 'rgba(10, 25, 41, 0.5)' }}>
                 <Button variant="outlined" onClick={onClose} disabled={saving} sx={botaoSecundario}>
                     Cancelar
                 </Button>

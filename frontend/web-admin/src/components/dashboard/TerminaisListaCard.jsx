@@ -15,6 +15,7 @@ import {
 } from '@mui/icons-material';
 import GlassCard from '../common/GlassCard';
 import { cores, tom } from '../../styles/tokens';
+import { branco, neon } from '../../utils/corLegada';
 
 /**
  * TerminaisListaCard
@@ -39,7 +40,7 @@ const TerminaisListaCard = ({ terminais = [] }) => {
         if (f === 'so entrada' || f === 'entrada') {
             return (
                 <Chip
-                    icon={<ArrowForwardIcon sx={{ fontSize: 13, color: '#00FF88 !important' }} />}
+                    icon={<ArrowForwardIcon sx={{ fontSize: 13, color: `${neon('#00FF88')} !important` }} />}
                     label="Só entrada"
                     size="small"
                     sx={{
@@ -74,7 +75,7 @@ const TerminaisListaCard = ({ terminais = [] }) => {
         }
         return (
             <Chip
-                icon={<SyncAltIcon sx={{ fontSize: 13, color: '#00D4FF !important' }} />}
+                icon={<SyncAltIcon sx={{ fontSize: 13, color: `${neon('#00D4FF')} !important` }} />}
                 label="Entrada e saída"
                 size="small"
                 sx={{
@@ -127,7 +128,7 @@ const TerminaisListaCard = ({ terminais = [] }) => {
                         }}>
                             Terminais e equipamentos
                         </Typography>
-                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', display: 'block' }}>
+                        <Typography variant="caption" sx={{ color: branco(0.5), display: 'block' }}>
                             Catracas, leitores faciais e postos de controle
                         </Typography>
                     </Box>
@@ -137,7 +138,7 @@ const TerminaisListaCard = ({ terminais = [] }) => {
                 <Chip
                     icon={<CircleIcon sx={{
                         fontSize: '0.75rem !important',
-                        color: totalOnline > 0 ? '#00FF88 !important' : '#FF3366 !important'
+                        color: totalOnline > 0 ? `${neon('#00FF88')} !important` : `${neon('#FF3366')} !important`
                     }} />}
                     label={`${totalOnline} de ${terminais.length} online`}
                     size="small"
@@ -165,11 +166,11 @@ const TerminaisListaCard = ({ terminais = [] }) => {
             }}>
                 {terminais.length === 0 ? (
                     <Box sx={{ textAlign: 'center', py: 8 }}>
-                        <DevicesIcon sx={{ fontSize: 44, color: 'rgba(255,255,255,0.2)', mb: 1.5 }} />
-                        <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.6)', fontWeight: 700 }}>
+                        <DevicesIcon sx={{ fontSize: 44, color: branco(0.2), mb: 1.5 }} />
+                        <Typography variant="body2" sx={{ color: branco(0.6), fontWeight: 700 }}>
                             Nenhum equipamento conectado ao evento
                         </Typography>
-                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', display: 'block', maxWidth: 280, mx: 'auto', mt: 0.5 }}>
+                        <Typography variant="caption" sx={{ color: branco(0.4), display: 'block', maxWidth: 280, mx: 'auto', mt: 0.5 }}>
                             Cadastre os leitores em Configurações → Leitores e dispositivos.
                         </Typography>
                     </Box>
@@ -185,13 +186,13 @@ const TerminaisListaCard = ({ terminais = [] }) => {
                                     sx={{
                                         p: 1.8,
                                         borderRadius: 1.5,
-                                        bgcolor: 'rgba(255,255,255,0.03)',
-                                        border: '1px solid rgba(255,255,255,0.06)',
+                                        bgcolor: branco(0.03),
+                                        border: `1px solid ${branco(0.06)}`,
                                         borderLeft: '4px solid',
                                         borderLeftColor: isOnline ? cores.sucesso : (isSync ? cores.alerta : cores.erro),
                                         transition: 'background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s',
                                         '&:hover': {
-                                            bgcolor: 'rgba(255,255,255,0.06)',
+                                            bgcolor: branco(0.06),
                                             transform: 'translateX(3px)'
                                         }
                                     }}
@@ -248,7 +249,7 @@ const TerminaisListaCard = ({ terminais = [] }) => {
                                     }}>
                                         {/* Local do Equipamento */}
                                         <Typography variant="caption" sx={{
-                                            color: 'rgba(255,255,255,0.6)',
+                                            color: branco(0.6),
                                             display: 'flex',
                                             alignItems: 'center',
                                             gap: 0.5
@@ -271,12 +272,12 @@ const TerminaisListaCard = ({ terminais = [] }) => {
             <Box sx={{
                 mt: 1.5,
                 pt: 1.5,
-                borderTop: '1px solid rgba(255,255,255,0.08)',
+                borderTop: `1px solid ${branco(0.08)}`,
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center'
             }}>
-                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.75rem' }}>
+                <Typography variant="caption" sx={{ color: branco(0.45), fontSize: '0.75rem' }}>
                     Status atualizado automaticamente
                 </Typography>
             </Box>

@@ -74,6 +74,7 @@ export const LARGURA_MENU_RECOLHIDO = 76;
 import ManualIcon from '@mui/icons-material/MenuBook';
 import nztLogoClean from '../../assets/images/nzt-logo-clean.png';
 import { useSystemBranding } from '../../hooks/useSystemBranding';
+import { branco, preto } from '../../utils/corLegada';
 
 const StyledDrawer = styled(Drawer, { shouldForwardProp: (p) => p !== 'recolhido' })(({ recolhido }) => {
     const largura = recolhido ? LARGURA_MENU_RECOLHIDO : LARGURA_MENU;
@@ -543,13 +544,13 @@ const Sidebar = ({ open, onClose, recolhido = false, onAlternarMenu }) => {
                 sx: {
                     background: cores.superficie,
                     border: '1px solid rgba(0, 212, 255, 0.25)',
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.7)',
+                    boxShadow: `0 8px 32px ${preto(0.7)}`,
                     maxHeight: 300,
                     minWidth: 220
                 }
             }}
         >
-            <Box sx={{ px: 2, py: 1, borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <Box sx={{ px: 2, py: 1, borderBottom: `1px solid ${branco(0.08)}` }}>
                 <Typography variant="caption" sx={{ color: cores.primaria, fontWeight: 700, }}>
                     {t('operator.select_active_event', { defaultValue: 'Selecionar evento ativo' })}
                 </Typography>

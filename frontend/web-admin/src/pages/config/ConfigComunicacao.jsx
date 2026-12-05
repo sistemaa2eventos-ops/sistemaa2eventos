@@ -32,6 +32,7 @@ import GoogleDriveCard from '../../components/integracoes/GoogleDriveCard';
 import GlassCard from '../../components/common/GlassCard';
 import NeonButton from '../../components/common/NeonButton';
 import { botaoSecundario, cores, tom } from '../../styles/tokens';
+import { branco, neon } from '../../utils/corLegada';
 
 const ConfigComunicacao = ({ defaultTab = null }) => {
     const location = useLocation();
@@ -256,7 +257,7 @@ const ConfigComunicacao = ({ defaultTab = null }) => {
             />
 
             {/* ABAS UNIFICADAS */}
-            <Box sx={{ borderBottom: 1, borderColor: 'rgba(255,255,255,0.08)', mb: 3 }}>
+            <Box sx={{ borderBottom: 1, borderColor: branco(0.08), mb: 3 }}>
                 <Tabs
                     value={activeTab}
                     onChange={(e, val) => setActiveTab(val)}
@@ -267,7 +268,7 @@ const ConfigComunicacao = ({ defaultTab = null }) => {
                     allowScrollButtonsMobile
                     sx={{
                         '& .MuiTab-root': {
-                            color: 'rgba(255,255,255,0.6)',
+                            color: branco(0.6),
                             fontWeight: 700,
                             fontSize: '0.875rem',
                             textTransform: 'none',
@@ -275,7 +276,7 @@ const ConfigComunicacao = ({ defaultTab = null }) => {
                             gap: 1
                         },
                         '& .Mui-selected': {
-                            color: '#00D4FF !important'
+                            color: `${neon('#00D4FF')} !important`
                         }
                     }}
                 >
@@ -297,7 +298,7 @@ const ConfigComunicacao = ({ defaultTab = null }) => {
                             <Stack
                                 direction={{ xs: 'column', sm: 'row' }}
                                 spacing={3}
-                                divider={<Divider orientation="vertical" flexItem sx={{ borderColor: 'rgba(255,255,255,0.08)' }} />}
+                                divider={<Divider orientation="vertical" flexItem sx={{ borderColor: branco(0.08) }} />}
                                 sx={{ flexWrap: 'wrap', gap: { xs: 2, sm: 0 } }}
                             >
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -443,7 +444,7 @@ const ConfigComunicacao = ({ defaultTab = null }) => {
                                 </Grid>
                             </Box>
 
-                            <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', gap: 1.5, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                            <Box sx={{ mt: 3, pt: 2, borderTop: `1px solid ${branco(0.06)}`, display: 'flex', gap: 1.5, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                                 <Button
                                     variant="outlined"
                                     size="small"
@@ -545,7 +546,7 @@ const ConfigComunicacao = ({ defaultTab = null }) => {
                                 </Box>
                             </Box>
 
-                            <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'flex-end' }}>
+                            <Box sx={{ mt: 3, pt: 2, borderTop: `1px solid ${branco(0.06)}`, display: 'flex', justifyContent: 'flex-end' }}>
                                 <Button
                                     variant="outlined"
                                     size="small"
@@ -644,7 +645,7 @@ const ConfigComunicacao = ({ defaultTab = null }) => {
                                 </Grid>
                             </Grid>
 
-                            <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'flex-end' }}>
+                            <Box sx={{ mt: 3, pt: 2, borderTop: `1px solid ${branco(0.06)}`, display: 'flex', justifyContent: 'flex-end' }}>
                                 <Button
                                     variant="outlined"
                                     size="small"
@@ -697,7 +698,7 @@ const ConfigComunicacao = ({ defaultTab = null }) => {
                                         />
                                     </ListItemSecondaryAction>
                                 </ListItem>
-                                <Divider sx={{ borderColor: 'rgba(255,255,255,0.05)' }} />
+                                <Divider sx={{ borderColor: branco(0.05) }} />
 
                                 {/* RELATÓRIO DIÁRIO EMAIL */}
                                 <ListItem sx={{ py: 2 }}>
@@ -718,7 +719,7 @@ const ConfigComunicacao = ({ defaultTab = null }) => {
                                         />
                                     </ListItemSecondaryAction>
                                 </ListItem>
-                                <Divider sx={{ borderColor: 'rgba(255,255,255,0.05)' }} />
+                                <Divider sx={{ borderColor: branco(0.05) }} />
 
                                 {/* RELATÓRIO DIÁRIO TELEGRAM */}
                                 <ListItem sx={{ py: 2 }}>
@@ -739,7 +740,7 @@ const ConfigComunicacao = ({ defaultTab = null }) => {
                                         />
                                     </ListItemSecondaryAction>
                                 </ListItem>
-                                <Divider sx={{ borderColor: 'rgba(255,255,255,0.05)' }} />
+                                <Divider sx={{ borderColor: branco(0.05) }} />
 
                                 {/* PICO DE OCUPAÇÃO — fonte única em Configurações → Geral */}
                                 <ListItem sx={{ py: 2, pr: { xs: 2, sm: 24 } }}>
@@ -778,7 +779,7 @@ const ConfigComunicacao = ({ defaultTab = null }) => {
                                         </Stack>
                                     </ListItemSecondaryAction>
                                 </ListItem>
-                                <Divider sx={{ borderColor: 'rgba(255,255,255,0.05)' }} />
+                                <Divider sx={{ borderColor: branco(0.05) }} />
 
                                 {/* SHADOW LOGIN */}
                                 <ListItem sx={{ py: 2 }}>
@@ -801,7 +802,7 @@ const ConfigComunicacao = ({ defaultTab = null }) => {
                             </List>
 
                             {/* DESTINATÁRIOS ADICIONAIS */}
-                            <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+                            <Box sx={{ mt: 3, pt: 2, borderTop: `1px solid ${branco(0.08)}` }}>
                                 <Typography variant="subtitle2" sx={{ color: cores.textoForte, fontWeight: 600, mb: 1 }}>
                                     E-mails adicionais para recebimento do relatório diário
                                 </Typography>
@@ -841,7 +842,7 @@ const ConfigComunicacao = ({ defaultTab = null }) => {
                                             textAlign: 'left',
                                             py: 1.5,
                                             color: cores.textoForte,
-                                            borderColor: selectedTemplate?.id === t.id ? 'primary.main' : 'rgba(255,255,255,0.1)'
+                                            borderColor: selectedTemplate?.id === t.id ? 'primary.main' : branco(0.1)
                                         }}
                                         startIcon={t.canal === 'email' ? <MailIcon /> : <WhatsAppIcon sx={{ color: cores.whatsapp }} />}
                                     >
@@ -901,7 +902,7 @@ const ConfigComunicacao = ({ defaultTab = null }) => {
                                         }}
                                     />
 
-                                    <Box sx={{ mt: 3, p: 2, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.06)' }}>
+                                    <Box sx={{ mt: 3, p: 2, bgcolor: branco(0.03), borderRadius: 1.5, border: `1px solid ${branco(0.06)}` }}>
                                         <Typography variant="caption" sx={{ color: cores.textoSecundario, fontWeight: 600, display: 'block', mb: 1 }}>
                                             Variáveis dinâmicas suportadas:
                                         </Typography>

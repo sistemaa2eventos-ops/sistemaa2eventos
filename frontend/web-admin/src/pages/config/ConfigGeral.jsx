@@ -33,6 +33,7 @@ import NeonButton from '../../components/common/NeonButton';
 import { botaoSecundario, cores, fontes, tamanhos, tom, raios } from '../../styles/tokens';
 import nztLogoClean from '../../assets/images/nzt-logo-clean.png';
 import nztEmblem from '../../assets/images/nzt-emblem.png';
+import { preto } from '../../utils/corLegada';
 
 const _IDIOMAS_ROTULO = {
     'pt-BR': 'Português (BR)',
@@ -499,7 +500,7 @@ const ConfigGeral = () => {
                                             width: 64,
                                             height: 64,
                                             borderRadius: 2.5,
-                                            boxShadow: '0 4px 14px rgba(0,0,0,0.4)',
+                                            boxShadow: `0 4px 14px ${preto(0.4)}`,
                                             mb: 2,
                                             objectFit: 'cover',
                                             bgcolor: cores.superficie
@@ -560,7 +561,7 @@ const ConfigGeral = () => {
                                             width: 64,
                                             height: 64,
                                             borderRadius: 2.5,
-                                            boxShadow: '0 4px 14px rgba(0,0,0,0.4)',
+                                            boxShadow: `0 4px 14px ${preto(0.4)}`,
                                             mb: 2,
                                             objectFit: 'cover',
                                             bgcolor: cores.superficie,
@@ -622,7 +623,7 @@ const ConfigGeral = () => {
                                             width: 64,
                                             height: 64,
                                             borderRadius: 2.5,
-                                            boxShadow: '0 4px 14px rgba(0,0,0,0.4)',
+                                            boxShadow: `0 4px 14px ${preto(0.4)}`,
                                             mb: 2,
                                             objectFit: 'cover',
                                             bgcolor: cores.superficie,

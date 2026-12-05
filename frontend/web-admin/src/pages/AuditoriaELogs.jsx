@@ -7,6 +7,7 @@ import AuditLogs from './AuditLogs';
 import ConfigLogs from './config/ConfigLogs';
 import AuditoriaLogsNzt from '../components/auditoria/nzt/AuditoriaLogsNzt';
 import { direcao } from '../styles/tokens';
+import { branco } from '../utils/corLegada';
 
 /**
  * Auditoria e logs numa entrada só: ações dos usuários (/audit-logs) e registros técnicos do
@@ -29,7 +30,7 @@ const AuditoriaELogs = ({ aba = 'acoes' }) => {
                 value={aba}
                 onChange={(_, v) => irPara(v)}
                 variant="scrollable"
-                sx={{ mb: 2.5, borderBottom: '1px solid rgba(255,255,255,0.08)' }}
+                sx={{ mb: 2.5, borderBottom: `1px solid ${branco(0.08)}` }}
             >
                 <Tab value="acoes" icon={<AcoesIcon />} iconPosition="start" label="Ações dos usuários" />
                 <Tab value="tecnicos" icon={<TecnicosIcon />} iconPosition="start" label="Logs técnicos" />

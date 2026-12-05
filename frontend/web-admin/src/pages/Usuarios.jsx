@@ -29,11 +29,12 @@ import TituloModal from '../components/common/TituloModal';
 
 import { botaoSecundario, direcao, papeis, tom, cores } from '../styles/tokens';
 import UsuariosNzt from '../components/usuarios/nzt/UsuariosNzt';
+import { branco, neon } from '../utils/corLegada';
 const RoleChip = styled(Chip)(({ role }) => ({
     fontWeight: 700, fontSize: '0.75rem', height: 24,
     background: role === 'admin_master' ? tom(cores.primaria, 0.1) : tom(cores.primaria, 0.05),
     color: role === 'admin_master' ? cores.primaria : cores.textoForte,
-    border: `1px solid ${role === 'admin_master' ? tom(cores.primaria, 0.2) : 'rgba(255,255,255,0.1)'}`
+    border: `1px solid ${role === 'admin_master' ? tom(cores.primaria, 0.2) : branco(0.1)}`
 }));
 
 const StatusChip = styled(Chip)(({ status }) => ({
@@ -134,7 +135,7 @@ const Usuarios = () => {
                 if (isRowMaster) {
                     return (
                         <Chip
-                            icon={<GlobalIcon sx={{ fontSize: '14px !important', color: '#00D4FF !important' }} />}
+                            icon={<GlobalIcon sx={{ fontSize: '14px !important', color: `${neon('#00D4FF')} !important` }} />}
                             label="Acesso total"
                             size="small"
                             sx={{ background: tom(cores.primaria, 0.15), color: cores.primaria, fontWeight: 700, border: '1px solid rgba(0, 212, 255, 0.3)' }}
@@ -146,7 +147,7 @@ const Usuarios = () => {
                 if (isGlobal) {
                     return (
                         <Chip
-                            icon={<GlobalIcon sx={{ fontSize: '14px !important', color: '#00D4FF !important' }} />}
+                            icon={<GlobalIcon sx={{ fontSize: '14px !important', color: `${neon('#00D4FF')} !important` }} />}
                             label="Todos os eventos"
                             size="small"
                             sx={{ background: tom(cores.primaria, 0.1), color: cores.primaria, fontWeight: 700, border: '1px solid rgba(0, 212, 255, 0.25)' }}
@@ -192,7 +193,7 @@ const Usuarios = () => {
                                 key={m.key}
                                 label={m.label}
                                 size="small"
-                                sx={{ height: 20, fontSize: '0.75rem', background: 'rgba(255,255,255,0.06)', color: cores.textoForte, border: '1px solid rgba(255,255,255,0.1)' }}
+                                sx={{ height: 20, fontSize: '0.75rem', background: branco(0.06), color: cores.textoForte, border: `1px solid ${branco(0.1)}` }}
                             />
                         ))}
                         {activePermsList.length > 3 && (
@@ -339,7 +340,7 @@ const Usuarios = () => {
                                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                                     flexWrap: 'wrap', gap: 1, p: 1.25, borderRadius: 1.5,
                                     background: 'rgba(10, 22, 40, 0.65)',
-                                    border: '1px solid rgba(255, 255, 255, 0.08)'
+                                    border: `1px solid ${branco(0.08)}`
                                 }}
                             >
                                 <Box>
@@ -607,7 +608,7 @@ const Usuarios = () => {
 
                         {/* CASO 1: VÍNCULO GLOBAL - CONFIGURAÇÃO ÚNICA DE PERMISSÕES */}
                         {formData.vinculo_tipo === 'global' && (
-                            <Box sx={{ p: 2.5, borderRadius: 1.5, background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                            <Box sx={{ p: 2.5, borderRadius: 1.5, background: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                 <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1, color: cores.primaria }}>
                                     Permissões globais (aplicadas a todos os eventos)
                                 </Typography>
@@ -720,7 +721,7 @@ const Usuarios = () => {
                                                     />
                                                 </Box>
                                             </AccordionSummary>
-                                            <AccordionDetails sx={{ pt: 1, borderTop: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                                            <AccordionDetails sx={{ pt: 1, borderTop: `1px solid ${branco(0.05)}` }}>
                                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
                                                     <Typography variant="caption" color="text.secondary">
                                                         Permissões liberadas exclusivamente para este evento:
@@ -762,7 +763,7 @@ const Usuarios = () => {
                         )}
                     </Stack>
                 </DialogContent>
-                <DialogActions sx={{ p: 3, borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                <DialogActions sx={{ p: 3, borderTop: `1px solid ${branco(0.08)}` }}>
                     <Button variant="outlined" onClick={() => setOpenDialog(false)} sx={botaoSecundario}>Cancelar</Button>
                     <NeonButton onClick={handleSave}>{selectedUser ? 'Salvar alterações' : 'Criar operador'}</NeonButton>
                 </DialogActions>

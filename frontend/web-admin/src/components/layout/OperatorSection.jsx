@@ -26,6 +26,7 @@ import TituloModal from '../common/TituloModal';
 import NeonButton from '../common/NeonButton';
 import EnquadrarAvatar from '../common/EnquadrarAvatar';
 import { obterAudioContext } from '../../utils/alertSound';
+import { branco, neon, preto } from '../../utils/corLegada';
 
 /**
  * Tempo de turno com timer próprio: antes o contador de 1 s ficava no topo da seção
@@ -339,7 +340,7 @@ export const OperatorSection = () => {
                             {nomeExibido.charAt(0)}
                         </Avatar>
                         <Box className="trocar-foto" sx={{
-                            position: 'absolute', inset: 0, borderRadius: '50%', bgcolor: 'rgba(0,0,0,0.55)',
+                            position: 'absolute', inset: 0, borderRadius: '50%', bgcolor: preto(0.55),
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             opacity: 0, transition: 'opacity 0.15s ease'
                         }}>
@@ -417,14 +418,14 @@ export const OperatorSection = () => {
                     sx: {
                         background: cores.superficie,
                         border: '1px solid rgba(0, 212, 255, 0.25)',
-                        boxShadow: '0 10px 40px rgba(0,0,0,0.7)',
+                        boxShadow: `0 10px 40px ${preto(0.7)}`,
                         minWidth: 220,
                         borderRadius: 1.5,
                         mt: -1
                     }
                 }}
             >
-                <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid rgba(255,255,255,0.06)', mb: 1 }}>
+                <Box sx={{ px: 2, py: 1.5, borderBottom: `1px solid ${branco(0.06)}`, mb: 1 }}>
                     <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>Conectado como</Typography>
                     <Typography variant="body2" sx={{ color: cores.textoForte, fontWeight: 700, fontSize: '0.8125rem' }} noWrap>
                         {user?.email}
@@ -480,7 +481,7 @@ export const OperatorSection = () => {
                         my: 0.5,
                         borderRadius: 1.5,
                         color: cores.erro,
-                        borderTop: '1px solid rgba(255,255,255,0.05)',
+                        borderTop: `1px solid ${branco(0.05)}`,
                         pt: 1,
                         '&:hover': { background: 'rgba(255, 51, 102, 0.15)', color: cores.erro }
                     }}
@@ -522,7 +523,7 @@ export const OperatorSection = () => {
                                             aria-pressed={isSelected}
                                             sx={{
                                                 width: '100%', p: { xs: 0.75, sm: 1 }, borderRadius: 1.5, flexDirection: 'column',
-                                                bgcolor: isSelected ? tom(funcao.acao, 0.14) : 'rgba(255,255,255,0.03)',
+                                                bgcolor: isSelected ? tom(funcao.acao, 0.14) : branco(0.03),
                                                 border: `1px solid ${isSelected ? funcao.acao : cores.borda}`,
                                                 boxShadow: isSelected ? `0 0 12px ${tom(funcao.acao, 0.35)}` : 'none',
                                                 transition: 'background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, color 0.15s ease-in-out, opacity 0.15s ease-in-out, transform 0.15s ease-in-out',
@@ -624,7 +625,7 @@ export const OperatorSection = () => {
                             <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700, color: cores.erro }}>
                                 Solicitar administrador master
                             </Typography>
-                            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.7)' }}>
+                            <Typography variant="caption" sx={{ color: branco(0.7) }}>
                                 Alerta prioritário com notificação imediata em tempo real
                             </Typography>
                         </Box>
@@ -679,9 +680,9 @@ export const OperatorSection = () => {
                                             onClick={() => setMotivoMaster(m)}
                                             clickable
                                             sx={{
-                                                bgcolor: motivoMaster === m ? 'rgba(255, 51, 102, 0.3)' : 'rgba(255,255,255,0.05)',
+                                                bgcolor: motivoMaster === m ? 'rgba(255, 51, 102, 0.3)' : branco(0.05),
                                                 color: motivoMaster === m ? cores.erro : cores.textoForte,
-                                                border: `1px solid ${motivoMaster === m ? cores.erro : 'rgba(255,255,255,0.1)'}`,
+                                                border: `1px solid ${motivoMaster === m ? cores.erro : branco(0.1)}`,
                                                 fontWeight: 700,
                                                 fontSize: '0.75rem'
                                             }}
@@ -718,13 +719,13 @@ export const OperatorSection = () => {
                         disabled={enviandoChamado || chamadoEnviado || !motivoMaster.trim()}
                         startIcon={enviandoChamado ? <CircularProgress size={18} color="inherit" /> : <EmergencyIcon />}
                         sx={{
-                            background: 'linear-gradient(135deg, #FF3366 0%, #FF3366 100%)',
+                            background: `linear-gradient(135deg, ${neon('#FF3366')} 0%, ${neon('#FF3366')} 100%)`,
                             color: cores.textoForte,
                             fontWeight: 700,
                             px: 3,
                             boxShadow: '0 0 20px rgba(255, 51, 102, 0.5)',
                             '&:hover': {
-                                background: 'linear-gradient(135deg, #FF3366 0%, #FF3366 100%)',
+                                background: `linear-gradient(135deg, ${neon('#FF3366')} 0%, ${neon('#FF3366')} 100%)`,
                                 boxShadow: '0 0 30px rgba(255, 51, 102, 0.8)'
                             }
                         }}
@@ -749,7 +750,7 @@ export const OperatorSection = () => {
                     }
                 }}
             >
-                <DialogTitle sx={{ pb: 1, borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                <DialogTitle sx={{ pb: 1, borderBottom: `1px solid ${branco(0.05)}` }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                             <NoteIcon sx={{ fontSize: 26 }} />
@@ -764,7 +765,7 @@ export const OperatorSection = () => {
                         </Box>
                         {notesSavedAlert && (
                             <Chip
-                                icon={<CheckCircleIcon sx={{ fontSize: 14, color: '#00FF88 !important' }} />}
+                                icon={<CheckCircleIcon sx={{ fontSize: 14, color: `${neon('#00FF88')} !important` }} />}
                                 label="Salvo!"
                                 size="small"
                                 sx={{ bgcolor: 'rgba(0, 255, 136, 0.15)', color: cores.sucesso, fontWeight: 700 }}
@@ -790,7 +791,7 @@ export const OperatorSection = () => {
                                 fontFamily: '"Inter", sans-serif',
                                 fontSize: '0.875rem',
                                 color: cores.textoForte,
-                                background: 'rgba(255,255,255,0.03)'
+                                background: branco(0.03)
                             }
                         }}
                     />
@@ -813,7 +814,7 @@ export const OperatorSection = () => {
                     </Box>
                 </DialogContent>
 
-                <DialogActions sx={{ p: 2.5, borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                <DialogActions sx={{ p: 2.5, borderTop: `1px solid ${branco(0.05)}` }}>
                     <Button variant="outlined" onClick={() => setNotesModalOpen(false)} sx={botaoSecundario}>
                         Fechar
                     </Button>
@@ -822,7 +823,7 @@ export const OperatorSection = () => {
                         startIcon={<SaveIcon />}
                         onClick={handleSaveNotes}
                         sx={{
-                            background: 'linear-gradient(135deg, #00D4FF 0%, #00D4FF 100%)',
+                            background: `linear-gradient(135deg, ${neon('#00D4FF')} 0%, ${neon('#00D4FF')} 100%)`,
                             fontWeight: 700,
                             px: 3
                         }}

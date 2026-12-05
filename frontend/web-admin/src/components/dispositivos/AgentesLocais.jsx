@@ -14,6 +14,7 @@ import api from '../../services/api';
 import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 
 import { botaoSecundario, cores, tom } from '../../styles/tokens';
+import { branco, preto } from '../../utils/corLegada';
 const CYAN = cores.primaria;
 
 /**
@@ -115,7 +116,7 @@ const AgentesLocais = ({ agentes = [], onChange }) => {
                     <AgentIcon sx={{ color: CYAN, fontSize: { xs: 22, sm: 26 }, flexShrink: 0 }} />
                     <Box>
                         <Typography sx={{ color: cores.textoForte, fontWeight: 700, fontSize: { xs: '0.9375rem', sm: '1rem' } }}>Agentes locais</Typography>
-                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.55)', display: 'block', fontSize: { xs: '0.72rem', sm: '0.75rem' } }}>
+                        <Typography variant="caption" sx={{ color: branco(0.55), display: 'block', fontSize: { xs: '0.72rem', sm: '0.75rem' } }}>
                             Necessário quando o servidor está na nuvem: liga os leitores, as câmeras e a IA facial da rede do evento ao sistema.
                         </Typography>
                     </Box>
@@ -132,7 +133,7 @@ const AgentesLocais = ({ agentes = [], onChange }) => {
                         sx={{
                             p: { xs: 1.25, sm: 1.5 },
                             borderRadius: 1.5,
-                            bgcolor: 'rgba(255,255,255,0.03)',
+                            bgcolor: branco(0.03),
                             border: `1px solid ${cores.borda}`
                         }}>
                         <Box sx={{
@@ -198,7 +199,7 @@ const AgentesLocais = ({ agentes = [], onChange }) => {
                                 </Tooltip>
                             </Box>
                         </Box>
-                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.55)', display: 'block', mt: 0.75, fontSize: '0.72rem', wordBreak: 'break-word', lineHeight: 1.4 }}>
+                        <Typography variant="caption" sx={{ color: branco(0.55), display: 'block', mt: 0.75, fontSize: '0.72rem', wordBreak: 'break-word', lineHeight: 1.4 }}>
                             {a.dispositivos?.length ? `Leitores: ${a.dispositivos.map(d => d.nome).join(', ')}` : 'Nenhum leitor vinculado'}
                             {a.versao && ` · agente ${a.versao}`}
                             {a.last_connected_at && ` · última conexão ${new Date(a.last_connected_at).toLocaleString('pt-BR')}`}
@@ -226,13 +227,13 @@ const AgentesLocais = ({ agentes = [], onChange }) => {
                             <Alert severity="warning">
                                 Copie agora: o token é exibido <b>uma única vez</b>.
                             </Alert>
-                            <Box sx={{ position: 'relative', p: 1.5, borderRadius: 1, bgcolor: 'rgba(0,0,0,0.4)', fontFamily: '"Inter", sans-serif', fontSize: '0.75rem', color: cores.textoForte, whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+                            <Box sx={{ position: 'relative', p: 1.5, borderRadius: 1, bgcolor: preto(0.4), fontFamily: '"Inter", sans-serif', fontSize: '0.75rem', color: cores.textoForte, whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
                                 {envExemplo}
                                 <IconButton size="small" onClick={() => copiar(envExemplo)} sx={{ position: 'absolute', top: 4, right: 4, color: CYAN }}>
                                     <CopyIcon fontSize="small" />
                                 </IconButton>
                             </Box>
-                            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.75)' }}>
+                            <Typography variant="body2" sx={{ color: branco(0.75) }}>
                                 No computador da rede do evento (com Node.js 18+): copie a pasta <code>backend/agent-local</code>,
                                 salve o texto acima no arquivo <code>.env</code>, rode <code>npm install</code> e depois <code>npm start</code>.
                                 Em seguida, edite cada leitor e escolha este agente em <b>Conexão</b>. As câmeras do evento usam

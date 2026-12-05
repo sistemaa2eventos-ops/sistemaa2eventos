@@ -13,6 +13,7 @@ import { ptBR } from 'date-fns/locale';
 import PessoaFoto from '../common/PessoaFoto';
 import PessoaCardDialog from '../credenciamento/PessoaCardDialog';
 import { cores, tom } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 const RecentAdditions = ({ pessoas = [] }) => {
   const [selectedPessoa, setSelectedPessoa] = useState(null);
@@ -77,7 +78,7 @@ const RecentAdditions = ({ pessoas = [] }) => {
                   }
                 />
               </ListItem>
-              {index < Math.min(pessoas.length, 6) - 1 && <Divider component="li" sx={{ borderColor: 'rgba(255,255,255,0.06)' }} />}
+              {index < Math.min(pessoas.length, 6) - 1 && <Divider component="li" sx={{ borderColor: branco(0.06) }} />}
             </React.Fragment>
           ))
         )}

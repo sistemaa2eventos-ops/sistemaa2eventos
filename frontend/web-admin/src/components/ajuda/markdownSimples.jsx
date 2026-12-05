@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Divider } from '@mui/material';
 import { cores, tom } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 /**
  * Markdown simples dos manuais do sistema (títulos, parágrafos, listas com sub-itens, lista de conferência
@@ -151,7 +152,7 @@ export function Bloco({ bloco }) {
                 </Typography>
             );
         }
-        case 'linha': return <Divider sx={{ my: 2, borderColor: 'rgba(255,255,255,0.08)' }} />;
+        case 'linha': return <Divider sx={{ my: 2, borderColor: branco(0.08) }} />;
         case 'citacao':
             return (
                 <Box sx={{ borderLeft: '3px solid #FFB800', bgcolor: 'rgba(255,184,0,0.06)', px: 2, py: 1, my: 1.5, borderRadius: 1 }}>
@@ -160,10 +161,10 @@ export function Bloco({ bloco }) {
             );
         case 'tabela':
             return (
-                <TableContainer sx={{ my: 1.5, border: '1px solid rgba(255,255,255,0.08)', borderRadius: 1, overflowX: 'auto' }}>
+                <TableContainer sx={{ my: 1.5, border: `1px solid ${branco(0.08)}`, borderRadius: 1, overflowX: 'auto' }}>
                     <Table size="small">
                         <TableHead>
-                            <TableRow>{bloco.cabecalho.map((c, i) => <TableCell key={i} sx={{ fontWeight: 700, color: cores.textoForte, bgcolor: 'rgba(255,255,255,0.04)' }}><Inline texto={c} /></TableCell>)}</TableRow>
+                            <TableRow>{bloco.cabecalho.map((c, i) => <TableCell key={i} sx={{ fontWeight: 700, color: cores.textoForte, bgcolor: branco(0.04) }}><Inline texto={c} /></TableCell>)}</TableRow>
                         </TableHead>
                         <TableBody>
                             {bloco.linhas.map((l, i) => (

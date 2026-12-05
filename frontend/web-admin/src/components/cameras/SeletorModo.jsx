@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material';
 import { cores, tom } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 /**
  * Seletor de 3 opções (modo de IA ou de gravação) — o mesmo no cartão da câmera e no formulário.
@@ -23,7 +24,7 @@ const SeletorModo = ({ rotulo, opcoes, valor, onChange, disabled = false, compac
                 '& .MuiToggleButton-root': {
                     fontSize: compacto ? '0.7rem' : '0.78rem', fontWeight: 700, textTransform: 'none',
                     py: compacto ? 0.45 : 0.7, px: 0.5, lineHeight: 1.2, color: 'text.secondary',
-                    borderColor: 'rgba(255,255,255,0.12)'
+                    borderColor: branco(0.12)
                 },
                 '& .MuiToggleButton-root.Mui-selected': {
                     bgcolor: tom(cores.primaria, 0.18), color: cores.primaria, borderColor: tom(cores.primaria, 0.45)

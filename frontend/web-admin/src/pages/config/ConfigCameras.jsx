@@ -25,6 +25,7 @@ import GravacoesPainel from '../../components/cameras/GravacoesPainel';
 import SeletorModo from '../../components/cameras/SeletorModo';
 import { MODOS_IA, MODOS_GRAVACAO, modoIaDe, camposDoModoIa } from '../../components/cameras/opcoesCamera';
 import { cores } from '../../styles/tokens';
+import { branco, preto } from '../../utils/corLegada';
 
 const ABAS = { cameras: 0, gravacoes: 1, ia: 2 };
 
@@ -293,7 +294,7 @@ const ConfigCameras = ({ abaInicial = null }) => {
                     </Stack>
                 </Stack>
                 {activeTab === 0 && (
-                    <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+                    <Box sx={{ mt: 2, pt: 2, borderTop: `1px solid ${branco(0.08)}` }}>
                         <CamerasEventoBarra />
                     </Box>
                 )}
@@ -311,7 +312,7 @@ const ConfigCameras = ({ abaInicial = null }) => {
                         </Box>
                     ) : cameras.length === 0 ? (
                         <GlassCard sx={{ p: 6, textAlign: 'center' }}>
-                            <CameraIcon sx={{ fontSize: 64, color: 'rgba(255,255,255,0.2)', mb: 2 }} />
+                            <CameraIcon sx={{ fontSize: 64, color: branco(0.2), mb: 2 }} />
                             <Typography variant="h6" fontWeight={700}>
                                 Nenhuma câmera IP cadastrada para este evento
                             </Typography>
@@ -339,33 +340,33 @@ const ConfigCameras = ({ abaInicial = null }) => {
                                                 ? '1px dashed rgba(255, 184, 0, 0.35)'
                                                 : status === 'online'
                                                     ? '1px solid rgba(0, 255, 136, 0.3)'
-                                                    : '1px solid rgba(255,255,255,0.08)',
+                                                    : `1px solid ${branco(0.08)}`,
                                             transition: 'background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease',
-                                            '&:hover': { transform: 'translateY(-3px)', boxShadow: '0 8px 30px rgba(0,0,0,0.5)' }
+                                            '&:hover': { transform: 'translateY(-3px)', boxShadow: `0 8px 30px ${preto(0.5)}` }
                                         }}>
                                             {/* Situação da câmera (as imagens ficam no Monitoramento) */}
                                             {(() => {
                                                 const sit = situacaoCamera(cam, status, isDesativada, statusDaCamera(iaStatus, cam.id), iaErro, motorLigado);
                                                 return (
-                                                    <Box sx={{ p: 2, borderBottom: '1px solid rgba(255,255,255,0.06)', bgcolor: `${sit.cor}0F` }}>
+                                                    <Box sx={{ p: 2, borderBottom: `1px solid ${branco(0.06)}`, bgcolor: `${sit.cor}0F` }}>
                                                         <Stack direction="row" alignItems="center" spacing={1.25}>
                                                             <Box sx={{ width: 12, height: 12, borderRadius: '50%', flexShrink: 0, bgcolor: sit.cor, boxShadow: `0 0 10px ${sit.cor}` }} />
                                                             <Box sx={{ minWidth: 0 }}>
                                                                 <Typography fontWeight={700} sx={{ color: sit.cor, lineHeight: 1.25 }}>{sit.titulo}</Typography>
-                                                                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', display: 'block' }}>{sit.detalhe}</Typography>
+                                                                <Typography variant="caption" sx={{ color: branco(0.6), display: 'block' }}>{sit.detalhe}</Typography>
                                                             </Box>
                                                         </Stack>
                                                         <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{ mt: 1.25 }}>
                                                             {sit.chips.map((c) => (
-                                                                <Chip key={c} label={c} size="small" sx={{ bgcolor: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.8)', fontWeight: 600, fontSize: '0.75rem' }} />
+                                                                <Chip key={c} label={c} size="small" sx={{ bgcolor: branco(0.06), color: branco(0.8), fontWeight: 600, fontSize: '0.75rem' }} />
                                                             ))}
-                                                            <Chip label={cam.fabricante || 'RTSP'} size="small" sx={{ bgcolor: 'rgba(0,0,0,0.4)', color: cores.primaria, fontWeight: 700, fontSize: '0.75rem', border: '1px solid rgba(0,212,255,0.3)' }} />
+                                                            <Chip label={cam.fabricante || 'RTSP'} size="small" sx={{ bgcolor: preto(0.4), color: cores.primaria, fontWeight: 700, fontSize: '0.75rem', border: '1px solid rgba(0,212,255,0.3)' }} />
                                                             {cam.area?.nome_area && (
                                                                 <Chip
                                                                     icon={<ShieldIcon sx={{ fontSize: 13, color: `${cores.textoForte} !important` }} />}
                                                                     label={cam.area.nome_area}
                                                                     size="small"
-                                                                    sx={{ bgcolor: 'rgba(0,0,0,0.4)', color: cores.textoForte, fontWeight: 600, fontSize: '0.75rem' }}
+                                                                    sx={{ bgcolor: preto(0.4), color: cores.textoForte, fontWeight: 600, fontSize: '0.75rem' }}
                                                                 />
                                                             )}
                                                         </Stack>

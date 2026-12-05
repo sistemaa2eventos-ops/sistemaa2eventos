@@ -20,6 +20,7 @@ import { carregarIaConfig, definirIaConfig, useIaConfig, useIaStatus, statusDaCa
 import { MODOS_IA, modoIaDe, camposDoModoIa } from '../../components/cameras/opcoesCamera';
 import ServidoresIaPainel from '../../components/cameras/ServidoresIaPainel';
 import { cores, tom } from '../../styles/tokens';
+import { branco, neon, preto } from '../../utils/corLegada';
 
 // Mesma tabela do motor (backend/microservice-face-python/src/main.py → PERFIS e COMUNS)
 const PERFIS_IA = {
@@ -519,7 +520,7 @@ const ConfigIAFacial = ({ embutido = false }) => {
                             variant="outlined"
                             startIcon={<PlayIcon />}
                             onClick={abrirModalVerificarELigar}
-                            sx={{ fontWeight: 700, whiteSpace: 'nowrap', borderColor: 'rgba(255,255,255,0.4)' }}
+                            sx={{ fontWeight: 700, whiteSpace: 'nowrap', borderColor: branco(0.4) }}
                         >
                             Verificar compatibilidade e ligar IA neste PC
                         </Button>
@@ -566,7 +567,7 @@ const ConfigIAFacial = ({ embutido = false }) => {
                                     onClick={() => escolherPerfil(p)}
                                     sx={{
                                         p: 2.5, cursor: 'pointer', height: '100%',
-                                        border: cfg.perfil === p ? '2px solid #00D4FF' : '1px solid rgba(255,255,255,0.08)'
+                                        border: cfg.perfil === p ? `2px solid ${neon('#00D4FF')}` : `1px solid ${branco(0.08)}`
                                     }}
                                 >
                                     <Stack direction="row" justifyContent="space-between" alignItems="center">
@@ -861,7 +862,7 @@ const ConfigIAFacial = ({ embutido = false }) => {
                                                     p: 1.5,
                                                     borderRadius: 1.5,
                                                     height: '100%',
-                                                    bgcolor: 'rgba(255,255,255,0.03)',
+                                                    bgcolor: branco(0.03),
                                                     border: `1px solid ${cor}33`
                                                 }}>
                                                     <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
@@ -912,7 +913,7 @@ const ConfigIAFacial = ({ embutido = false }) => {
                                 <Grid container spacing={1}>
                                     {diagnostico.recomendacao.itens.map((item, idx) => (
                                         <Grid item xs={12} sm={6} key={idx}>
-                                            <Box sx={{ p: 1, borderRadius: 1, bgcolor: 'rgba(0,0,0,0.25)' }}>
+                                            <Box sx={{ p: 1, borderRadius: 1, bgcolor: preto(0.25) }}>
                                                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                                                     {item.rotulo}
                                                 </Typography>

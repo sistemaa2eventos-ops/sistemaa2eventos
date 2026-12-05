@@ -13,6 +13,7 @@ import { carregarConfigEtiqueta, montarHtmlEtiqueta, imprimirHtml, comFotoAssina
 import { elementosHtml, unidadePx, ESCALA_EDITOR } from '../../services/etiquetaRender';
 import api from '../../services/api';
 import { cores } from '../../styles/tokens';
+import { branco, preto } from '../../utils/corLegada';
 
 const ESCALA_PREVIEW = 2.8; // Fator de escala para preview na tela (mm -> px)
 
@@ -122,23 +123,23 @@ export const PreviewEtiquetaDialog = ({
                     bgcolor: cores.superficie,
                     border: '1px solid rgba(0, 212, 255, 0.25)',
                     borderRadius: 1.5,
-                    boxShadow: '0 12px 40px rgba(0,0,0,0.8)'
+                    boxShadow: `0 12px 40px ${preto(0.8)}`
                 }
             }}
         >
-            <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+            <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1, borderBottom: `1px solid ${branco(0.08)}` }}>
                 <Stack direction="row" spacing={1.5} alignItems="center">
                     <StyleIcon sx={{ color: cores.primaria }} />
                     <Box>
                         <Typography variant="h6" fontWeight={700} color={cores.textoForte} lineHeight={1.2}>
                             Pré-visualização da impressão
                         </Typography>
-                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)' }}>
+                        <Typography variant="caption" sx={{ color: branco(0.6) }}>
                             Dimensão: {papel.width}mm × {papel.height}mm {papel.width <= 60 && papel.height <= 90 ? '(Cartão PVC / Crachá)' : '(Etiqueta / Bobina)'}
                         </Typography>
                     </Box>
                 </Stack>
-                <IconButton size="small" onClick={onClose} disabled={printing} sx={{ color: 'rgba(255,255,255,0.6)' }}>
+                <IconButton size="small" onClick={onClose} disabled={printing} sx={{ color: branco(0.6) }}>
                     <CloseIcon />
                 </IconButton>
             </DialogTitle>
@@ -147,7 +148,7 @@ export const PreviewEtiquetaDialog = ({
                 {loading ? (
                     <Box sx={{ my: 'auto', textAlign: 'center' }}>
                         <CircularProgress size={36} sx={{ color: cores.primaria, mb: 2 }} />
-                        <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)' }}>
+                        <Typography variant="body2" sx={{ color: branco(0.7) }}>
                             Gerando pré-visualização da credencial...
                         </Typography>
                     </Box>
@@ -156,7 +157,7 @@ export const PreviewEtiquetaDialog = ({
                         <Typography variant="body1" color="error" fontWeight={600} gutterBottom>
                             {erro}
                         </Typography>
-                        <Button variant="outlined" size="small" onClick={onClose} sx={{ mt: 1, color: cores.textoForte, borderColor: 'rgba(255,255,255,0.3)' }}>
+                        <Button variant="outlined" size="small" onClick={onClose} sx={{ mt: 1, color: cores.textoForte, borderColor: branco(0.3) }}>
                             Fechar
                         </Button>
                     </Box>
@@ -184,12 +185,12 @@ export const PreviewEtiquetaDialog = ({
                 )}
             </DialogContent>
 
-            <DialogActions sx={{ p: 2.5, borderTop: '1px solid rgba(255,255,255,0.08)', gap: 1.5 }}>
+            <DialogActions sx={{ p: 2.5, borderTop: `1px solid ${branco(0.08)}`, gap: 1.5 }}>
                 <Button
                     variant="outlined"
                     onClick={onClose}
                     disabled={printing}
-                    sx={{ color: 'rgba(255,255,255,0.7)', borderColor: 'rgba(255,255,255,0.2)', textTransform: 'none' }}
+                    sx={{ color: branco(0.7), borderColor: branco(0.2), textTransform: 'none' }}
                 >
                     Fechar sem imprimir
                 </Button>

@@ -25,6 +25,7 @@ import GlassCard from '../components/common/GlassCard';
 import PageHeader from '../components/common/PageHeader';
 import { styled } from '@mui/material/styles';
 import { cores, tom } from '../styles/tokens';
+import { branco, neon } from '../utils/corLegada';
 
 const StyledDataGrid = styled(DataGrid)(() => ({
     border: 'none',
@@ -35,7 +36,7 @@ const StyledDataGrid = styled(DataGrid)(() => ({
         fontWeight: 700,
     },
     '& .MuiDataGrid-row': {
-        borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+        borderBottom: `1px solid ${branco(0.05)}`,
         '&:hover': {
             background: tom(cores.primaria, 0.03),
         },
@@ -108,7 +109,7 @@ const AuditLogs = ({ embutido = false }) => {
                     label={params.value}
                     size="small"
                     variant="outlined"
-                    sx={{ border: '1px solid rgba(255,255,255,0.1)', fontWeight: 700, fontSize: '0.75rem' }}
+                    sx={{ border: `1px solid ${branco(0.1)}`, fontWeight: 700, fontSize: '0.75rem' }}
                 />
             )
         },
@@ -146,7 +147,7 @@ const AuditLogs = ({ embutido = false }) => {
     if (!eventoId) {
         return (
             <Box p={4} textAlign="center">
-                <SecurityIcon sx={{ fontSize: 80, color: 'rgba(255,255,255,0.1)', mb: 2 }} />
+                <SecurityIcon sx={{ fontSize: 80, color: branco(0.1), mb: 2 }} />
                 <Typography variant="h5" color="textSecondary">Selecione um console A2 Eventos / NZT para acessar a auditoria.</Typography>
             </Box>
         );
@@ -163,7 +164,7 @@ const AuditLogs = ({ embutido = false }) => {
                     sx={{ mb: 0 }}
                 />
                 <Chip
-                    icon={<SecurityIcon sx={{ color: '#00FF88 !important' }} />}
+                    icon={<SecurityIcon sx={{ color: `${neon('#00FF88')} !important` }} />}
                     label="Ambiente monitorado"
                     sx={{
                         background: 'rgba(0, 255, 136, 0.1)',
@@ -225,7 +226,7 @@ const AuditLogs = ({ embutido = false }) => {
                             sx={{
                                 width: 40,
                                 height: 40,
-                                background: 'linear-gradient(135deg, #00D4FF 0%, #00FF88 100%)',
+                                background: `linear-gradient(135deg, ${neon('#00D4FF')} 0%, ${neon('#00FF88')} 100%)`,
                                 color: '#000000',
                                 boxShadow: '0 0 15px rgba(0, 212, 255, 0.3)',
                                 '&:hover': { transform: 'scale(1.05)' }

@@ -17,6 +17,7 @@ import api from '../../services/api';
 import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 import SeletorArquiteturaIa from './SeletorArquiteturaIa';
 import { cores } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 const gb = (bytes) => (bytes == null ? '—' : `${(bytes / 1024 ** 3).toFixed(bytes > 10 * 1024 ** 3 ? 0 : 1)} GB`);
 
@@ -144,7 +145,7 @@ const CamerasEventoBarra = ({ podeEditar = true }) => {
                         textTransform: 'none',
                         fontWeight: 700,
                         height: 38,
-                        borderColor: 'rgba(255,255,255,0.18)'
+                        borderColor: branco(0.18)
                     }}
                 >
                     {mostrarArquitetura ? 'Ocultar Modos de IA' : 'Configurar 3 Modos de Operação'}

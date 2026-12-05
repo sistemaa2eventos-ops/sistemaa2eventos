@@ -8,6 +8,7 @@ import { useSnackbar } from 'notistack';
 import api from '../../services/api';
 import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 import { botaoSecundario, cores } from '../../styles/tokens';
+import { branco, preto } from '../../utils/corLegada';
 
 const OPCOES = [
     { valor: 'local', titulo: 'Só este PC', texto: 'A Central abre apenas no próprio PC do evento. Mais seguro.' },
@@ -114,7 +115,7 @@ const CentralAcesso = ({ agente, onClose }) => {
                                 <Tooltip title="Copiar"><IconButton size="small" onClick={() => copiar(e)}><CopyIcon sx={{ fontSize: 16 }} /></IconButton></Tooltip>
                             </Box>
                         ))}
-                        <Box sx={{ mt: 2, pt: 1.5, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+                        <Box sx={{ mt: 2, pt: 1.5, borderTop: `1px solid ${branco(0.08)}` }}>
                             <Typography variant="body2" sx={{ fontWeight: 700 }}>Chave de acesso</Typography>
                             <Typography variant="caption" sx={{ color: cores.textoSecundario, display: 'block', mb: 1 }}>
                                 Fora do próprio PC, a Central pede esta chave (no PC do evento, o abrir-central.bat entra sozinho).
@@ -123,7 +124,7 @@ const CentralAcesso = ({ agente, onClose }) => {
                             {agente?.central_chave_pelo_painel ? (
                                 <>
                                     {chave && (
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, p: 1, mb: 1, borderRadius: 1, bgcolor: 'rgba(0,0,0,0.35)' }}>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, p: 1, mb: 1, borderRadius: 1, bgcolor: preto(0.35) }}>
                                             <Typography variant="body2" sx={{ fontFamily: 'monospace', wordBreak: 'break-all', flex: 1 }}>{chave}</Typography>
                                             <Tooltip title="Copiar chave"><IconButton size="small" onClick={() => copiar(chave)} aria-label="Copiar chave"><CopyIcon sx={{ fontSize: 16 }} /></IconButton></Tooltip>
                                         </Box>

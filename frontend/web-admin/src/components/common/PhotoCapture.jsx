@@ -33,6 +33,7 @@ import { FaceValidator } from '../../utils/FaceValidator';
 import FaceCropper from './FaceCropper';
 import { keyframes } from '@mui/material/styles';
 import { cores, direcao, tom } from '../../styles/tokens';
+import { branco, preto } from '../../utils/corLegada';
 
 // Visual NZT (guia): moldura lisa nas cores do tema, sem cantos de mira nem sombra pesada
 const NZT = direcao.nzt;
@@ -77,7 +78,7 @@ const FaceMask = ({ active }) => (
             position: 'absolute',
             inset: 0,
             display: NZT && !active ? 'none' : 'block',
-            background: NZT ? 'rgba(0, 0, 0, 0.35)' : 'rgba(5, 11, 24, 0.55)',
+            background: NZT ? preto(0.35) : 'rgba(5, 11, 24, 0.55)',
             WebkitMaskImage: 'radial-gradient(ellipse 62% 72% at 50% 46%, transparent 98%, black 100%)',
             maskImage:        'radial-gradient(ellipse 62% 72% at 50% 46%, transparent 98%, black 100%)',
         }} />
@@ -95,7 +96,7 @@ const FaceMask = ({ active }) => (
                 ? `2px ${active ? 'solid' : 'dashed'} ${active ? '#FFFFFF' : cores.bordaCampo}`
                 : active
                     ? '2px solid rgba(0, 212, 255, 0.9)'
-                    : '2px solid rgba(255,255,255,0.25)',
+                    : `2px solid ${branco(0.25)}`,
             boxShadow: active && !NZT ? '0 0 12px rgba(0,212,255,0.4)' : 'none',
             transition: 'border-color 0.3s, box-shadow 0.3s',
             animation: active && !NZT ? `${pulse} 2s ease-in-out infinite` : 'none',
@@ -143,7 +144,7 @@ const ChecklistItem = ({ label, passed }) => (
     <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 1.5 }}>
         {passed
             ? <CheckIcon sx={{ color: cores.sucesso, fontSize: 18, flexShrink: 0 }} />
-            : <UncheckedIcon sx={{ color: 'rgba(255,255,255,0.2)', fontSize: 18, flexShrink: 0 }} />
+            : <UncheckedIcon sx={{ color: branco(0.2), fontSize: 18, flexShrink: 0 }} />
         }
         <Typography variant="body2" sx={{
             color: passed ? 'text.primary' : 'text.disabled',
@@ -171,7 +172,7 @@ const VerificationDialog = ({ image, result, onSave, onRetry }) => (
             fontSize: '1rem',
             color: 'text.primary',
             pb: 1,
-            borderBottom: '1px solid rgba(255,255,255,0.06)',
+            borderBottom: `1px solid ${branco(0.06)}`,
         }}>
             Verificação de qualidade biométrica
         </DialogTitle>
@@ -226,8 +227,8 @@ const VerificationDialog = ({ image, result, onSave, onRetry }) => (
 
                     <Box sx={{
                         mt: 2, p: 1.5,
-                        bgcolor: 'rgba(255,255,255,0.03)',
-                        border: '1px solid rgba(255,255,255,0.07)',
+                        bgcolor: branco(0.03),
+                        border: `1px solid ${branco(0.07)}`,
                         borderRadius: 1.5,
                     }}>
                         <Typography variant="caption" sx={{ color: 'text.disabled', lineHeight: 1.5 }}>
@@ -243,7 +244,7 @@ const VerificationDialog = ({ image, result, onSave, onRetry }) => (
                 startIcon={<RetryIcon />}
                 variant="outlined"
                 onClick={onRetry}
-                sx={{ borderColor: 'rgba(255,255,255,0.15)', color: 'text.secondary' }}
+                sx={{ borderColor: branco(0.15), color: 'text.secondary' }}
             >
                 Repetir
             </Button>

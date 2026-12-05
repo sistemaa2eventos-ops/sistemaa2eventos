@@ -4,6 +4,7 @@ import { Notifications as BellIcon, NotificationsNone as BellEmptyIcon } from '@
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import { cores, tom } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 const COR = { critical: cores.erro, warning: cores.alerta, info: cores.primaria };
 const INTERVALO_MS = 60000;
@@ -93,19 +94,19 @@ const NotificationBell = ({ color = cores.primaria }) => {
                     <Typography sx={{ color: cores.textoForte, fontWeight: 700 }}>Notificações</Typography>
                     {naoLidas > 0 && <Button size="small" onClick={marcarTodas}>Marcar todas como lidas</Button>}
                 </Stack>
-                <Divider sx={{ borderColor: 'rgba(255,255,255,0.08)' }} />
+                <Divider sx={{ borderColor: branco(0.08) }} />
                 {itens.length === 0 ? (
-                    <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.5)', p: 3, textAlign: 'center' }}>
+                    <Typography variant="body2" sx={{ color: branco(0.5), p: 3, textAlign: 'center' }}>
                         Nenhuma notificação.
                     </Typography>
                 ) : itens.map((n) => (
                     <Box key={n.id} onClick={() => abrirItem(n)} sx={{
                         px: 2, py: 1.2, cursor: 'pointer', borderLeft: `3px solid ${COR[n.severidade] || COR.info}`,
-                        bgcolor: n.lida_em ? 'transparent' : tom(cores.primaria, 0.05), '&:hover': { bgcolor: 'rgba(255,255,255,0.05)' }
+                        bgcolor: n.lida_em ? 'transparent' : tom(cores.primaria, 0.05), '&:hover': { bgcolor: branco(0.05) }
                     }}>
                         <Typography variant="body2" sx={{ color: cores.textoForte, fontWeight: n.lida_em ? 500 : 800 }}>{n.titulo}</Typography>
-                        {n.mensagem && <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', display: 'block' }}>{n.mensagem}</Typography>}
-                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.35)' }}>{new Date(n.created_at).toLocaleString('pt-BR')}</Typography>
+                        {n.mensagem && <Typography variant="caption" sx={{ color: branco(0.6), display: 'block' }}>{n.mensagem}</Typography>}
+                        <Typography variant="caption" sx={{ color: branco(0.35) }}>{new Date(n.created_at).toLocaleString('pt-BR')}</Typography>
                     </Box>
                 ))}
             </Popover>

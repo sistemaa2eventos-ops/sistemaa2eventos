@@ -6,6 +6,7 @@ import {
 import { MoreVert as MoreIcon, EditOutlined as EditIcon, Undo as UndoIcon, AssignmentReturn as DevolverIcon, ReportProblemOutlined as PerdidaIcon } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import api from '../../services/api';
+import { branco } from '../../utils/corLegada';
 
 /**
  * Ações de correção da pulseira direto na tela de check-in (o operador corrige ali; o relatório só comprova).
@@ -75,7 +76,7 @@ const AcoesPulseiraCheckin = ({ pessoa, onAtualizado }) => {
                     aria-label={`Ações da pulseira de ${pessoa.nome}`}
                     onClick={(e) => { e.stopPropagation(); setMenuEl(e.currentTarget); }}
                     disabled={ocupado}
-                    sx={{ color: 'rgba(255,255,255,0.7)' }}
+                    sx={{ color: branco(0.7) }}
                 >
                     <MoreIcon fontSize="small" />
                 </IconButton>

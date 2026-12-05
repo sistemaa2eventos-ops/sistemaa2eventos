@@ -10,6 +10,7 @@ import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 
 import { comoRotulo } from '../../utils/formatadores';
 import { cores } from '../../styles/tokens';
+import { branco, preto } from '../../utils/corLegada';
 // embutido: aba de "Auditoria e logs" (sem cabeçalho e margem próprios)
 const ConfigLogs = ({ embutido = false }) => {
     const confirmar = useConfirmacao();
@@ -194,7 +195,7 @@ const ConfigLogs = ({ embutido = false }) => {
                             <Button 
                                 startIcon={<DownloadIcon />} 
                                 variant="outlined" 
-                                sx={{ color: cores.textoForte, borderColor: 'rgba(255,255,255,0.2)' }} 
+                                sx={{ color: cores.textoForte, borderColor: branco(0.2) }} 
                                 size="small"
                                 onClick={handleExportCSV}
                             >
@@ -202,7 +203,7 @@ const ConfigLogs = ({ embutido = false }) => {
                             </Button>
                         </Box>
 
-                        <List sx={{ bgcolor: 'rgba(0,0,0,0.2)', borderRadius: 1.5, maxHeight: '60dvh', overflowY: 'auto' }}>
+                        <List sx={{ bgcolor: preto(0.2), borderRadius: 1.5, maxHeight: '60dvh', overflowY: 'auto' }}>
                             {sysLogs.length === 0 && (
                                 <ListItem>
                                     <ListItemText primary="Nenhum registro encontrado." primaryTypographyProps={{ color: 'text.secondary', textAlign: 'center' }} />
@@ -215,7 +216,7 @@ const ConfigLogs = ({ embutido = false }) => {
                                 const timeStr = isObj && logLine.timestamp ? new Date(logLine.timestamp).toLocaleString() : 'Sem data';
 
                                 return (
-                                    <ListItem key={idx} sx={{ borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', gap: 2 }}>
+                                    <ListItem key={idx} sx={{ borderBottom: `1px solid ${branco(0.05)}`, display: 'flex', gap: 2 }}>
                                         <Box>
                                             {level === 'error' ? <BugIcon color="error" /> :
                                                 (level === 'warn' || level === 'warning') ? <WarningIcon color="warning" /> :

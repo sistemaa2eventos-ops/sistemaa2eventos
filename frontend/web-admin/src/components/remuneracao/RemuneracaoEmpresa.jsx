@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, Typography, TextField, MenuItem, Stack, IconButton, Button, Autocomplete, Grid } from '@mui/material';
 import { Add as AddIcon, Delete as DeleteIcon, Tune as RegrasIcon } from '@mui/icons-material';
 import { acaoTabelaPerigo, cores } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 // Mesma normalização do backend (documentoRequisitos.service.js → normalizarFuncao)
 const normalizarFuncao = (f) => String(f || '').trim().replace(/\s+/g, ' ').toUpperCase();
@@ -49,7 +50,7 @@ const RemuneracaoEmpresa = ({ formData, setFormData, regras, disponivel, empresa
     const regraPadrao = regras.find(r => r.id === formData.regra_remuneracao_id);
 
     return (
-        <Box sx={{ p: 2, borderRadius: 1.5, border: `1px solid ${cores.borda}`, bgcolor: 'rgba(255,255,255,0.02)' }}>
+        <Box sx={{ p: 2, borderRadius: 1.5, border: `1px solid ${cores.borda}`, bgcolor: branco(0.02) }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1, mb: 1.5, flexWrap: 'wrap' }}>
                 <Box>
                     <Typography variant="subtitle2" sx={{ color: cores.primaria, fontWeight: 700 }}>Remuneração (diárias e horas extras)</Typography>

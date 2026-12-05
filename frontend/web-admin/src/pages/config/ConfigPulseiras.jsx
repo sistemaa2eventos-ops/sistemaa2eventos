@@ -34,6 +34,7 @@ import NeonButton from '../../components/common/NeonButton';
 import DataTable from '../../components/common/DataTable';
 
 import { botaoSecundario, cores, tom } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 const MenuProps = {
     PaperProps: {
         sx: {
@@ -77,7 +78,7 @@ const ConfigPulseiras = ({ embedded = false }) => {
             label: 'COR',
             minWidth: 80,
             format: (val) => (
-                <CircleIcon sx={{ color: val, border: '1px solid rgba(255,255,255,0.2)', borderRadius: '50%' }} />
+                <CircleIcon sx={{ color: val, border: `1px solid ${branco(0.2)}`, borderRadius: '50%' }} />
             )
         },
         {
@@ -105,7 +106,7 @@ const ConfigPulseiras = ({ embedded = false }) => {
                         label={map[val] || 'QR CODE'}
                         size="small"
                         variant="outlined"
-                        sx={{ borderColor: 'rgba(255,255,255,0.2)', color: 'text.secondary', fontSize: '0.75rem' }}
+                        sx={{ borderColor: branco(0.2), color: 'text.secondary', fontSize: '0.75rem' }}
                     />
                 );
             }
@@ -137,7 +138,7 @@ const ConfigPulseiras = ({ embedded = false }) => {
                             }}
                         />
                         {(row.data_especifica || (row.hora_inicio && row.hora_fim)) && (
-                            <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '0.75rem' }}>
+                            <Typography variant="caption" sx={{ color: branco(0.6), fontSize: '0.75rem' }}>
                                 {row.data_especifica && `📅 ${row.data_especifica} `}
                                 {row.hora_inicio && row.hora_fim && `⏰ ${row.hora_inicio.slice(0, 5)} - ${row.hora_fim.slice(0, 5)}`}
                             </Typography>

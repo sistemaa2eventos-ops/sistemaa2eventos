@@ -23,15 +23,16 @@ import {
   Typography
 } from '@mui/material';
 import { cores, direcao, tom } from '../../styles/tokens';
+import { branco, neon, preto } from '../../utils/corLegada';
 
 // Visual NZT (guia): cabeçalho e linhas nas cores do tema (claro ou escuro). No visual atual, os valores de sempre.
 const NZT = direcao.nzt;
 const FUNDO_CABECALHO = NZT ? cores.afundado : '#0A1628';
 const TEXTO_CABECALHO = NZT ? cores.textoSecundario : '#94A3B8';
-const LINHA = NZT ? cores.divisoria : 'rgba(255, 255, 255, 0.05)';
-const CAIXA = NZT ? cores.bordaCampo : 'rgba(255,255,255,0.3)';
+const LINHA = NZT ? cores.divisoria : branco(0.05);
+const CAIXA = NZT ? cores.bordaCampo : branco(0.3);
 const FUNDO_ACOES = NZT ? cores.superficie : '#0A1628';
-const SOMBRA_ACOES = NZT ? `-1px 0 0 ${cores.divisoria}` : '-4px 0 8px rgba(0,0,0,0.3)';
+const SOMBRA_ACOES = NZT ? `-1px 0 0 ${cores.divisoria}` : `-4px 0 8px ${preto(0.3)}`;
 
 const DataTable = ({
   columns,
@@ -136,7 +137,7 @@ const DataTable = ({
       <Box sx={{ width: '100%', ...sx }}>
         <Stack spacing={1.5} sx={{ mb: 1.5 }}>
           {paginatedData.length === 0 ? (
-            <Paper sx={{ p: 3, textAlign: 'center', bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
+            <Paper sx={{ p: 3, textAlign: 'center', bgcolor: branco(0.02), border: `1px solid ${branco(0.05)}` }}>
               <Box sx={{ display: 'grid', justifyItems: 'center', gap: 1 }}>
                 <EstadoVazioIcone />
                 <Typography variant="body1" sx={{ fontWeight: 600 }}>Nenhum registro encontrado</Typography>
@@ -149,8 +150,8 @@ const DataTable = ({
                 key={row.id || index}
                 variant="outlined"
                 sx={{
-                  bgcolor: isSelected(row.id) ? tom(cores.primaria, 0.05) : 'rgba(255,255,255,0.02)',
-                  borderColor: isSelected(row.id) ? cores.primaria : 'rgba(255,255,255,0.1)',
+                  bgcolor: isSelected(row.id) ? tom(cores.primaria, 0.05) : branco(0.02),
+                  borderColor: isSelected(row.id) ? cores.primaria : branco(0.1),
                   borderRadius: 1.5
                 }}
                 onDoubleClick={onRowDoubleClick ? () => onRowDoubleClick(row) : undefined}
@@ -165,7 +166,7 @@ const DataTable = ({
                         gap: 1.25,
                         pb: bodyCols.length > 0 ? 1.25 : 0,
                         mb: bodyCols.length > 0 ? 1.25 : 0,
-                        borderBottom: bodyCols.length > 0 ? '1px solid rgba(255,255,255,0.08)' : 'none'
+                        borderBottom: bodyCols.length > 0 ? `1px solid ${branco(0.08)}` : 'none'
                       }}
                     >
                       {checkboxSelection && (
@@ -173,7 +174,7 @@ const DataTable = ({
                           size="small"
                           checked={isSelected(row.id)}
                           onChange={(event) => handleSelectOne(event, row.id)}
-                          sx={{ p: 0.5, color: 'rgba(255,255,255,0.3)', '&.Mui-checked': { color: cores.primaria } }}
+                          sx={{ p: 0.5, color: branco(0.3), '&.Mui-checked': { color: cores.primaria } }}
                         />
                       )}
                       {photoCol && (
@@ -210,7 +211,7 @@ const DataTable = ({
                             alignItems: 'center',
                             columnGap: 1.5,
                             rowGap: 0.5,
-                            borderBottom: colIndex !== bodyCols.length - 1 ? '1px dashed rgba(255,255,255,0.05)' : 'none',
+                            borderBottom: colIndex !== bodyCols.length - 1 ? `1px dashed ${branco(0.05)}` : 'none',
                             pb: colIndex !== bodyCols.length - 1 ? 0.85 : 0
                           }}
                         >
@@ -233,7 +234,7 @@ const DataTable = ({
                       sx={{
                         mt: 1.25,
                         pt: 1,
-                        borderTop: '1px solid rgba(255,255,255,0.08)',
+                        borderTop: `1px solid ${branco(0.08)}`,
                         display: 'flex',
                         justifyContent: 'center',
                         alignItems: 'center',
@@ -283,7 +284,7 @@ const DataTable = ({
           borderRadius: 1.5,
           '&::-webkit-scrollbar': { height: 8, width: 8 },
           '&::-webkit-scrollbar-thumb': { bgcolor: tom(cores.primaria, 0.25), borderRadius: 1.5 },
-          '&::-webkit-scrollbar-track': { bgcolor: 'rgba(0, 0, 0, 0.2)' }
+          '&::-webkit-scrollbar-track': { bgcolor: preto(0.2) }
         }} 
         component="div" 
         role="table" 
@@ -374,7 +375,7 @@ const DataTable = ({
                           checked={isItemSelected}
                           onChange={(event) => handleSelectOne(event, row.id)}
                           inputProps={{ 'aria-label': `Selecionar linha ${index + 1}` }}
-                          sx={{ color: CAIXA, '&.Mui-checked': { color: cores.primaria }, '&:focus-visible': { outline: '2px solid #00D4FF', outlineOffset: 2 } }}
+                          sx={{ color: CAIXA, '&.Mui-checked': { color: cores.primaria }, '&:focus-visible': { outline: `2px solid ${neon('#00D4FF')}`, outlineOffset: 2 } }}
                         />
                       </TableCell>
                     )}

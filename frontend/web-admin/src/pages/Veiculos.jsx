@@ -55,6 +55,7 @@ import { ptBR } from 'date-fns/locale';
 import { botaoSecundario, acaoTabela, acaoTabelaPerigo, cores, direcao, tom } from '../styles/tokens';
 import VeiculosNzt from '../components/veiculos/nzt/VeiculosNzt';
 import { comoRotulo } from '../utils/formatadores';
+import { branco, neon, preto } from '../utils/corLegada';
 const Veiculos = () => {
     const { enqueueSnackbar } = useSnackbar();
     const [searchParams] = useSearchParams();
@@ -250,7 +251,7 @@ const Veiculos = () => {
                         </IconButton>
                     </Tooltip>
 
-                    <Divider orientation="vertical" flexItem sx={{ mx: 0.5, borderColor: 'rgba(255,255,255,0.05)' }} />
+                    <Divider orientation="vertical" flexItem sx={{ mx: 0.5, borderColor: branco(0.05) }} />
 
                     <IconButton
                         size="small"
@@ -829,7 +830,7 @@ const Veiculos = () => {
                         }}
                     >
                         {/* Header do Card com Status e Botão Fechar */}
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5, pb: 1.5, borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5, pb: 1.5, borderBottom: `1px solid ${branco(0.08)}` }}>
                             <Stack direction="row" spacing={1.5} alignItems="center">
                                 {resultadoConsulta.autorizado ? (
                                     <StatusBadge status="autorizado" label="Acesso veicular autorizado" />
@@ -869,7 +870,7 @@ const Veiculos = () => {
                                         {resultadoConsulta.veiculo.motivo_bloqueio || resultadoConsulta.justificativa || 'Veículo com restrição cadastrada.'}
                                     </Typography>
                                     {resultadoConsulta.veiculo.bloqueado_em && (
-                                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', display: 'block', mt: 0.3 }}>
+                                        <Typography variant="caption" sx={{ color: branco(0.6), display: 'block', mt: 0.3 }}>
                                             Registrado em: {new Date(resultadoConsulta.veiculo.bloqueado_em).toLocaleString('pt-BR')} {resultadoConsulta.veiculo.bloqueado_por ? `• por ${resultadoConsulta.veiculo.bloqueado_por}` : ''}
                                         </Typography>
                                     )}
@@ -891,7 +892,7 @@ const Veiculos = () => {
                                                 width: { xs: 85, sm: 95 },
                                                 height: { xs: 85, sm: 95 },
                                                 borderRadius: '12px',
-                                                border: resultadoConsulta.autorizado ? '2px solid #00FF88' : '2px solid #FF3366',
+                                                border: resultadoConsulta.autorizado ? `2px solid ${neon('#00FF88')}` : `2px solid ${neon('#FF3366')}`,
                                                 boxShadow: resultadoConsulta.autorizado ? '0 0 15px rgba(0,230,118,0.25)' : '0 0 15px rgba(255,51,102,0.25)',
                                                 bgcolor: tom(cores.primaria, 0.1)
                                             }}
@@ -914,7 +915,7 @@ const Veiculos = () => {
                                             <Typography variant="subtitle1" sx={{ fontWeight: 700, color: cores.textoForte, lineHeight: 1.2 }}>
                                                 {resultadoConsulta.veiculo.pessoas.nome_completo || resultadoConsulta.veiculo.pessoas.nome}
                                             </Typography>
-                                            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)', mt: 0.4 }}>
+                                            <Typography variant="body2" sx={{ color: branco(0.7), mt: 0.4 }}>
                                                 CPF: <b style={{ color: cores.textoForte }}>{resultadoConsulta.veiculo.pessoas.cpf || 'Não informado'}</b>
                                             </Typography>
                                             <Typography variant="caption" sx={{ color: tom(cores.primaria, 0.85), display: 'block', mt: 0.2 }}>
@@ -952,7 +953,7 @@ const Veiculos = () => {
                                     <Box sx={{
                                         display: 'inline-flex',
                                         flexDirection: 'column',
-                                        border: '2px solid #00D4FF',
+                                        border: `2px solid ${neon('#00D4FF')}`,
                                         borderRadius: '8px',
                                         overflow: 'hidden',
                                         background: cores.textoForte,
@@ -1002,7 +1003,7 @@ const Veiculos = () => {
                                                 height: 32,
                                                 minHeight: 32,
                                                 borderRadius: '8px',
-                                                background: resultadoConsulta.autorizado ? 'linear-gradient(45deg, #00FF88, #00FF88)' : cores.superficieElevada,
+                                                background: resultadoConsulta.autorizado ? `linear-gradient(45deg, ${neon('#00FF88')}, ${neon('#00FF88')})` : cores.superficieElevada,
                                                 color: '#000000',
                                                 fontWeight: 700,
                                                 fontSize: '0.75rem',
@@ -1024,7 +1025,7 @@ const Veiculos = () => {
                                                 height: 32,
                                                 minHeight: 32,
                                                 borderRadius: '8px',
-                                                background: 'linear-gradient(45deg, #00D4FF, #00D4FF)',
+                                                background: `linear-gradient(45deg, ${neon('#00D4FF')}, ${neon('#00D4FF')})`,
                                                 color: '#000000',
                                                 fontWeight: 700,
                                                 fontSize: '0.75rem',
@@ -1173,7 +1174,7 @@ const Veiculos = () => {
                                         height: 38,
                                         minHeight: 38,
                                         borderRadius: '8px',
-                                        background: 'linear-gradient(45deg, #00D4FF, #00D4FF)',
+                                        background: `linear-gradient(45deg, ${neon('#00D4FF')}, ${neon('#00D4FF')})`,
                                         color: '#000000',
                                         fontWeight: 700,
                                         whiteSpace: 'nowrap'
@@ -1223,7 +1224,7 @@ const Veiculos = () => {
                     }}
                     sx={{
                         '& .MuiTableHead-root': { background: tom(cores.primaria, 0.05) },
-                        borderTop: '1px solid rgba(255,255,255,0.05)'
+                        borderTop: `1px solid ${branco(0.05)}`
                     }}
                 />
             </GlassCard>
@@ -1244,7 +1245,7 @@ const Veiculos = () => {
                     }
                 }}
             >
-                <DialogTitle sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700, borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                <DialogTitle sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700, borderBottom: `1px solid ${branco(0.1)}` }}>
                     {selectedVeiculo ? 'Modificar veículo' : 'Cadastrar veículo'}
                 </DialogTitle>
                 <DialogContent sx={{ overflowY: 'auto' }}>
@@ -1332,7 +1333,7 @@ const Veiculos = () => {
 
                     </Box>
                 </DialogContent>
-                <DialogActions sx={{ p: 2.5, borderTop: '1px solid rgba(255,255,255,0.1)', gap: 1 }}>
+                <DialogActions sx={{ p: 2.5, borderTop: `1px solid ${branco(0.1)}`, gap: 1 }}>
                     <Button variant="outlined" onClick={handleCloseDialog} disabled={saving} sx={botaoSecundario}>Cancelar</Button>
                     <NeonButton onClick={handleSave} loading={saving}>{selectedVeiculo ? 'Salvar alterações' : 'Cadastrar veículo'}</NeonButton>
                 </DialogActions>
@@ -1454,7 +1455,7 @@ const Veiculos = () => {
                                                                 height: 32, 
                                                                 objectFit: 'cover', 
                                                                 borderRadius: '4px', 
-                                                                border: '1px solid #00D4FF', 
+                                                                border: `1px solid ${neon('#00D4FF')}`, 
                                                                 cursor: 'pointer',
                                                                 '&:hover': { transform: 'scale(1.1)', transition: 'transform 0.2s' }
                                                             }}
@@ -1534,7 +1535,7 @@ const Veiculos = () => {
                         helperText="Campo obrigatório para fins de auditoria e segurança."
                     />
                 </DialogContent>
-                <DialogActions sx={{ p: 2, borderTop: '1px solid rgba(255,255,255,0.1)', gap: 1 }}>
+                <DialogActions sx={{ p: 2, borderTop: `1px solid ${branco(0.1)}`, gap: 1 }}>
                     <Button variant="outlined" onClick={() => setOpenBloqueioDialog(false)} disabled={saving} sx={botaoSecundario}>
                         Cancelar
                     </Button>
@@ -1545,7 +1546,7 @@ const Veiculos = () => {
                         sx={{
                             height: 38,
                             borderRadius: '8px',
-                            background: 'linear-gradient(45deg, #FF3366, #FF3366)',
+                            background: `linear-gradient(45deg, ${neon('#FF3366')}, ${neon('#FF3366')})`,
                             color: cores.textoForte,
                             fontWeight: 700,
                             '&:hover': { background: cores.erro }
@@ -1564,7 +1565,7 @@ const Veiculos = () => {
                 fullWidth
                 disableRestoreFocus
             >
-                <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${branco(0.1)}` }}>
                     <Stack direction="row" spacing={1} alignItems="center">
                         <CameraIcon sx={{ }} />
                         <Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
@@ -1579,7 +1580,7 @@ const Veiculos = () => {
                         width: '100%',
                         height: 220,
                         borderRadius: '8px',
-                        background: 'rgba(0,0,0,0.5)',
+                        background: preto(0.5),
                         border: '2px dashed rgba(0,212,255,0.3)',
                         display: 'flex',
                         flexDirection: 'column',
@@ -1595,7 +1596,7 @@ const Veiculos = () => {
                                     size="small"
                                     variant="contained"
                                     onClick={() => { setFotoCaptured(null); startCamera(); }}
-                                    sx={{ position: 'absolute', bottom: 10, right: 10, height: 30, fontSize: '0.75rem', background: 'rgba(0,0,0,0.7)', borderRadius: '8px' }}
+                                    sx={{ position: 'absolute', bottom: 10, right: 10, height: 30, fontSize: '0.75rem', background: preto(0.7), borderRadius: '8px' }}
                                 >
                                     Tirar outra foto
                                 </Button>
@@ -1635,7 +1636,7 @@ const Veiculos = () => {
                                         size="small"
                                         component="label"
                                         startIcon={<PhotoCameraIcon />}
-                                        sx={{ height: 36, borderRadius: '8px', background: 'linear-gradient(45deg, #00D4FF, #00D4FF)', color: '#000000', fontWeight: 700 }}
+                                        sx={{ height: 36, borderRadius: '8px', background: `linear-gradient(45deg, ${neon('#00D4FF')}, ${neon('#00D4FF')})`, color: '#000000', fontWeight: 700 }}
                                     >
                                         Câmera do celular
                                         <input type="file" accept="image/*" capture="environment" hidden onChange={handleFileUpload} />
@@ -1652,7 +1653,7 @@ const Veiculos = () => {
                                         variant="outlined"
                                         size="small"
                                         component="label"
-                                        sx={{ height: 36, borderRadius: '8px', borderColor: 'rgba(255,255,255,0.2)', color: 'text.secondary' }}
+                                        sx={{ height: 36, borderRadius: '8px', borderColor: branco(0.2), color: 'text.secondary' }}
                                     >
                                         Galeria
                                         <input type="file" accept="image/*" hidden onChange={handleFileUpload} />
@@ -1718,7 +1719,7 @@ const Veiculos = () => {
                         />
                     </Box>
                 </DialogContent>
-                <DialogActions sx={{ p: 2.5, borderTop: '1px solid rgba(255,255,255,0.1)', gap: 1 }}>
+                <DialogActions sx={{ p: 2.5, borderTop: `1px solid ${branco(0.1)}`, gap: 1 }}>
                     <Button variant="outlined" onClick={handleCloseFotoDialog} disabled={saving} sx={botaoSecundario}>
                         Cancelar
                     </Button>
@@ -1738,11 +1739,11 @@ const Veiculos = () => {
                 <Box sx={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                     <IconButton
                         onClick={() => setPreviewFotoUrl(null)}
-                        sx={{ position: 'absolute', top: 10, right: 10, background: 'rgba(0,0,0,0.7)', color: cores.textoForte }}
+                        sx={{ position: 'absolute', top: 10, right: 10, background: preto(0.7), color: cores.textoForte }}
                     >
                         <CancelIcon />
                     </IconButton>
-                    <Box component="img" src={previewFotoUrl} alt="Foto Ampliada" sx={{ maxWidth: '90vw', maxHeight: '85dvh', borderRadius: '8px', border: '2px solid #00D4FF' }} />
+                    <Box component="img" src={previewFotoUrl} alt="Foto Ampliada" sx={{ maxWidth: '90vw', maxHeight: '85dvh', borderRadius: '8px', border: `2px solid ${neon('#00D4FF')}` }} />
                 </Box>
             </Dialog>
         </Box>

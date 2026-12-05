@@ -32,6 +32,7 @@ import ServidorLeitores from '../../components/dispositivos/ServidorLeitores';
 import FerramentaRede from '../../components/dispositivos/FerramentaRede';
 
 import { botaoSecundario, cores, tom } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 // ── Paleta padronizada do sistema
 const CYAN = cores.primaria;
 const GREEN = cores.sucesso;
@@ -493,7 +494,7 @@ export default function DispositivosPage() {
                 )}
 
                 {device.config?.fluxo && (
-                  <Chip label={`Fluxo: ${({ toggle: 'entrada e saída', entrada: 'só entrada', saida: 'só saída' })[device.config.fluxo] || device.config.fluxo}`} size="small" variant="outlined" sx={{ fontSize: '0.75rem', borderColor: 'rgba(255,255,255,0.2)', color: cores.textoSuave }} />
+                  <Chip label={`Fluxo: ${({ toggle: 'entrada e saída', entrada: 'só entrada', saida: 'só saída' })[device.config.fluxo] || device.config.fluxo}`} size="small" variant="outlined" sx={{ fontSize: '0.75rem', borderColor: branco(0.2), color: cores.textoSuave }} />
                 )}
               </Box>
               {device.config?.esvaziado_em && (
@@ -517,7 +518,7 @@ export default function DispositivosPage() {
             </Box>
 
             {/* ── Métricas do equipamento */}
-            <Box sx={{ mt: 1.2, pt: 1, borderTop: '1px solid rgba(255,255,255,0.06)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.6 }}>
+            <Box sx={{ mt: 1.2, pt: 1, borderTop: `1px solid ${branco(0.06)}`, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.6 }}>
               <MetricaItem rotulo="Tempo de resposta"
                 valor={medindoCartao ? 'medindo...' : !m ? '–' : m.online ? (m.latencia_ms != null ? `${m.latencia_ms} ms` : 'respondeu') : 'não respondeu agora'}
                 cor={!m ? cores.textoSecundario : m.online ? GREEN : RED} />
@@ -783,7 +784,7 @@ export default function DispositivosPage() {
             <Grid container spacing={2}>
               {[1, 2, 3].map((i) => (
                 <Grid item xs={12} sm={6} lg={4} key={i}>
-                  <Box sx={{ height: 215, bgcolor: 'rgba(255,255,255,0.02)', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.05)' }} />
+                  <Box sx={{ height: 215, bgcolor: branco(0.02), borderRadius: 1.5, border: `1px solid ${branco(0.05)}` }} />
                 </Grid>
               ))}
             </Grid>
@@ -1095,7 +1096,7 @@ export default function DispositivosPage() {
             />
 
             {formData.tipo === 'terminal_facial' && (
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, pt: 1.5, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, pt: 1.5, borderTop: `1px solid ${branco(0.08)}` }}>
                 <Typography variant="subtitle2" sx={{ color: CYAN, fontWeight: 700 }}>
                   Reconhecimento facial
                 </Typography>
@@ -1224,7 +1225,7 @@ export default function DispositivosPage() {
                   sync: 'Sync', limpar_sincronizar: 'Limpar e sincronizar', fila: 'Reprocessar fila'
                 }[i.acao];
                 return (
-                  <Box key={i.chave} sx={{ display: 'flex', gap: 1.5, py: 1, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                  <Box key={i.chave} sx={{ display: 'flex', gap: 1.5, py: 1, borderBottom: `1px solid ${branco(0.06)}` }}>
                     <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: cor, mt: 0.75, flexShrink: 0 }} />
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Typography variant="body2" sx={{ fontWeight: 600 }}>{i.titulo}</Typography>

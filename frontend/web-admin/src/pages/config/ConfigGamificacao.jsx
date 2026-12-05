@@ -15,6 +15,7 @@ import PageHeader from '../../components/common/PageHeader';
 import GlassCard from '../../components/common/GlassCard';
 import NeonButton from '../../components/common/NeonButton';
 import { cores } from '../../styles/tokens';
+import { branco, preto } from '../../utils/corLegada';
 
 const ConfigGamificacao = () => {
     const { enqueueSnackbar } = useSnackbar();
@@ -145,13 +146,13 @@ const ConfigGamificacao = () => {
                                         gap: 2,
                                         p: 1.5,
                                         borderRadius: 1.5,
-                                        bgcolor: 'rgba(255,255,255,0.03)',
+                                        bgcolor: branco(0.03),
                                         border: index === 0 ? '1px solid rgba(0, 212, 255, 0.3)' : '1px solid transparent'
                                     }}>
                                         <Typography variant="h6" sx={{ color: index === 0 ? cores.primaria : 'text.secondary', width: 25, fontWeight: 700 }}>
                                             {index + 1}
                                         </Typography>
-                                        <Avatar src={user.foto} sx={{ border: '2px solid rgba(255,255,255,0.1)' }} />
+                                        <Avatar src={user.foto} sx={{ border: `2px solid ${branco(0.1)}` }} />
                                         <Box sx={{ flex: 1 }}>
                                             <Typography variant="body2" sx={{ fontWeight: 700, color: cores.textoForte }}>{user.nome?.toUpperCase()}</Typography>
                                             <Typography variant="caption" sx={{ color: 'text.secondary' }}>{user.empresa}</Typography>
@@ -169,7 +170,7 @@ const ConfigGamificacao = () => {
                             )}
                         </Stack>
 
-                        <Box sx={{ mt: 3, p: 2, bgcolor: 'rgba(0,0,0,0.2)', borderRadius: 1 }}>
+                        <Box sx={{ mt: 3, p: 2, bgcolor: preto(0.2), borderRadius: 1 }}>
                             <Typography variant="caption" sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 1 }}>
                                 <ChartIcon sx={{ fontSize: 14 }} /> Atualização em tempo real baseada em logs de acesso campo.
                             </Typography>

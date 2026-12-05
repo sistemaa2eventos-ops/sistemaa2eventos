@@ -10,6 +10,7 @@ import ListaDocumentos from './ListaDocumentos';
 import { SITUACAO_DOCUMENTAL, chipSx } from './documentosUtils';
 import { formatarCnpj } from '../../utils/formatadores';
 import { cores } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 const POR_PAGINA = 30;
 
@@ -60,8 +61,8 @@ const AbaEmpresas = ({ onAuditar, recarregarToken }) => {
                     placeholder="Buscar por empresa, CNPJ, responsável, e-mail, telefone ou serviço..."
                     value={busca}
                     onChange={(e) => setBusca(e.target.value)}
-                    InputProps={{ startAdornment: <SearchIcon sx={{ color: 'rgba(255,255,255,0.4)', mr: 1.5 }} /> }}
-                    sx={{ '& .MuiOutlinedInput-root': { color: cores.textoForte, '& fieldset': { borderColor: 'rgba(255,255,255,0.1)' } } }}
+                    InputProps={{ startAdornment: <SearchIcon sx={{ color: branco(0.4), mr: 1.5 }} /> }}
+                    sx={{ '& .MuiOutlinedInput-root': { color: cores.textoForte, '& fieldset': { borderColor: branco(0.1) } } }}
                 />
                 <FormControlLabel
                     control={<Switch checked={somentePendentes} onChange={(e) => setSomentePendentes(e.target.checked)} />}
@@ -69,7 +70,7 @@ const AbaEmpresas = ({ onAuditar, recarregarToken }) => {
                 />
             </Stack>
 
-            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', display: 'block', mb: 1 }}>
+            <Typography variant="caption" sx={{ color: branco(0.5), display: 'block', mb: 1 }}>
                 {total} empresa(s)
             </Typography>
 
@@ -78,14 +79,14 @@ const AbaEmpresas = ({ onAuditar, recarregarToken }) => {
                 const docs = (emp.documentos || []).map(d => ({ ...d, tipo_entidade: 'empresa', entidade_nome: emp.nome, entidade_doc: emp.cnpj }));
                 return (
                     <Accordion key={emp.id} disableGutters sx={{
-                        mb: 1, bgcolor: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)',
+                        mb: 1, bgcolor: branco(0.03), border: `1px solid ${branco(0.08)}`,
                         borderRadius: '8px !important', '&:before': { display: 'none' }
                     }}>
                         <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: cores.primaria }} />}>
                             <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }} sx={{ width: '100%', pr: 1 }}>
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
                                     <Typography sx={{ color: cores.textoForte, fontWeight: 700 }} noWrap>{emp.nome}</Typography>
-                                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.55)' }}>
+                                    <Typography variant="caption" sx={{ color: branco(0.55) }}>
                                         CNPJ {emp.cnpj ? formatarCnpj(emp.cnpj) : '—'}
                                         {emp.servico ? ` · ${emp.servico}` : ''}
                                         {emp.responsavel ? ` · Resp.: ${emp.responsavel}` : ''}
@@ -108,7 +109,7 @@ const AbaEmpresas = ({ onAuditar, recarregarToken }) => {
 
             {carregando && <Box sx={{ textAlign: 'center', py: 3 }}><CircularProgress sx={{ color: cores.primaria }} /></Box>}
             {!carregando && itens.length === 0 && (
-                <Typography sx={{ color: 'rgba(255,255,255,0.5)', textAlign: 'center', py: 6 }}>Nenhuma empresa encontrada.</Typography>
+                <Typography sx={{ color: branco(0.5), textAlign: 'center', py: 6 }}>Nenhuma empresa encontrada.</Typography>
             )}
             {!carregando && itens.length < total && (
                 <Box sx={{ textAlign: 'center', mt: 2 }}>

@@ -63,6 +63,7 @@ import { formatarCnpj } from '../utils/formatadores';
 import { useRemuneracao } from '../hooks/useRemuneracao';
 import RegrasRemuneracaoDialog from '../components/remuneracao/RegrasRemuneracaoDialog';
 import RemuneracaoEmpresa from '../components/remuneracao/RemuneracaoEmpresa';
+import { branco, preto } from '../utils/corLegada';
 
 const TIPOS_DOC_EMPRESA = [
   { valor: 'Cartão CNPJ', tipo: 'CNPJ' },
@@ -258,7 +259,7 @@ const Empresas = () => {
           Os documentos anexados aqui ou enviados pelo responsável através do link da empresa entram na fila de <strong>Auditoria documental</strong> e são salvos automaticamente na pasta <strong>{empresaAlvo.nome} / Documentos da empresa</strong> no Google Drive.
         </Alert>
 
-        <Box sx={{ p: { xs: 2, sm: 2.5 }, border: '1px dashed rgba(0, 212, 255, 0.35)', borderRadius: 1.5, bgcolor: 'rgba(0,0,0,0.2)' }}>
+        <Box sx={{ p: { xs: 2, sm: 2.5 }, border: '1px dashed rgba(0, 212, 255, 0.35)', borderRadius: 1.5, bgcolor: preto(0.2) }}>
           <Typography variant="subtitle2" sx={{ color: cores.primaria, fontWeight: 700, mb: 2 }}>
             Anexar novo documento da empresa
           </Typography>
@@ -668,8 +669,8 @@ const Empresas = () => {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           InputProps={{
-            startAdornment: <SearchIcon sx={{ color: 'rgba(255,255,255,0.4)', mr: 1, fontSize: 20 }} />,
-            sx: { bgcolor: 'rgba(0,0,0,0.25)', borderRadius: 1.5, color: cores.textoForte, fontSize: '0.875rem', mb: 2.5 }
+            startAdornment: <SearchIcon sx={{ color: branco(0.4), mr: 1, fontSize: 20 }} />,
+            sx: { bgcolor: preto(0.25), borderRadius: 1.5, color: cores.textoForte, fontSize: '0.875rem', mb: 2.5 }
           }}
         />
 
@@ -718,7 +719,7 @@ const Empresas = () => {
           flex: '1 1 auto',
           '&::-webkit-scrollbar': { width: '6px' }, 
           '&::-webkit-scrollbar-thumb': { background: tom(cores.primaria, 0.4), borderRadius: '8px' }, 
-          '&::-webkit-scrollbar-track': { background: 'rgba(255,255,255,0.02)' } 
+          '&::-webkit-scrollbar-track': { background: branco(0.02) } 
         }}>
           <Box sx={{ pr: { xs: 0, md: 0.5 }, display: 'flex', flexDirection: 'column' }}>
           <Stepper activeStep={activeStep} alternativeLabel sx={{ pt: 1, mb: 2.5 }}>
@@ -782,7 +783,7 @@ const Empresas = () => {
                       <Typography variant="subtitle2" sx={{ color: cores.primaria, fontWeight: 700, letterSpacing: '0.5px' }}>
                         Dias permitidos para acesso (terceirizados)
                       </Typography>
-                      <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', display: 'block' }}>
+                      <Typography variant="caption" sx={{ color: branco(0.5), display: 'block' }}>
                         Define as datas autorizadas para os colaboradores vinculados a esta empresa.
                       </Typography>
                     </Box>
@@ -830,7 +831,7 @@ const Empresas = () => {
                           px: 1.3,
                           boxShadow: activePhaseTabEmpresa === tab.id ? `0 0 10px ${tab.color}40` : 'none',
                           '&:hover': {
-                            bgcolor: activePhaseTabEmpresa === tab.id ? tab.color : 'rgba(255,255,255,0.06)'
+                            bgcolor: activePhaseTabEmpresa === tab.id ? tab.color : branco(0.06)
                           }
                         }}
                       >
@@ -845,7 +846,7 @@ const Empresas = () => {
                       border: '1px solid rgba(0, 212, 255, 0.2)',
                       borderRadius: 1.5,
                       p: 2,
-                      bgcolor: 'rgba(0,0,0,0.25)',
+                      bgcolor: preto(0.25),
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 2
@@ -878,7 +879,7 @@ const Empresas = () => {
                                 <Typography variant="caption" sx={{ color: phase.color, fontWeight: 700, letterSpacing: '1px', fontSize: '0.75rem' }}>
                                   {phase.label}
                                 </Typography>
-                                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem' }}>
+                                <Typography variant="caption" sx={{ color: branco(0.6), fontSize: '0.75rem' }}>
                                   ({selectedCount}/{totalDates} dias selecionados)
                                 </Typography>
                               </Box>
@@ -893,7 +894,7 @@ const Empresas = () => {
                                 <Button 
                                   size="small" 
                                   onClick={() => handleClearPhaseEmpresa ? handleClearPhaseEmpresa(phase.id) : null}
-                                  sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'rgba(255,255,255,0.5)', py: 0.2, px: 1, minWidth: 'auto', border: '1px solid rgba(255,255,255,0.1)', '&:hover': { color: cores.erro, borderColor: cores.erro } }}
+                                  sx={{ fontSize: '0.75rem', fontWeight: 700, color: branco(0.5), py: 0.2, px: 1, minWidth: 'auto', border: `1px solid ${branco(0.1)}`, '&:hover': { color: cores.erro, borderColor: cores.erro } }}
                                 >
                                   Limpar
                                 </Button>
@@ -922,8 +923,8 @@ const Empresas = () => {
                                       px: 1.2,
                                       py: 0.6,
                                       borderRadius: 1.5,
-                                      border: `1px solid ${isChecked ? phase.color : 'rgba(255,255,255,0.1)'}`,
-                                      bgcolor: isChecked ? `${phase.color}18` : 'rgba(255,255,255,0.02)',
+                                      border: `1px solid ${isChecked ? phase.color : branco(0.1)}`,
+                                      bgcolor: isChecked ? `${phase.color}18` : branco(0.02),
                                       boxShadow: isChecked ? `0 0 10px ${phase.color}30` : 'none',
                                       transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, transform 0.15s ease',
                                       '&:hover': {
@@ -940,11 +941,11 @@ const Empresas = () => {
                                       alignItems: 'center',
                                       justifyContent: 'center',
                                       bgcolor: isChecked ? phase.color : 'transparent',
-                                      border: `1px solid ${isChecked ? phase.color : 'rgba(255,255,255,0.3)'}`
+                                      border: `1px solid ${isChecked ? phase.color : branco(0.3)}`
                                     }}>
                                       {isChecked && <CheckIcon sx={{ fontSize: 13, color: cores.superficie, fontWeight: 700 }} />}
                                     </Box>
-                                    <Typography variant="caption" sx={{ color: isChecked ? cores.textoForte : 'rgba(255,255,255,0.7)', fontWeight: isChecked ? 700 : 500, fontSize: '0.75rem' }}>
+                                    <Typography variant="caption" sx={{ color: isChecked ? cores.textoForte : branco(0.7), fontWeight: isChecked ? 700 : 500, fontSize: '0.75rem' }}>
                                       {date ? format(new Date(date + 'T00:00:00'), "dd/MM") : '--/--'}
                                     </Typography>
                                   </Box>
@@ -967,7 +968,7 @@ const Empresas = () => {
           )}
           </Box>
         </DialogContent>
-        <DialogActions sx={{ p: 3, px: 6, justifyContent: 'space-between', borderTop: '1px solid rgba(255, 255, 255, 0.05)', bgcolor: 'rgba(10, 25, 41, 0.5)' }}>
+        <DialogActions sx={{ p: 3, px: 6, justifyContent: 'space-between', borderTop: `1px solid ${branco(0.05)}`, bgcolor: 'rgba(10, 25, 41, 0.5)' }}>
           <Button variant="outlined" onClick={() => setOpenDialog(false)} disabled={saving} sx={botaoSecundario}>Cancelar</Button>
           <Box sx={{ display: 'flex', gap: 2 }}>
             {activeStep > 0 && <Button variant="outlined" onClick={() => setActiveStep(prev => prev - 1)} sx={botaoSecundario}>Voltar</Button>}
@@ -1036,8 +1037,8 @@ const Empresas = () => {
                 </Box>
                 <Box sx={{ maxHeight: 400, overflowY: 'auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
                   {getAllEventDates().map(date => (
-                    <Box key={date} sx={{ p: 2, bgcolor: 'rgba(0,0,0,0.2)', borderRadius: 1.5 }}>
-                      <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)' }}>{date ? format(new Date(date + 'T00:00:00'), "dd/MM") : '--/--'}</Typography>
+                    <Box key={date} sx={{ p: 2, bgcolor: preto(0.2), borderRadius: 1.5 }}>
+                      <Typography variant="caption" sx={{ color: branco(0.5) }}>{date ? format(new Date(date + 'T00:00:00'), "dd/MM") : '--/--'}</Typography>
                       <TextField size="small" type="number" fullWidth value={dailyQuotas[date] || 0} onChange={(e) => setDailyQuotas({ ...dailyQuotas, [date]: parseInt(e.target.value) || 0 })} />
                     </Box>
                   ))}
@@ -1045,7 +1046,7 @@ const Empresas = () => {
               </Box>
             )}
         </DialogContent>
-        <DialogActions sx={{ p: 3, borderTop: '1px solid rgba(255, 255, 255, 0.05)' }}>
+        <DialogActions sx={{ p: 3, borderTop: `1px solid ${branco(0.05)}` }}>
           <Button variant="outlined" onClick={() => setOpenQuotaDialog(false)} sx={botaoSecundario}>Cancelar</Button>
           <NeonButton onClick={async () => {
               if (await handleSaveQuotas()) setOpenQuotaDialog(false);
@@ -1171,7 +1172,7 @@ const Empresas = () => {
                     const ok = await confirmar({ titulo: 'Gerar novo link', mensagem: 'Os links atuais deixam de funcionar. Gerar novos?', textoConfirmar: 'Gerar novos links', perigo: false });
                     if (ok) handleGerarConvite(inviteResult.empresa, true);
                 }}
-                sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem' }}
+                sx={{ color: branco(0.4), fontSize: '0.75rem' }}
             >
                 Reciclar links
             </Button>
@@ -1196,7 +1197,7 @@ const Empresas = () => {
         <DialogContent sx={{ p: { xs: 2.5, md: 3.5 } }}>
           {renderPainelDocumentosEmpresa(empresaDocsAlvo)}
         </DialogContent>
-        <DialogActions sx={{ p: 2.5, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+        <DialogActions sx={{ p: 2.5, borderTop: `1px solid ${branco(0.06)}` }}>
           <Button variant="outlined" onClick={() => setOpenDocsEmpresaDialog(false)} sx={botaoSecundario}>
             Fechar
           </Button>
@@ -1216,7 +1217,7 @@ const Empresas = () => {
           onFechar={() => setOpenCameraDocEmpresa(false)}
         />
         <DialogContent sx={{ overflowY: 'auto', py: 2 }}>
-          <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.65)', display: 'block', textAlign: 'center', mb: 1.5 }}>
+          <Typography variant="caption" sx={{ color: branco(0.65), display: 'block', textAlign: 'center', mb: 1.5 }}>
             Enquadre o documento ({obterMetadadosDocEmpresa().titulo}) de forma nítida e clique no botão verde para capturar.
           </Typography>
           <PhotoCapture

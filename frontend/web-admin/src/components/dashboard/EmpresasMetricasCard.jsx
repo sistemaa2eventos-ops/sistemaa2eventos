@@ -14,6 +14,7 @@ import {
 import GlassCard from '../common/GlassCard';
 import { formatarCnpj } from '../../utils/formatadores';
 import { cores, tom } from '../../styles/tokens';
+import { branco, neon, preto } from '../../utils/corLegada';
 
 /**
  * EmpresasMetricasCard
@@ -82,7 +83,7 @@ const EmpresasMetricasCard = ({ empresas = [] }) => {
                         }}>
                             Empresas e fluxo do evento
                         </Typography>
-                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', display: 'block' }}>
+                        <Typography variant="caption" sx={{ color: branco(0.5), display: 'block' }}>
                             {empresasFiltradas.length} de {empresas.length} empresas credenciadas
                         </Typography>
                     </Box>
@@ -103,7 +104,7 @@ const EmpresasMetricasCard = ({ empresas = [] }) => {
                     }}
                     sx={{
                         width: { xs: '100%', sm: 260 },
-                        bgcolor: 'rgba(0,0,0,0.3)',
+                        bgcolor: preto(0.3),
                         borderRadius: 1.5,
                         '& .MuiOutlinedInput-root': {
                             height: 38,
@@ -141,7 +142,7 @@ const EmpresasMetricasCard = ({ empresas = [] }) => {
                     <TableBody>
                         {empresasFiltradas.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={5} align="center" sx={{ py: 6, color: 'rgba(255,255,255,0.4)', border: 'none' }}>
+                                <TableCell colSpan={5} align="center" sx={{ py: 6, color: branco(0.4), border: 'none' }}>
                                     {busca ? 'Nenhuma empresa encontrada com este filtro.' : 'Nenhuma empresa cadastrada no evento.'}
                                 </TableCell>
                             </TableRow>
@@ -150,7 +151,7 @@ const EmpresasMetricasCard = ({ empresas = [] }) => {
                                 <TableRow
                                     key={emp.id}
                                     sx={{
-                                        borderBottom: '1px solid rgba(255,255,255,0.04)',
+                                        borderBottom: `1px solid ${branco(0.04)}`,
                                         transition: 'background 0.2s',
                                         '&:hover': { bgcolor: tom(cores.primaria, 0.05) }
                                     }}
@@ -166,7 +167,7 @@ const EmpresasMetricasCard = ({ empresas = [] }) => {
                                             {emp.nome}
                                         </Typography>
                                         <Typography variant="caption" sx={{
-                                            color: 'rgba(255,255,255,0.45)',
+                                            color: branco(0.45),
                                             fontFamily: '"Inter", sans-serif',
                                             fontSize: '0.75rem'
                                         }}>
@@ -184,7 +185,7 @@ const EmpresasMetricasCard = ({ empresas = [] }) => {
                                                 fontWeight: 700,
                                                 fontSize: '0.75rem',
                                                 height: 22,
-                                                bgcolor: 'rgba(255,255,255,0.06)',
+                                                bgcolor: branco(0.06),
                                                 color: cores.textoForte
                                             }}
                                         />
@@ -227,7 +228,7 @@ const EmpresasMetricasCard = ({ empresas = [] }) => {
                                     {/* Permanecem dentro do Evento (Presentes) */}
                                     <TableCell align="center" sx={{ py: 1.2 }}>
                                         <Chip
-                                            icon={<CheckCircleIcon sx={{ fontSize: 14, color: (emp.presentes > 0 ? '#00FF88 !important' : 'rgba(255,255,255,0.3) !important') }} />}
+                                            icon={<CheckCircleIcon sx={{ fontSize: 14, color: (emp.presentes > 0 ? `${neon('#00FF88')} !important` : `${branco(0.3)} !important`) }} />}
                                             label={`${emp.presentes || 0} presentes`}
                                             size="small"
                                             sx={{
@@ -235,8 +236,8 @@ const EmpresasMetricasCard = ({ empresas = [] }) => {
                                                 fontWeight: 700,
                                                 fontSize: '0.75rem',
                                                 height: 22,
-                                                bgcolor: emp.presentes > 0 ? 'rgba(0, 255, 136, 0.15)' : 'rgba(255,255,255,0.04)',
-                                                color: emp.presentes > 0 ? cores.sucesso : 'rgba(255,255,255,0.5)',
+                                                bgcolor: emp.presentes > 0 ? 'rgba(0, 255, 136, 0.15)' : branco(0.04),
+                                                color: emp.presentes > 0 ? cores.sucesso : branco(0.5),
                                                 border: '1px solid',
                                                 borderColor: emp.presentes > 0 ? 'rgba(0, 255, 136, 0.35)' : 'transparent'
                                             }}
@@ -253,14 +254,14 @@ const EmpresasMetricasCard = ({ empresas = [] }) => {
             <Box sx={{
                 mt: 1.5,
                 pt: 1.5,
-                borderTop: '1px solid rgba(255,255,255,0.08)',
+                borderTop: `1px solid ${branco(0.08)}`,
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 flexWrap: 'wrap',
                 gap: 1
             }}>
-                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontWeight: 700 }}>
+                <Typography variant="caption" sx={{ color: branco(0.5), fontWeight: 700 }}>
                     Total consolidado:
                 </Typography>
                 <Stack direction="row" spacing={2} alignItems="center">

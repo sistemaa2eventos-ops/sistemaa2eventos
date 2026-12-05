@@ -12,6 +12,7 @@ import {
 } from '@mui/icons-material';
 import GlassCard from '../common/GlassCard';
 import { cores } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 export const MODOS_ARQUITETURA = [
     {
@@ -133,7 +134,7 @@ const SeletorArquiteturaIa = ({
                                     flexDirection: 'column',
                                     justifyContent: 'space-between',
                                     transition: 'background-color 0.25s ease-in-out, border-color 0.25s ease-in-out, color 0.25s ease-in-out, opacity 0.25s ease-in-out, transform 0.25s ease-in-out',
-                                    border: ativo ? `1px solid ${modo.cor}` : '1px solid rgba(255,255,255,0.08)',
+                                    border: ativo ? `1px solid ${modo.cor}` : `1px solid ${branco(0.08)}`,
                                     boxShadow: ativo ? `0 0 16px ${modo.cor}25` : 'none',
                                     background: ativo ? `linear-gradient(180deg, ${modo.cor}0c 0%, rgba(5,11,24,0.6) 100%)` : undefined,
                                     cursor: disabled ? 'default' : 'pointer'
@@ -198,9 +199,9 @@ const SeletorArquiteturaIa = ({
                                                 sx={{
                                                     fontSize: '0.64rem',
                                                     height: 20,
-                                                    bgcolor: 'rgba(255,255,255,0.04)',
-                                                    border: '1px solid rgba(255,255,255,0.06)',
-                                                    color: 'rgba(255,255,255,0.85)',
+                                                    bgcolor: branco(0.04),
+                                                    border: `1px solid ${branco(0.06)}`,
+                                                    color: branco(0.85),
                                                     fontWeight: 500
                                                 }}
                                             />
@@ -208,7 +209,7 @@ const SeletorArquiteturaIa = ({
                                     </Stack>
                                 </Box>
 
-                                <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" sx={{ mt: 1, pt: 1, borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                                <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" sx={{ mt: 1, pt: 1, borderTop: `1px solid ${branco(0.05)}` }}>
                                     <Button
                                         size="small"
                                         variant={ativo ? 'contained' : 'outlined'}
@@ -225,9 +226,9 @@ const SeletorArquiteturaIa = ({
                                             minWidth: 100,
                                             bgcolor: ativo ? modo.cor : 'transparent',
                                             color: ativo ? '#000' : 'text.primary',
-                                            borderColor: ativo ? modo.cor : 'rgba(255,255,255,0.15)',
+                                            borderColor: ativo ? modo.cor : branco(0.15),
                                             '&:hover': {
-                                                bgcolor: ativo ? modo.cor : 'rgba(255,255,255,0.08)',
+                                                bgcolor: ativo ? modo.cor : branco(0.08),
                                                 borderColor: modo.cor
                                             }
                                         }}
@@ -301,7 +302,7 @@ const SeletorArquiteturaIa = ({
                                 {dialogo.cenario}
                             </Typography>
 
-                            <Divider sx={{ my: 1.5, borderColor: 'rgba(255,255,255,0.08)' }} />
+                            <Divider sx={{ my: 1.5, borderColor: branco(0.08) }} />
 
                             <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, color: dialogo.cor }}>
                                 ⭐ Vantagens para o seu evento:
@@ -314,7 +315,7 @@ const SeletorArquiteturaIa = ({
                                 ))}
                             </Box>
 
-                            <Divider sx={{ my: 1.5, borderColor: 'rgba(255,255,255,0.08)' }} />
+                            <Divider sx={{ my: 1.5, borderColor: branco(0.08) }} />
 
                             <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
                                 🛠️ Equipamentos no local:
@@ -327,7 +328,7 @@ const SeletorArquiteturaIa = ({
                                 ))}
                             </Box>
 
-                            <Divider sx={{ my: 1.5, borderColor: 'rgba(255,255,255,0.08)' }} />
+                            <Divider sx={{ my: 1.5, borderColor: branco(0.08) }} />
 
                             <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, color: cores.primaria }}>
                                 🚀 Passo a passo para operar no evento:

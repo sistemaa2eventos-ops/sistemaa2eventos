@@ -23,6 +23,7 @@ import { useConfirmacao } from '../contexts/ConfirmacaoContext';
 
 import { comoRotulo } from '../utils/formatadores';
 import { cores, tom } from '../styles/tokens';
+import { branco } from '../utils/corLegada';
 const STATUS_COLORS = {
     confirmado: { bg: 'rgba(0,255,136,0.1)', color: cores.sucesso, label: 'Confirmado' },
     pendente: { bg: 'rgba(255,184,0,0.1)', color: cores.alerta, label: 'Pendente' },
@@ -204,7 +205,7 @@ export default function Financeiro() {
                         <TableContainer>
                             <Table size="small">
                                 <TableHead>
-                                    <TableRow sx={{ '& th': { fontWeight: 700, color: 'text.secondary', fontSize: '0.75rem', letterSpacing: 1, borderBottom: '1px solid rgba(255,255,255,0.05)' } }}>
+                                    <TableRow sx={{ '& th': { fontWeight: 700, color: 'text.secondary', fontSize: '0.75rem', letterSpacing: 1, borderBottom: `1px solid ${branco(0.05)}` } }}>
                                         <TableCell>Data/hora</TableCell>
                                         <TableCell>Nome</TableCell>
                                         <TableCell>CPF</TableCell>
@@ -219,7 +220,7 @@ export default function Financeiro() {
                                     {transactions.map((tx) => {
                                         const st = STATUS_COLORS[tx.status] || STATUS_COLORS.pendente;
                                         return (
-                                            <TableRow key={tx.id} sx={{ '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' }, '& td': { borderBottom: '1px solid rgba(255,255,255,0.03)', py: 1.2 } }}>
+                                            <TableRow key={tx.id} sx={{ '&:hover': { bgcolor: branco(0.02) }, '& td': { borderBottom: `1px solid ${branco(0.03)}`, py: 1.2 } }}>
                                                 <TableCell sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
                                                     {tx.webhook_received_at ? new Date(tx.webhook_received_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '-'}
                                                 </TableCell>
@@ -259,7 +260,7 @@ export default function Financeiro() {
                             rowsPerPage={pagination.limit}
                             onPageChange={(_, p) => fetchTransactions(p + 1)}
                             rowsPerPageOptions={[10, 15, 25, 50, 100]}
-                            sx={{ borderTop: '1px solid rgba(255,255,255,0.05)', color: 'text.secondary' }}
+                            sx={{ borderTop: `1px solid ${branco(0.05)}`, color: 'text.secondary' }}
                         />
                     </>
                 )}

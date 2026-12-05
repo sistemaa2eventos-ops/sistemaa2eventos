@@ -3,6 +3,7 @@ import { Box, Typography, Stack, Button, Table, TableHead, TableBody, TableRow, 
 import GlassCard from '../common/GlassCard';
 import Secao from './editorial/Secao';
 import { cores } from '../../styles/tokens';
+import { preto } from '../../utils/corLegada';
 
 // Tons validados contra a superfície escura (faixa de luminosidade, daltonismo, contraste):
 // os neon da marca são claros demais para preencher barras
@@ -189,7 +190,7 @@ const FluxoHorarioCard = ({ operacao, editorial = false }) => {
                             position: 'absolute', top: 4, pointerEvents: 'none', zIndex: 2,
                             left: Math.min(Math.max(xCentro(hover) + 12, 0), largura - 170),
                             bgcolor: cores.superficieElevada, border: `1px solid ${cores.borda}`, borderRadius: 1.5, px: 1.5, py: 1, minWidth: 150,
-                            boxShadow: '0 8px 24px rgba(0,0,0,0.4)'
+                            boxShadow: `0 8px 24px ${preto(0.4)}`
                         }}>
                             <Typography variant="caption" sx={{ color: cores.textoSecundario, fontWeight: 700 }}>{hh(atual.hora)} – {hh(atual.hora + 1)}</Typography>
                             {[['Dentro', atual.ocupacao, COR.ocupacao], ['Entradas', atual.entradas, COR.entradas], ['Saídas', atual.saidas, COR.saidas]].map(([r, v, c]) => (

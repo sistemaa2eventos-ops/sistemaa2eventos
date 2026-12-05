@@ -4,6 +4,7 @@ import { useTheme } from '@mui/material/styles';
 import { OpenInNew as AbrirIcon } from '@mui/icons-material';
 import { ehPdf, obterUrlDocumento } from './documentosUtils';
 import { cores } from '../../styles/tokens';
+import { branco, preto } from '../../utils/corLegada';
 
 /**
  * Exibe o arquivo do documento (PDF ou imagem) usando URL assinada.
@@ -31,18 +32,18 @@ const VisualizadorDocumento = ({ doc, height = '65dvh', onUrl }) => {
 
     return (
         <Box sx={{
-            width: '100%', height, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 1.5,
-            border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center',
+            width: '100%', height, backgroundColor: preto(0.6), borderRadius: 1.5,
+            border: `1px solid ${branco(0.1)}`, display: 'flex', alignItems: 'center',
             justifyContent: 'center', overflow: 'hidden'
         }}>
             {carregando && <CircularProgress sx={{ color: cores.primaria }} />}
             {!carregando && !url && (
-                <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.6)' }}>Arquivo indisponível</Typography>
+                <Typography variant="body2" sx={{ color: branco(0.6) }}>Arquivo indisponível</Typography>
             )}
             {!carregando && url && (ehPdf(doc.url_arquivo) || ehPdf(url) ? (
                 celular ? (
                     <Box sx={{ textAlign: 'center', p: 2 }}>
-                        <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)', mb: 2 }}>
+                        <Typography variant="body2" sx={{ color: branco(0.7), mb: 2 }}>
                             {doc.titulo || 'Documento em PDF'}
                         </Typography>
                         <Button variant="outlined" startIcon={<AbrirIcon />} href={url} target="_blank" rel="noopener noreferrer" sx={{ minHeight: 44, textTransform: 'none' }}>

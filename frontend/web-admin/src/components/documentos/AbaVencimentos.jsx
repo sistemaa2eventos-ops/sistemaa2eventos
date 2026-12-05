@@ -7,6 +7,7 @@ import api from '../../services/api';
 import ListaDocumentos from './ListaDocumentos';
 import { chipSx } from './documentosUtils';
 import { cores } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 /**
  * Documentos vencidos e a vencer (janela padrão = configuração do evento).
@@ -53,7 +54,7 @@ const AbaVencimentos = ({ onAuditar, recarregarToken }) => {
                     <MenuItem value="">Padrão do evento{dados.janela_dias ? ` (${dados.janela_dias} dias)` : ''}</MenuItem>
                     {[7, 15, 30, 60, 90].map(n => <MenuItem key={n} value={n}>Próximos {n} dias</MenuItem>)}
                 </TextField>
-                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)' }}>
+                <Typography variant="caption" sx={{ color: branco(0.5) }}>
                     Documentos aprovados com data de validade registrada.
                 </Typography>
             </Stack>

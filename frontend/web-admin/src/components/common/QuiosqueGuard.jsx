@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import api from '../../services/api';
 import { MODULE_ROUTES } from './ProtectedRoute';
 import { cores } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 /**
  * Modo de tela de cada usuário (Usuários > Modo de tela), configurado por quem administra:
@@ -99,7 +100,7 @@ export const QuiosqueGuard = () => {
                 <Typography id="quiosque-titulo" variant="h6" fontWeight={700} sx={{ color: cores.textoForte }}>
                     Tela bloqueada
                 </Typography>
-                <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)', mt: 0.5, mb: 2 }}>
+                <Typography variant="body2" sx={{ color: branco(0.7), mt: 0.5, mb: 2 }}>
                     Este computador está em modo quiosque. Para continuar, volte à tela cheia. Para sair do quiosque, peça a senha de um administrador ou supervisor.
                 </Typography>
                 <Button fullWidth variant="contained" onClick={voltarTelaCheia} sx={{ mb: 2.5, fontWeight: 700 }}>

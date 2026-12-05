@@ -39,6 +39,7 @@ import PageHeader from '../../components/common/PageHeader';
 import TituloModal from '../../components/common/TituloModal';
 import { MODULOS } from '../../hooks/useUsuarios';
 import { botaoSecundario, cores, funcao, tom } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 const DIAS_SEMANA_OPCOES = [
     { valor: 0, rotulo: 'Dom' },
@@ -372,7 +373,7 @@ const PermissoesAcesso = () => {
                 scrollButtons="auto"
                 sx={{
                     mb: 3,
-                    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                    borderBottom: `1px solid ${branco(0.1)}`,
                     '& .MuiTab-root': {
                         color: cores.textoSecundario,
                         fontSize: '0.875rem',
@@ -496,7 +497,7 @@ const PermissoesAcesso = () => {
                                                         <IconButton
                                                             size="small"
                                                             onClick={() => duplicarModelo(modelo)}
-                                                            sx={{ color: 'rgba(255,255,255,0.7)', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.1)' } }}
+                                                            sx={{ color: branco(0.7), '&:hover': { bgcolor: branco(0.1) } }}
                                                         >
                                                             <CopyIcon sx={{ fontSize: 18 }} />
                                                         </IconButton>
@@ -539,9 +540,9 @@ const PermissoesAcesso = () => {
                                                     label={`Início: ${modelo.pagina_inicial ? MODULOS.find(m => m.key === modelo.pagina_inicial)?.label || modelo.pagina_inicial : 'Automática'}`}
                                                     size="small"
                                                     sx={{
-                                                        bgcolor: 'rgba(255,255,255,0.05)',
+                                                        bgcolor: branco(0.05),
                                                         color: cores.textoForte,
-                                                        border: '1px solid rgba(255,255,255,0.12)',
+                                                        border: `1px solid ${branco(0.12)}`,
                                                         fontSize: '0.75rem'
                                                     }}
                                                 />
@@ -549,9 +550,9 @@ const PermissoesAcesso = () => {
                                                     label={`${qtdModulosAtivos}/${MODULOS.length} módulos ativos`}
                                                     size="small"
                                                     sx={{
-                                                        bgcolor: qtdModulosAtivos > 0 ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255,255,255,0.05)',
-                                                        color: qtdModulosAtivos > 0 ? cores.sucesso : 'rgba(255,255,255,0.5)',
-                                                        border: `1px solid ${qtdModulosAtivos > 0 ? 'rgba(16, 185, 129, 0.3)' : 'rgba(255,255,255,0.1)'}`,
+                                                        bgcolor: qtdModulosAtivos > 0 ? 'rgba(16, 185, 129, 0.12)' : branco(0.05),
+                                                        color: qtdModulosAtivos > 0 ? cores.sucesso : branco(0.5),
+                                                        border: `1px solid ${qtdModulosAtivos > 0 ? 'rgba(16, 185, 129, 0.3)' : branco(0.1)}`,
                                                         fontSize: '0.75rem'
                                                     }}
                                                 />
@@ -598,20 +599,20 @@ const PermissoesAcesso = () => {
                                                                 height: 20,
                                                                 fontSize: '0.6875rem',
                                                                 bgcolor: tom(cores.primaria, 0.06),
-                                                                color: 'rgba(255,255,255,0.85)',
+                                                                color: branco(0.85),
                                                                 border: '1px solid rgba(0, 212, 255, 0.15)'
                                                             }}
                                                         />
                                                     ))}
                                                     {qtdModulosAtivos === 0 && (
-                                                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', fontStyle: 'italic' }}>
+                                                        <Typography variant="caption" sx={{ color: branco(0.4), fontStyle: 'italic' }}>
                                                             Nenhum módulo liberado.
                                                         </Typography>
                                                     )}
                                                 </Box>
                                             </Box>
 
-                                            <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.08)', my: 1.5 }} />
+                                            <Divider sx={{ borderColor: branco(0.08), my: 1.5 }} />
 
                                             {/* Rodapé do Card */}
                                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
@@ -671,7 +672,7 @@ const PermissoesAcesso = () => {
                                     <EngineeringIcon /> Papéis da Produção & Matriz de Acesso
                                 </Typography>
                                 <Stack spacing={2}>
-                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
                                             <Typography variant="subtitle2" sx={{ fontWeight: 700, color: cores.primaria }}>Produtor Geral</Typography>
                                             <Chip label="Acesso Amplo de Campo" size="small" sx={{ bgcolor: tom(cores.primaria, 0.1), color: cores.primaria, fontSize: '0.75rem' }} />
@@ -681,7 +682,7 @@ const PermissoesAcesso = () => {
                                         </Typography>
                                     </Box>
 
-                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
                                             <Typography variant="subtitle2" sx={{ fontWeight: 700, color: cores.sucesso }}>Produtor de Área</Typography>
                                             <Chip label="Escopo Delimitado" size="small" sx={{ bgcolor: 'rgba(16, 185, 129, 0.1)', color: cores.sucesso, fontSize: '0.75rem' }} />
@@ -691,7 +692,7 @@ const PermissoesAcesso = () => {
                                         </Typography>
                                     </Box>
 
-                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
                                             <Typography variant="subtitle2" sx={{ fontWeight: 700, color: cores.alerta }}>Técnico / Operacional</Typography>
                                             <Chip label="Execução de Tarefas" size="small" sx={{ bgcolor: 'rgba(245, 158, 11, 0.1)', color: cores.alerta, fontSize: '0.75rem' }} />
@@ -701,7 +702,7 @@ const PermissoesAcesso = () => {
                                         </Typography>
                                     </Box>
 
-                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
                                             <Typography variant="subtitle2" sx={{ fontWeight: 700, color: cores.secundariaClara }}>Financeiro de Produção</Typography>
                                             <Chip label="Conferência de Custos" size="small" sx={{ bgcolor: 'rgba(168, 85, 247, 0.1)', color: cores.secundariaClara, fontSize: '0.75rem' }} />
@@ -776,7 +777,7 @@ const PermissoesAcesso = () => {
                                     />
                                 </Stack>
 
-                                <Box sx={{ pt: 3, borderTop: '1px solid rgba(255,255,255,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <Box sx={{ pt: 3, borderTop: `1px solid ${branco(0.08)}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <Button
                                         variant="outlined"
                                         startIcon={<OpenIcon />}
@@ -815,21 +816,21 @@ const PermissoesAcesso = () => {
                                     <VideocamIcon /> Perfis de Câmeras & Joystick
                                 </Typography>
                                 <Stack spacing={2}>
-                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                         <Typography variant="subtitle2" sx={{ fontWeight: 700, color: cores.primaria, mb: 0.5 }}>Visualizador de Mural</Typography>
                                         <Typography variant="body2" sx={{ color: cores.textoSecundario, fontSize: '0.8125rem' }}>
                                             Acesso às grades de câmeras ao vivo, mosaicos e mural CFTV. Sem controle de rotação motorizada (PTZ) nem transmissão de áudio.
                                         </Typography>
                                     </Box>
 
-                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                         <Typography variant="subtitle2" sx={{ fontWeight: 700, color: cores.alerta, mb: 0.5 }}>Operador Avançado PTZ & Áudio</Typography>
                                         <Typography variant="body2" sx={{ color: cores.textoSecundario, fontSize: '0.8125rem' }}>
                                             Controle manual por joystick, movimento 360°, posições gravadas (presets), zoom óptico e canal de áudio bidirecional (alto-falante).
                                         </Typography>
                                     </Box>
 
-                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                         <Typography variant="subtitle2" sx={{ fontWeight: 700, color: cores.sucesso, mb: 0.5 }}>Auditoria Contínua (LGPD & LAI)</Typography>
                                         <Typography variant="body2" sx={{ color: cores.textoSecundario, fontSize: '0.8125rem' }}>
                                             Todo login, troca de câmera ou gravação gera uma trilha imutável vinculada ao login do operador da central.
@@ -900,7 +901,7 @@ const PermissoesAcesso = () => {
                                     />
                                 </Stack>
 
-                                <Box sx={{ pt: 3, borderTop: '1px solid rgba(255,255,255,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <Box sx={{ pt: 3, borderTop: `1px solid ${branco(0.08)}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <Button
                                         variant="outlined"
                                         startIcon={<OpenIcon />}
@@ -939,7 +940,7 @@ const PermissoesAcesso = () => {
                                     <BusinessIcon /> Fluxo de Solicitações das Empresas
                                 </Typography>
                                 <Stack spacing={2}>
-                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
                                             <KeyIcon sx={{ fontSize: 16, color: cores.alerta }} />
                                             <Typography variant="subtitle2" sx={{ fontWeight: 700, color: cores.textoForte }}>Autenticação por Chave Cifrada</Typography>
@@ -949,7 +950,7 @@ const PermissoesAcesso = () => {
                                         </Typography>
                                     </Box>
 
-                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
                                             <ChecklistIcon sx={{ fontSize: 16, color: cores.sucesso }} />
                                             <Typography variant="subtitle2" sx={{ fontWeight: 700, color: cores.textoForte }}>Controle de Cotas de Credenciamento</Typography>
@@ -959,7 +960,7 @@ const PermissoesAcesso = () => {
                                         </Typography>
                                     </Box>
 
-                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                                    <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
                                             <LockIcon sx={{ fontSize: 16, color: cores.secundariaClara }} />
                                             <Typography variant="subtitle2" sx={{ fontWeight: 700, color: cores.textoForte }}>Aprovação Obrigatória para Mudanças Críticas</Typography>
@@ -1050,7 +1051,7 @@ const PermissoesAcesso = () => {
                                     </Grid>
                                 </Stack>
 
-                                <Box sx={{ pt: 3, borderTop: '1px solid rgba(255,255,255,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <Box sx={{ pt: 3, borderTop: `1px solid ${branco(0.08)}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <Button
                                         variant="outlined"
                                         startIcon={<OpenIcon />}
@@ -1103,7 +1104,7 @@ const PermissoesAcesso = () => {
                         scrollButtons="auto"
                         sx={{
                             mb: 2.5,
-                            borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                            borderBottom: `1px solid ${branco(0.1)}`,
                             '& .MuiTab-root': {
                                 color: cores.textoSecundario,
                                 fontSize: '0.8125rem',
@@ -1223,8 +1224,8 @@ const PermissoesAcesso = () => {
                                             <Box sx={{
                                                 p: 1.5,
                                                 borderRadius: 1.5,
-                                                bgcolor: ativo ? tom(cores.primaria, 0.06) : 'rgba(255, 255, 255, 0.02)',
-                                                border: `1px solid ${ativo ? tom(cores.primaria, 0.3) : 'rgba(255, 255, 255, 0.08)'}`,
+                                                bgcolor: ativo ? tom(cores.primaria, 0.06) : branco(0.02),
+                                                border: `1px solid ${ativo ? tom(cores.primaria, 0.3) : branco(0.08)}`,
                                                 display: 'flex',
                                                 justifyContent: 'space-between',
                                                 alignItems: 'center'
@@ -1299,7 +1300,7 @@ const PermissoesAcesso = () => {
                                 Restrinja ações críticas dentro das telas operacionais para garantir a conformidade e integridade dos dados:
                             </Typography>
 
-                            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                 <FormControlLabel
                                     control={
                                         <Switch
@@ -1323,7 +1324,7 @@ const PermissoesAcesso = () => {
                                 />
                             </Box>
 
-                            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                 <FormControlLabel
                                     control={
                                         <Switch
@@ -1347,7 +1348,7 @@ const PermissoesAcesso = () => {
                                 />
                             </Box>
 
-                            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                 <FormControlLabel
                                     control={
                                         <Switch
@@ -1371,7 +1372,7 @@ const PermissoesAcesso = () => {
                                 />
                             </Box>
 
-                            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: branco(0.02), border: `1px solid ${branco(0.08)}` }}>
                                 <FormControlLabel
                                     control={
                                         <Switch
@@ -1486,9 +1487,9 @@ const PermissoesAcesso = () => {
                                                         onClick={() => alternarDiaSemana(d.valor)}
                                                         sx={{
                                                             cursor: 'pointer',
-                                                            bgcolor: selecionado ? tom(cores.primaria, 0.2) : 'rgba(255, 255, 255, 0.05)',
-                                                            color: selecionado ? cores.primaria : 'rgba(255, 255, 255, 0.5)',
-                                                            border: `1px solid ${selecionado ? cores.primaria : 'rgba(255, 255, 255, 0.1)'}`,
+                                                            bgcolor: selecionado ? tom(cores.primaria, 0.2) : branco(0.05),
+                                                            color: selecionado ? cores.primaria : branco(0.5),
+                                                            border: `1px solid ${selecionado ? cores.primaria : branco(0.1)}`,
                                                             fontWeight: selecionado ? 700 : 500
                                                         }}
                                                     />
@@ -1652,7 +1653,7 @@ const PermissoesAcesso = () => {
                     aoFechar={() => setModeloParaExcluir(null)}
                 />
                 <DialogContent sx={{ p: 3 }}>
-                    <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.8)' }}>
+                    <Typography variant="body2" sx={{ color: branco(0.8) }}>
                         Esta ação removerá este modelo da lista. Os operadores que já foram criados anteriormente manterão suas permissões individuais intactas.
                     </Typography>
                 </DialogContent>

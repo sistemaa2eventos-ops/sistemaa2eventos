@@ -22,6 +22,7 @@ import PageHeader from '../../components/common/PageHeader';
 import api from '../../services/api';
 import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 import { cores, tom } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 // Todas as horas do dia em intervalos de 30 min
 const HORAS = Array.from({ length: 48 }, (_, i) => {
@@ -232,7 +233,7 @@ const ConfigCron = () => {
                         <Grid container spacing={2}>
                             {JOBS_FIXOS.map((job, i) => (
                                 <Grid item xs={12} sm={6} md={4} key={i}>
-                                    <Box sx={{ p: 1.5, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.06)', height: '100%' }}>
+                                    <Box sx={{ p: 1.5, bgcolor: branco(0.03), borderRadius: 1.5, border: `1px solid ${branco(0.06)}`, height: '100%' }}>
                                         <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
                                             <SyncIcon sx={{ fontSize: 14, color: cores.alerta }} />
                                             <Typography variant="body2" fontWeight={700} color={cores.textoForte} sx={{ fontSize: '0.8125rem' }}>

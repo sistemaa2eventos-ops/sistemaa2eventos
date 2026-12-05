@@ -4,6 +4,7 @@ import {
 } from '@mui/material';
 import api from '../../services/api';
 import { cores } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 const COR = { ok: cores.sucesso, alerta: cores.alerta, erro: cores.erro, nao_testado: cores.textoFraco };
 
@@ -54,7 +55,7 @@ const DiagnosticoCamera = ({ camera, onClose, onEditar, onResultado }) => {
                         {dados.itens.map((i) => {
                             const cor = COR[i.estado] || cores.textoSecundario;
                             return (
-                                <Box key={i.chave} sx={{ display: 'flex', gap: 1.5, py: 1, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                                <Box key={i.chave} sx={{ display: 'flex', gap: 1.5, py: 1, borderBottom: `1px solid ${branco(0.06)}` }}>
                                     <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: cor, mt: 0.75, flexShrink: 0 }} aria-label={i.estado} />
                                     <Box sx={{ flex: 1, minWidth: 0 }}>
                                         <Typography variant="body2" sx={{ fontWeight: 600 }}>{i.titulo}</Typography>

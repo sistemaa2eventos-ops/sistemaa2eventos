@@ -24,6 +24,7 @@ import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 import CameraFormDialog from './CameraFormDialog';
 
 import { botaoSecundario, cores, tom } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 const GerenciarCamerasModal = ({ open, onClose, cameras = [], onCamerasUpdated, onCamerasChange, areas = [], eventoId }) => {
     const confirmar = useConfirmacao();
@@ -145,7 +146,7 @@ const GerenciarCamerasModal = ({ open, onClose, cameras = [], onCamerasUpdated, 
                 }
             }}
         >
-            <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1, borderBottom: '1px solid rgba(255,255,255,0.08)', gap: 1 }}>
+            <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1, borderBottom: `1px solid ${branco(0.08)}`, gap: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, minWidth: 0 }}>
                     <CameraIcon sx={{ color: cores.primaria, flexShrink: 0 }} />
                     <Typography variant="h6" noWrap sx={{ fontWeight: 700, fontFamily: '"Space Grotesk", sans-serif', fontSize: { xs: '1rem', sm: '1.2rem' } }}>
@@ -167,7 +168,7 @@ const GerenciarCamerasModal = ({ open, onClose, cameras = [], onCamerasUpdated, 
                             mb: 2,
                             gap: 1.25
                         }}>
-                            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)' }}>
+                            <Typography variant="body2" sx={{ color: branco(0.7) }}>
                                 {cameras.length} câmera(s) cadastrada(s) para este evento.
                             </Typography>
                             <Stack direction="row" spacing={1} sx={{ width: { xs: '100%', sm: 'auto' } }}>
@@ -205,7 +206,7 @@ const GerenciarCamerasModal = ({ open, onClose, cameras = [], onCamerasUpdated, 
                         </Box>
 
                         {cameras.length === 0 ? (
-                            <Box sx={{ textAlign: 'center', py: 5, px: 2, bgcolor: 'rgba(255,255,255,0.02)', borderRadius: 1.5 }}>
+                            <Box sx={{ textAlign: 'center', py: 5, px: 2, bgcolor: branco(0.02), borderRadius: 1.5 }}>
                                 <CameraIcon sx={{ fontSize: 48, color: cores.textoFraco, mb: 1 }} />
                                 <Typography variant="body1" sx={{ color: cores.textoSecundario, fontWeight: 700 }}>
                                     Nenhuma câmera cadastrada ainda
@@ -229,14 +230,14 @@ const GerenciarCamerasModal = ({ open, onClose, cameras = [], onCamerasUpdated, 
                                                 p: { xs: 1.5, sm: 1.8 },
                                                 borderRadius: 1.5,
                                                 opacity: isDesativada ? 0.72 : 1,
-                                                bgcolor: 'rgba(255,255,255,0.03)',
-                                                border: isDesativada ? '1px dashed rgba(255, 184, 0, 0.35)' : '1px solid rgba(255,255,255,0.08)',
+                                                bgcolor: branco(0.03),
+                                                border: isDesativada ? '1px dashed rgba(255, 184, 0, 0.35)' : `1px solid ${branco(0.08)}`,
                                                 display: 'flex',
                                                 flexDirection: { xs: 'column', sm: 'row' },
                                                 alignItems: { xs: 'stretch', sm: 'center' },
                                                 justifyContent: 'space-between',
                                                 gap: { xs: 1.25, sm: 2 },
-                                                '&:hover': { bgcolor: 'rgba(255,255,255,0.05)' }
+                                                '&:hover': { bgcolor: branco(0.05) }
                                             }}
                                         >
                                             <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0, flex: 1 }}>
@@ -260,7 +261,7 @@ const GerenciarCamerasModal = ({ open, onClose, cameras = [], onCamerasUpdated, 
                                                             <Chip label="Desativada" size="small" color="warning" sx={{ height: 18, fontSize: '0.75rem', fontWeight: 700 }} />
                                                         )}
                                                     </Stack>
-                                                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.55)', fontFamily: '"Inter", sans-serif', display: 'block', wordBreak: 'break-word' }}>
+                                                    <Typography variant="caption" sx={{ color: branco(0.55), fontFamily: '"Inter", sans-serif', display: 'block', wordBreak: 'break-word' }}>
                                                         {c.ip_address}:{c.porta || 554} • {c.fabricante || 'RTSP'}
                                                         {c.area?.nome_area ? ` • ${c.area.nome_area}` : ''}
                                                     </Typography>
@@ -274,7 +275,7 @@ const GerenciarCamerasModal = ({ open, onClose, cameras = [], onCamerasUpdated, 
                                                 justifyContent={{ xs: 'space-between', sm: 'flex-end' }}
                                                 sx={{
                                                     pt: { xs: 1, sm: 0 },
-                                                    borderTop: { xs: '1px solid rgba(255,255,255,0.06)', sm: 'none' },
+                                                    borderTop: { xs: `1px solid ${branco(0.06)}`, sm: 'none' },
                                                     flexShrink: 0
                                                 }}
                                             >
@@ -293,7 +294,7 @@ const GerenciarCamerasModal = ({ open, onClose, cameras = [], onCamerasUpdated, 
                                                             }}
                                                         />
                                                     ) : (
-                                                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', display: { xs: 'inline', sm: 'none' } }}>
+                                                        <Typography variant="caption" sx={{ color: branco(0.4), display: { xs: 'inline', sm: 'none' } }}>
                                                             {isDesativada ? 'Pausada' : 'Pronta'}
                                                         </Typography>
                                                     )}
@@ -344,7 +345,7 @@ const GerenciarCamerasModal = ({ open, onClose, cameras = [], onCamerasUpdated, 
                                                         <IconButton
                                                             size="small"
                                                             onClick={() => handleOpenForm(c)}
-                                                            sx={{ color: cores.textoSecundario, bgcolor: 'rgba(255,255,255,0.04)', '&:hover': { color: cores.textoForte } }}
+                                                            sx={{ color: cores.textoSecundario, bgcolor: branco(0.04), '&:hover': { color: cores.textoForte } }}
                                                         >
                                                             <EditIcon fontSize="small" />
                                                         </IconButton>
@@ -354,7 +355,7 @@ const GerenciarCamerasModal = ({ open, onClose, cameras = [], onCamerasUpdated, 
                                                         <IconButton
                                                             size="small"
                                                             onClick={() => handleDelete(c.id, c.nome)}
-                                                            sx={{ color: cores.textoSecundario, bgcolor: 'rgba(255,255,255,0.04)', '&:hover': { color: cores.erro } }}
+                                                            sx={{ color: cores.textoSecundario, bgcolor: branco(0.04), '&:hover': { color: cores.erro } }}
                                                         >
                                                             <DeleteIcon fontSize="small" />
                                                         </IconButton>
@@ -369,7 +370,7 @@ const GerenciarCamerasModal = ({ open, onClose, cameras = [], onCamerasUpdated, 
                     </Box>
             </DialogContent>
 
-            <DialogActions sx={{ p: { xs: 1.5, sm: 2.5 }, borderTop: '1px solid rgba(255,255,255,0.08)', gap: 1 }}>
+            <DialogActions sx={{ p: { xs: 1.5, sm: 2.5 }, borderTop: `1px solid ${branco(0.08)}`, gap: 1 }}>
                 <Button variant="outlined" fullWidth onClick={onClose} sx={{ ...botaoSecundario, maxWidth: { sm: 140 } }}>
                     Fechar
                 </Button>

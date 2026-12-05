@@ -22,6 +22,7 @@ import api from '../services/api';
 import { useSnackbar } from 'notistack';
 import { botaoSecundario, cores, direcao, tom } from '../styles/tokens';
 import PessoasNzt from '../components/pessoa/nzt/PessoasNzt';
+import { branco, neon, preto } from '../utils/corLegada';
 
 
 const Pessoas = () => {
@@ -198,15 +199,15 @@ const Pessoas = () => {
           sx={{ 
             mb: 2.5, 
             minHeight: 40,
-            '& .MuiTab-root': { color: 'rgba(255,255,255,0.5)', fontWeight: 700, minHeight: 40, py: 0.5, fontSize: '0.8125rem' }, 
-            '& .Mui-selected': { color: '#00D4FF !important' }, 
+            '& .MuiTab-root': { color: branco(0.5), fontWeight: 700, minHeight: 40, py: 0.5, fontSize: '0.8125rem' }, 
+            '& .Mui-selected': { color: `${neon('#00D4FF')} !important` }, 
             '& .MuiTabs-indicator': { backgroundColor: cores.primaria } 
           }}
         >
           <Tab value="TODOS" label="Todos" />
           <Tab value="ativos" label="Ativos" />
           <Tab value="pendentes" label="Pendentes" />
-          <Tab value="bloqueados" label="Bloqueados" sx={{ '&.Mui-selected': { color: '#FF3366 !important' }, '&:not(.Mui-selected):hover': { color: 'rgba(255,51,102,0.6)' } }} />
+          <Tab value="bloqueados" label="Bloqueados" sx={{ '&.Mui-selected': { color: `${neon('#FF3366')} !important` }, '&:not(.Mui-selected):hover': { color: 'rgba(255,51,102,0.6)' } }} />
         </Tabs>
 
         <TextField
@@ -216,10 +217,10 @@ const Pessoas = () => {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           InputProps={{
-            startAdornment: <SearchIcon sx={{ color: 'rgba(255,255,255,0.4)', mr: 1, fontSize: 20 }} />,
+            startAdornment: <SearchIcon sx={{ color: branco(0.4), mr: 1, fontSize: 20 }} />,
             sx: { 
               height: 38,
-              bgcolor: 'rgba(0,0,0,0.25)', 
+              bgcolor: preto(0.25), 
               borderRadius: 1.5, 
               color: cores.textoForte, 
               fontSize: '0.875rem' 
@@ -333,7 +334,7 @@ const Pessoas = () => {
             value={blockJustification}
             onChange={(e) => setBlockJustification(e.target.value)}
             InputProps={{
-              sx: { height: 38, bgcolor: 'rgba(255,255,255,0.05)', borderRadius: 1.5, color: cores.textoForte, fontSize: '0.875rem' }
+              sx: { height: 38, bgcolor: branco(0.05), borderRadius: 1.5, color: cores.textoForte, fontSize: '0.875rem' }
             }}
           />
         </DialogContent>

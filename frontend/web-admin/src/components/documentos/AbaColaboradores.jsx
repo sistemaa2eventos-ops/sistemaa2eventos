@@ -10,6 +10,7 @@ import ListaDocumentos from './ListaDocumentos';
 import { SITUACAO_DOCUMENTAL, MOTIVO_PENDENCIA, chipSx } from './documentosUtils';
 import NeonButton from '../common/NeonButton';
 import { cores } from '../../styles/tokens';
+import { branco, preto } from '../../utils/corLegada';
 
 const POR_PAGINA = 30;
 
@@ -83,8 +84,8 @@ const AbaColaboradores = ({ onAuditar, recarregarToken }) => {
                     placeholder="Buscar por nome, CPF, e-mail, telefone, função, empresa ou CNPJ..."
                     value={busca}
                     onChange={(e) => setBusca(e.target.value)}
-                    InputProps={{ startAdornment: <SearchIcon sx={{ color: 'rgba(255,255,255,0.4)', mr: 1.5 }} /> }}
-                    sx={{ '& .MuiOutlinedInput-root': { color: cores.textoForte, '& fieldset': { borderColor: 'rgba(255,255,255,0.1)' } } }}
+                    InputProps={{ startAdornment: <SearchIcon sx={{ color: branco(0.4), mr: 1.5 }} /> }}
+                    sx={{ '& .MuiOutlinedInput-root': { color: cores.textoForte, '& fieldset': { borderColor: branco(0.1) } } }}
                 />
                 <FormControlLabel
                     control={<Switch checked={somentePendentes} onChange={(e) => setSomentePendentes(e.target.checked)} />}
@@ -92,7 +93,7 @@ const AbaColaboradores = ({ onAuditar, recarregarToken }) => {
                 />
             </Stack>
 
-            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', display: 'block', mb: 1 }}>
+            <Typography variant="caption" sx={{ color: branco(0.5), display: 'block', mb: 1 }}>
                 {total} colaborador(es)
             </Typography>
 
@@ -101,14 +102,14 @@ const AbaColaboradores = ({ onAuditar, recarregarToken }) => {
                 const docs = p.documentos.map(d => ({ ...d, tipo_entidade: 'pessoa', entidade_nome: p.nome_completo, entidade_doc: p.cpf }));
                 return (
                     <Accordion key={p.id} disableGutters sx={{
-                        mb: 1, bgcolor: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)',
+                        mb: 1, bgcolor: branco(0.03), border: `1px solid ${branco(0.08)}`,
                         borderRadius: '8px !important', '&:before': { display: 'none' }
                     }}>
                         <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: cores.primaria }} />}>
                             <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }} sx={{ width: '100%', pr: 1 }}>
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
                                     <Typography sx={{ color: cores.textoForte, fontWeight: 700 }} noWrap>{p.nome_completo}</Typography>
-                                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.55)' }}>
+                                    <Typography variant="caption" sx={{ color: branco(0.55) }}>
                                         CPF {p.cpf || '—'} · {p.funcao || 'sem função'}{p.empresa_nome ? ` · ${p.empresa_nome}` : ''}
                                         {p.email ? ` · ${p.email}` : ''}
                                     </Typography>
@@ -159,7 +160,7 @@ const AbaColaboradores = ({ onAuditar, recarregarToken }) => {
                                             <Typography variant="caption" sx={{ color: cores.alerta, fontWeight: 700 }}>
                                                 {p.liberado_hoje ? 'Entrada liberada hoje' : 'Documentação pendente: entrada barrada no check-in'}
                                             </Typography>
-                                            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.7)', display: 'block' }}>
+                                            <Typography variant="caption" sx={{ color: branco(0.7), display: 'block' }}>
                                                 {p.liberado_hoje
                                                     ? `Motivo: ${p.liberado_hoje_motivo || '—'}. Amanhã volta a ser barrada se a pendência continuar.`
                                                     : 'Libere por um dia para permitir a entrada só hoje.'}
@@ -186,7 +187,7 @@ const AbaColaboradores = ({ onAuditar, recarregarToken }) => {
 
             {carregando && <Box sx={{ textAlign: 'center', py: 3 }}><CircularProgress sx={{ color: cores.primaria }} /></Box>}
             {!carregando && itens.length === 0 && (
-                <Typography sx={{ color: 'rgba(255,255,255,0.5)', textAlign: 'center', py: 6 }}>Nenhum colaborador encontrado.</Typography>
+                <Typography sx={{ color: branco(0.5), textAlign: 'center', py: 6 }}>Nenhum colaborador encontrado.</Typography>
             )}
             {!carregando && itens.length < total && (
                 <Box sx={{ textAlign: 'center', mt: 2 }}>
@@ -199,9 +200,9 @@ const AbaColaboradores = ({ onAuditar, recarregarToken }) => {
                 <DialogTitle sx={{ bgcolor: 'rgba(255, 184, 0, 0.1)', borderBottom: '1px solid #FFB800', color: cores.textoForte }}>
                     Liberar por um dia
                 </DialogTitle>
-                <DialogContent sx={{ bgcolor: 'rgba(0,0,0,0.3)', pt: 2 }}>
+                <DialogContent sx={{ bgcolor: preto(0.3), pt: 2 }}>
                     {pessoaLiberacao && (
-                        <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.8)', mb: 2 }}>
+                        <Typography variant="body2" sx={{ color: branco(0.8), mb: 2 }}>
                             Permitir entrada de <strong>{pessoaLiberacao.nome_completo}</strong> hoje, mesmo com documentação pendente.
                             Amanhã volta a estar pendente automaticamente.
                         </Typography>
@@ -216,11 +217,11 @@ const AbaColaboradores = ({ onAuditar, recarregarToken }) => {
                         onChange={(e) => setMotivoLiberacao(e.target.value)}
                         placeholder="Ex: Aguardando entrega do documento"
                         disabled={liberandoHoje}
-                        sx={{ '& .MuiOutlinedInput-root': { color: cores.textoForte, '& fieldset': { borderColor: 'rgba(255,255,255,0.2)' } } }}
+                        sx={{ '& .MuiOutlinedInput-root': { color: cores.textoForte, '& fieldset': { borderColor: branco(0.2) } } }}
                     />
                 </DialogContent>
-                <DialogActions sx={{ p: 2, bgcolor: 'rgba(0,0,0,0.3)' }}>
-                    <Button onClick={() => setOpenLiberarModal(false)} disabled={liberandoHoje} sx={{ color: 'rgba(255,255,255,0.6)' }}>
+                <DialogActions sx={{ p: 2, bgcolor: preto(0.3) }}>
+                    <Button onClick={() => setOpenLiberarModal(false)} disabled={liberandoHoje} sx={{ color: branco(0.6) }}>
                         Cancelar
                     </Button>
                     <NeonButton onClick={handleLiberarUmDia} loading={liberandoHoje} disabled={motivoLiberacao.trim().length < 3}>

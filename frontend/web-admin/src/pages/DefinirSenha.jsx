@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import NeonButton from '../components/common/NeonButton';
 import { cores, tom } from '../styles/tokens';
+import { preto } from '../utils/corLegada';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -80,7 +81,7 @@ const DefinirSenha = () => {
                 <Box sx={{
                     p: { xs: 4, sm: 5 }, textAlign: 'center', borderRadius: '12px',
                     background: 'linear-gradient(135deg, rgba(10,22,40,0.8) 0%, rgba(15,30,55,0.8) 100%)',
-                    border: '1px solid rgba(0, 212, 255, 0.2)', boxShadow: '0 24px 80px rgba(0,0,0,0.6), 0 0 40px rgba(0, 212, 255, 0.1)'
+                    border: '1px solid rgba(0, 212, 255, 0.2)', boxShadow: `0 24px 80px ${preto(0.6)}, 0 0 40px rgba(0, 212, 255, 0.1)`
                 }}>
                     <Typography variant="h5" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700, color: cores.textoForte, mb: 0.5 }}>
                         {link.tipo === 'invite' ? 'Ativar conta' : 'Definir nova senha'}

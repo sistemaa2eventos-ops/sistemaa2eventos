@@ -10,6 +10,7 @@ import {
 import PessoaFoto from '../common/PessoaFoto';
 import { formatLocalTime } from '../../utils/dateUtils';
 import { cores } from '../../styles/tokens';
+import { branco, preto } from '../../utils/corLegada';
 
 /**
  * Lista dos últimos acessos (check-in/checkout) em tempo real.
@@ -52,7 +53,7 @@ const RecentAccessList = ({
           gap: 1.25,
           mb: 1.5,
           pb: 1.25,
-          borderBottom: '1px solid rgba(255,255,255,0.08)'
+          borderBottom: `1px solid ${branco(0.08)}`
         }}
       >
         <Stack direction="row" alignItems="center" spacing={1} sx={{ flex: 1, minWidth: 160 }}>
@@ -79,8 +80,8 @@ const RecentAccessList = ({
           onChange={(e) => setFilterText(e.target.value)}
           sx={{ width: { xs: '100%', sm: 240 } }}
           InputProps={{
-            startAdornment: <SearchIcon sx={{ color: 'rgba(255,255,255,0.4)', mr: 1, fontSize: 18 }} />,
-            sx: { bgcolor: 'rgba(0,0,0,0.25)', borderRadius: 1.5, color: cores.textoForte, fontSize: '0.8125rem', height: 36 }
+            startAdornment: <SearchIcon sx={{ color: branco(0.4), mr: 1, fontSize: 18 }} />,
+            sx: { bgcolor: preto(0.25), borderRadius: 1.5, color: cores.textoForte, fontSize: '0.8125rem', height: 36 }
           }}
         />
         {acoes}
@@ -106,9 +107,9 @@ const RecentAccessList = ({
                 sx={{
                   px: { xs: 1.25, sm: 1.5 },
                   py: 1,
-                  bgcolor: isFirst ? `${accentColor}14` : 'rgba(255, 255, 255, 0.02)',
+                  bgcolor: isFirst ? `${accentColor}14` : branco(0.02),
                   borderRadius: 1.5,
-                  border: isFirst ? `1px solid ${accentColor}80` : '1px solid rgba(255, 255, 255, 0.06)',
+                  border: isFirst ? `1px solid ${accentColor}80` : `1px solid ${branco(0.06)}`,
                   display: 'flex',
                   gap: { xs: 1.15, sm: 1.5 },
                   alignItems: 'center',
@@ -144,7 +145,7 @@ const RecentAccessList = ({
                       />
                     )}
                   </Stack>
-                  <Typography variant="caption" noWrap sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'rgba(255,255,255,0.7)', fontSize: '0.75rem' }}>
+                  <Typography variant="caption" noWrap sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: branco(0.7), fontSize: '0.75rem' }}>
                     <CompanyIcon sx={{ fontSize: 14, color: accentColor, flexShrink: 0 }} />
                     {empresa}{funcao ? ` · ${funcao}` : ''}
                   </Typography>
@@ -156,8 +157,8 @@ const RecentAccessList = ({
                 </Box>
 
                 {pulseira && (
-                  <Box sx={{ display: { xs: 'none', sm: 'block' }, textAlign: 'center', px: 1.25, py: 0.5, bgcolor: 'rgba(0,0,0,0.35)', borderRadius: 1, border: `1px solid ${accentColor}30`, flexShrink: 0 }}>
-                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', display: 'block', lineHeight: 1.2 }}>
+                  <Box sx={{ display: { xs: 'none', sm: 'block' }, textAlign: 'center', px: 1.25, py: 0.5, bgcolor: preto(0.35), borderRadius: 1, border: `1px solid ${accentColor}30`, flexShrink: 0 }}>
+                    <Typography variant="caption" sx={{ color: branco(0.6), display: 'block', lineHeight: 1.2 }}>
                       Pulseira
                     </Typography>
                     <Typography variant="body2" fontWeight={700} color={accentColor}>

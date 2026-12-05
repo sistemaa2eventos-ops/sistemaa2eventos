@@ -16,6 +16,7 @@ import NeonButton from '../../components/common/NeonButton';
 import PageHeader from '../../components/common/PageHeader';
 
 import { botaoSecundario, cores } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 const ConfigBancoDados = () => {
     const { enqueueSnackbar } = useSnackbar();
     const [syncing, setSyncing] = useState(false);
@@ -202,7 +203,7 @@ const ConfigBancoDados = () => {
                             variant="outlined"
                             startIcon={<HistoryIcon />}
                             onClick={handleViewLogs}
-                            sx={{ mt: 2, borderColor: 'rgba(255,255,255,0.2)', color: 'text.secondary' }}
+                            sx={{ mt: 2, borderColor: branco(0.2), color: 'text.secondary' }}
                         >
                             Ver logs de execução
                         </Button>
@@ -228,7 +229,7 @@ const ConfigBancoDados = () => {
                         <CloseIcon />
                     </IconButton>
                 </DialogTitle>
-                <DialogContent dividers sx={{ borderColor: 'rgba(255,255,255,0.1)' }}>
+                <DialogContent dividers sx={{ borderColor: branco(0.1) }}>
                     {syncHistory.length > 0 ? (
                         <Box sx={{ overflowX: 'auto' }}>
                         <Table size="small" sx={{ minWidth: 520 }}>

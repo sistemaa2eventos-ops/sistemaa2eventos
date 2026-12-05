@@ -39,6 +39,7 @@ import AbaEmpresas from '../components/documentos/AbaEmpresas';
 import AbaVencimentos from '../components/documentos/AbaVencimentos';
 
 import { comoRotulo } from '../utils/formatadores';
+import { branco, neon, preto } from '../utils/corLegada';
 const MOTIVOS_REENVIO = [
     'Foto cortada ou ilegível (não é possível ler os dados)',
     'Falta o verso do documento (RG / CNH)',
@@ -262,12 +263,12 @@ const AuditoriaDocumental = () => {
                     <Typography variant="body2" sx={{ fontWeight: 700, color: cores.textoForte, '&:hover': { color: cores.primaria } }}>
                         {String(val || 'Nome Indisponível')}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)' }}>
+                    <Typography variant="caption" sx={{ color: branco(0.6) }}>
                         Doc: {String(row.entidade_doc || '—')}
                     </Typography>
                     {row.tipo_entidade === 'pessoa' && (
                         <>
-                            <Typography variant="caption" display="block" sx={{ color: 'rgba(255,255,255,0.6)' }}>
+                            <Typography variant="caption" display="block" sx={{ color: branco(0.6) }}>
                                 {row.cadastrado_em
                                     ? `Cadastro ${new Date(row.cadastrado_em).toLocaleDateString('pt-BR')} · há ${row.dias_pendente} dia(s)`
                                     : 'Cadastro sem data'}
@@ -314,7 +315,7 @@ const AuditoriaDocumental = () => {
             label: 'Submissão',
             minWidth: 120,
             format: (val) => (
-                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.7)' }}>
+                <Typography variant="caption" sx={{ color: branco(0.7) }}>
                     {val ? new Date(val).toLocaleDateString('pt-BR') : '—'}
                 </Typography>
             )
@@ -447,8 +448,8 @@ const AuditoriaDocumental = () => {
             </Grid>
 
             <Tabs value={aba} onChange={(e, v) => setAba(v)} sx={{
-                mb: 2, '& .MuiTab-root': { color: 'rgba(255,255,255,0.6)', fontWeight: 700 },
-                '& .Mui-selected': { color: '#00D4FF !important' }, '& .MuiTabs-indicator': { bgcolor: cores.primaria }
+                mb: 2, '& .MuiTab-root': { color: branco(0.6), fontWeight: 700 },
+                '& .Mui-selected': { color: `${neon('#00D4FF')} !important` }, '& .MuiTabs-indicator': { bgcolor: cores.primaria }
             }}>
                 <Tab label={`Fila de análise (${stats.pendentes})`} />
                 <Tab label="Colaboradores" />
@@ -484,14 +485,14 @@ const AuditoriaDocumental = () => {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     InputProps={{
-                        startAdornment: <SearchIcon sx={{ color: 'rgba(255,255,255,0.4)', mr: 1.5 }} />
+                        startAdornment: <SearchIcon sx={{ color: branco(0.4), mr: 1.5 }} />
                     }}
                     sx={{
-                        bgcolor: 'rgba(255,255,255,0.03)',
+                        bgcolor: branco(0.03),
                         borderRadius: 1.5,
                         '& .MuiOutlinedInput-root': {
                             color: cores.textoForte,
-                            '& fieldset': { borderColor: 'rgba(255,255,255,0.1)' },
+                            '& fieldset': { borderColor: branco(0.1) },
                             '&:hover fieldset': { borderColor: cores.primaria },
                             '&.Mui-focused fieldset': { borderColor: cores.primaria }
                         }
@@ -512,7 +513,7 @@ const AuditoriaDocumental = () => {
                         backgroundColor: 'rgba(15, 20, 32, 0.98)',
                         border: '1px solid rgba(0, 212, 255, 0.4)',
                         borderRadius: 8,
-                        boxShadow: '0 8px 30px rgba(0,0,0,0.7)',
+                        boxShadow: `0 8px 30px ${preto(0.7)}`,
                         px: 3, py: 1.2,
                         display: 'flex', alignItems: 'center', gap: 2,
                         backdropFilter: 'blur(16px)'
@@ -520,7 +521,7 @@ const AuditoriaDocumental = () => {
                         <Typography variant="body2" sx={{ fontWeight: 700, color: cores.primaria }}>
                             {selectedDocs.length} selecionado(s)
                         </Typography>
-                        <Divider orientation="vertical" flexItem sx={{ borderColor: 'rgba(255,255,255,0.2)' }} />
+                        <Divider orientation="vertical" flexItem sx={{ borderColor: branco(0.2) }} />
                         
                         <Button
                             size="small"
@@ -559,7 +560,7 @@ const AuditoriaDocumental = () => {
                     <Box sx={{ textAlign: 'center', py: 8 }}>
                         <AssigIcon sx={{ fontSize: 64, color: cores.sucesso, mb: 2, opacity: 0.6 }} />
                         <Typography variant="h5" sx={{ color: cores.sucesso, fontWeight: 700 }}>Fila zero</Typography>
-                        <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.6)', mt: 1 }}>
+                        <Typography variant="body2" sx={{ color: branco(0.6), mt: 1 }}>
                             Parabéns! Todos os documentos enviados foram analisados.
                         </Typography>
                     </Box>
@@ -626,7 +627,7 @@ const AuditoriaDocumental = () => {
             >
                 {previewDoc && (
                     <>
-                        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+                        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${branco(0.08)}` }}>
                             <Box>
                                 <Typography variant="h6" sx={{ color: cores.textoForte, fontWeight: 700 }}>
                                     {previewDoc.titulo || 'Visualização do documento'}
@@ -643,7 +644,7 @@ const AuditoriaDocumental = () => {
                                 >
                                     <OpenInNewIcon />
                                 </IconButton>
-                                <IconButton onClick={() => setOpenPreview(false)} sx={{ color: 'rgba(255,255,255,0.6)' }}>
+                                <IconButton onClick={() => setOpenPreview(false)} sx={{ color: branco(0.6) }}>
                                     <CloseIcon />
                                 </IconButton>
                             </Stack>
@@ -666,22 +667,22 @@ const AuditoriaDocumental = () => {
                                             <Typography variant="h6" sx={{ color: cores.textoForte, fontWeight: 700, mt: 1 }}>
                                                 {previewDoc.entidade_nome}
                                             </Typography>
-                                            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)', mt: 0.5 }}>
+                                            <Typography variant="body2" sx={{ color: branco(0.7), mt: 0.5 }}>
                                                 Documento / CPF: <b>{previewDoc.entidade_doc || '—'}</b>
                                             </Typography>
-                                            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)' }}>
+                                            <Typography variant="body2" sx={{ color: branco(0.7) }}>
                                                 Tipo Entidade: <b>{previewDoc.tipo_entidade?.toUpperCase()}</b>
                                             </Typography>
-                                            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)' }}>
+                                            <Typography variant="body2" sx={{ color: branco(0.7) }}>
                                                 Data de Envio: <b>{new Date(previewDoc.data_inclusao || previewDoc.created_at).toLocaleDateString('pt-BR')}</b>
                                             </Typography>
 
-                                            <Divider sx={{ borderColor: 'rgba(255,255,255,0.1)', my: 2 }} />
+                                            <Divider sx={{ borderColor: branco(0.1), my: 2 }} />
 
                                             <Typography variant="caption" sx={{ color: cores.alerta, display: 'block', mb: 1, fontWeight: 700 }}>
                                                 Critérios de conferência:
                                             </Typography>
-                                            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', display: 'block' }}>
+                                            <Typography variant="caption" sx={{ color: branco(0.6), display: 'block' }}>
                                                 • Nitidez da foto e legibilidade dos dados<br />
                                                 • Presença de assinatura/CRM (ASO)<br />
                                                 • Validade dentro do período do evento
@@ -783,14 +784,14 @@ const AuditoriaDocumental = () => {
                         {/* Dropdown de Motivos Pré-definidos */}
                         {(acao === 'reenvio_solicitado' || acao === 'reprovado') && (
                             <FormControl fullWidth sx={{ mt: 1 }}>
-                                <InputLabel sx={{ color: 'rgba(255,255,255,0.7)' }}>Motivo pré-definido</InputLabel>
+                                <InputLabel sx={{ color: branco(0.7) }}>Motivo pré-definido</InputLabel>
                                 <Select
                                     value={motivoPredefinido}
                                     label="Motivo pré-definido"
                                     onChange={(e) => setMotivoPredefinido(e.target.value)}
                                     sx={{
                                         color: cores.textoForte,
-                                        '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.2)' }
+                                        '& .MuiOutlinedInput-notchedOutline': { borderColor: branco(0.2) }
                                     }}
                                 >
                                     {(acao === 'reenvio_solicitado' ? MOTIVOS_REENVIO : MOTIVOS_REPROVACAO).map((m, idx) => (
@@ -803,12 +804,12 @@ const AuditoriaDocumental = () => {
                         {/* Tipo do documento (classificação usada nas regras por função) */}
                         {tiposDocumento.length > 0 && (
                             <FormControl fullWidth sx={{ mt: 1 }}>
-                                <InputLabel sx={{ color: 'rgba(255,255,255,0.7)' }}>Tipo do documento</InputLabel>
+                                <InputLabel sx={{ color: branco(0.7) }}>Tipo do documento</InputLabel>
                                 <Select
                                     value={tipoDocumentoId}
                                     label="Tipo do documento"
                                     onChange={(e) => setTipoDocumentoId(e.target.value)}
-                                    sx={{ color: cores.textoForte, '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.2)' } }}
+                                    sx={{ color: cores.textoForte, '& .MuiOutlinedInput-notchedOutline': { borderColor: branco(0.2) } }}
                                 >
                                     <MenuItem value=""><em>Não classificado</em></MenuItem>
                                     {tiposDocumento.map(t => (
@@ -832,7 +833,7 @@ const AuditoriaDocumental = () => {
                                     mt: 1,
                                     '& .MuiOutlinedInput-root': {
                                         color: cores.textoForte,
-                                        '& fieldset': { borderColor: tipoSelecionado?.exige_validade && !dataValidade ? cores.alerta : 'rgba(255,255,255,0.2)' }
+                                        '& fieldset': { borderColor: tipoSelecionado?.exige_validade && !dataValidade ? cores.alerta : branco(0.2) }
                                     }
                                 }}
                             />
@@ -851,7 +852,7 @@ const AuditoriaDocumental = () => {
                                     mt: 1,
                                     '& .MuiOutlinedInput-root': {
                                         color: cores.textoForte,
-                                        '& fieldset': { borderColor: 'rgba(255,255,255,0.2)' }
+                                        '& fieldset': { borderColor: branco(0.2) }
                                     }
                                 }}
                             />
@@ -869,7 +870,7 @@ const AuditoriaDocumental = () => {
                             sx={{
                                 '& .MuiOutlinedInput-root': {
                                     color: cores.textoForte,
-                                    '& fieldset': { borderColor: 'rgba(255,255,255,0.2)' }
+                                    '& fieldset': { borderColor: branco(0.2) }
                                 }
                             }}
                         />

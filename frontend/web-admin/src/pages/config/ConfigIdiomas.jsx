@@ -16,6 +16,7 @@ import GlassCard from '../../components/common/GlassCard';
 import NeonButton from '../../components/common/NeonButton';
 import api from '../../services/api';
 import { cores, tom } from '../../styles/tokens';
+import { branco, neon, preto } from '../../utils/corLegada';
 
 const normalizeLanguageCode = (code) => {
     if (!code) return 'pt-BR';
@@ -156,7 +157,7 @@ const ConfigIdiomas = () => {
             />
 
             <GlassCard sx={{ p: { xs: 2, md: 4 }, mt: 4 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3, pb: 2, borderBottom: '1px solid rgba(255,255,255,0.05)', flexWrap: 'wrap', gap: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3, pb: 2, borderBottom: `1px solid ${branco(0.05)}`, flexWrap: 'wrap', gap: 2 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                         <LangIcon sx={{ color: cores.primaria, fontSize: 32 }} />
                         <Box>
@@ -197,7 +198,7 @@ const ConfigIdiomas = () => {
                                 <Card
                                     sx={{
                                         background: isAtivo ? tom(cores.primaria, 0.12) : 'rgba(10, 22, 40, 0.6)',
-                                        border: isAtivo ? '2px solid #00D4FF' : '1px solid rgba(255, 255, 255, 0.1)',
+                                        border: isAtivo ? `2px solid ${neon('#00D4FF')}` : `1px solid ${branco(0.1)}`,
                                         boxShadow: isAtivo ? '0 0 20px rgba(0, 212, 255, 0.25)' : 'none',
                                         borderRadius: 1.5,
                                         transition: 'background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, opacity 0.25s ease, transform 0.25s ease',
@@ -217,7 +218,7 @@ const ConfigIdiomas = () => {
                                             </Typography>
                                             {isAtivo ? (
                                                 <Chip
-                                                    icon={<CheckCircleIcon sx={{ fontSize: '16px !important', color: '#00FF88 !important' }} />}
+                                                    icon={<CheckCircleIcon sx={{ fontSize: '16px !important', color: `${neon('#00FF88')} !important` }} />}
                                                     label="Ativo"
                                                     size="small"
                                                     sx={{
@@ -238,7 +239,7 @@ const ConfigIdiomas = () => {
                                             <Typography variant="h6" sx={{ fontWeight: 700, color: isAtivo ? cores.primaria : cores.textoForte, mb: 0.2 }}>
                                                 {item.name}
                                             </Typography>
-                                            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', display: 'block' }}>
+                                            <Typography variant="caption" sx={{ color: branco(0.6), display: 'block' }}>
                                                 {item.country} &bull; {item.desc}
                                             </Typography>
                                         </Box>
@@ -250,7 +251,7 @@ const ConfigIdiomas = () => {
                 </Grid>
 
                 {/* Seleção alternativa por Dropdown com botão Aplicar */}
-                <Box sx={{ p: 2.5, borderRadius: 1.5, bgcolor: 'rgba(0, 0, 0, 0.25)', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                <Box sx={{ p: 2.5, borderRadius: 1.5, bgcolor: preto(0.25), border: `1px solid ${branco(0.05)}` }}>
                     <Grid container spacing={2} alignItems="center">
                         <Grid item xs={12} md={7}>
                             <Typography variant="body1" sx={{ fontWeight: 600, color: cores.textoForte }}>

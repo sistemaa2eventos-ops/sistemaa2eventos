@@ -17,6 +17,7 @@ import GlassCard from '../../components/common/GlassCard';
 import api from '../../services/api';
 import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 import { cores, tom } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 const ConfigEvento = () => {
     const confirmar = useConfirmacao();
@@ -173,7 +174,7 @@ const ConfigEvento = () => {
                         </Box>
 
                         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>Destinatários:</Typography>
-                        <Box sx={{ mb: 2, display: 'flex', flexWrap: 'wrap', gap: 1, minHeight: 40, p: 1, border: '1px solid rgba(255,255,255,0.1)', borderRadius: 1.5 }}>
+                        <Box sx={{ mb: 2, display: 'flex', flexWrap: 'wrap', gap: 1, minHeight: 40, p: 1, border: `1px solid ${branco(0.1)}`, borderRadius: 1.5 }}>
                             {settings.relatorio_emails.map((email, i) => (
                                 <Chip 
                                     key={i} 

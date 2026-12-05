@@ -10,6 +10,7 @@ import PhotoCapture from '../components/common/PhotoCapture';
 import api from '../services/api';
 import { reduzirFoto } from '../utils/FaceValidator';
 import { cores } from '../styles/tokens';
+import { branco } from '../utils/corLegada';
 
 const PortalCadastro = () => {
     const [searchParams] = useSearchParams();
@@ -172,7 +173,7 @@ const PortalCadastro = () => {
                     border: '1px solid rgba(0, 212, 255, 0.1)',
                     backdropFilter: 'blur(10px)'
                 }}>
-                    <Box sx={{ textAlign: 'center', mb: 4, pb: 3, borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                    <Box sx={{ textAlign: 'center', mb: 4, pb: 3, borderBottom: `1px solid ${branco(0.05)}` }}>
                         <Typography variant="h5" color={cores.textoForte} sx={{ fontWeight: 700 }}>{empresaData.eventos?.nome || 'Evento Principal'}</Typography>
                         <Typography color="text.secondary" sx={{ mt: 1 }}>Credenciamento via <strong>{empresaData.nome}</strong></Typography>
                     </Box>
@@ -194,7 +195,7 @@ const PortalCadastro = () => {
                             <Typography variant="caption" sx={{ mt: 1, color: 'text.secondary' }}>* Só você na foto, de frente, rosto nítido e sem óculos escuros.</Typography>
                         </Box>
                         
-                        <Divider sx={{ my: 4, borderColor: 'rgba(255,255,255,0.05)' }} />
+                        <Divider sx={{ my: 4, borderColor: branco(0.05) }} />
 
                         {/* SEÇÃO 2: DADOS PESSOAIS */}
                         <Typography variant="overline" sx={{ color: cores.primaria, fontWeight: 700, fontSize: '1rem', mb: 2, display: 'block' }}>2. Dados pessoais</Typography>
@@ -222,7 +223,7 @@ const PortalCadastro = () => {
                             </Grid>
                         </Grid>
 
-                        <Divider sx={{ my: 4, borderColor: 'rgba(255,255,255,0.05)' }} />
+                        <Divider sx={{ my: 4, borderColor: branco(0.05) }} />
 
                         {/* SEÇÃO 3: EVENTO */}
                         <Typography variant="overline" sx={{ color: cores.primaria, fontWeight: 700, fontSize: '1rem', mb: 2, display: 'block' }}>3. Integração</Typography>
@@ -247,20 +248,20 @@ const PortalCadastro = () => {
                             </Grid>
                         </Grid>
 
-                        <Divider sx={{ my: 4, borderColor: 'rgba(255,255,255,0.05)' }} />
+                        <Divider sx={{ my: 4, borderColor: branco(0.05) }} />
 
                         {/* SEÇÃO 4: DOCUMENTOS */}
                         <Typography variant="overline" sx={{ color: cores.primaria, fontWeight: 700, fontSize: '1rem', mb: 2, display: 'block' }}>4. Auditoria documental</Typography>
                         <Grid container spacing={3}>
                             <Grid item xs={12} sm={6} textAlign="center">
                                 <input type="file" accept="image/*,.pdf" style={{ display: 'none' }} ref={docFrenteRef} onChange={e => handleDocUpload(e, 'frente')} />
-                                <Button fullWidth variant="outlined" startIcon={<CloudUpload />} sx={{ height: 100, borderColor: 'rgba(255,255,255,0.1)', color: cores.textoForte }} onClick={() => docFrenteRef.current.click()}>
+                                <Button fullWidth variant="outlined" startIcon={<CloudUpload />} sx={{ height: 100, borderColor: branco(0.1), color: cores.textoForte }} onClick={() => docFrenteRef.current.click()}>
                                     {formData.documentos.find(d => d.name.includes('frente')) ? 'Documento Frente Anexado' : 'Enviar RG/CNH (Frente)'}
                                 </Button>
                             </Grid>
                             <Grid item xs={12} sm={6} textAlign="center">
                                 <input type="file" accept="image/*,.pdf" style={{ display: 'none' }} ref={docVersoRef} onChange={e => handleDocUpload(e, 'verso')} />
-                                <Button fullWidth variant="outlined" startIcon={<CloudUpload />} sx={{ height: 100, borderColor: 'rgba(255,255,255,0.1)', color: cores.textoForte }} onClick={() => docVersoRef.current.click()}>
+                                <Button fullWidth variant="outlined" startIcon={<CloudUpload />} sx={{ height: 100, borderColor: branco(0.1), color: cores.textoForte }} onClick={() => docVersoRef.current.click()}>
                                     {formData.documentos.find(d => d.name.includes('verso')) ? 'Documento Verso Anexado' : 'Enviar RG/CNH (Verso)'}
                                 </Button>
                             </Grid>

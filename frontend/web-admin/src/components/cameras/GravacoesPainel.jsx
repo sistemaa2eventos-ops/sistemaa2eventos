@@ -8,6 +8,7 @@ import { useSnackbar } from 'notistack';
 import api from '../../services/api';
 import GlassCard from '../common/GlassCard';
 import { urlGravacao } from '../../utils/cameraMedia';
+import { branco } from '../../utils/corLegada';
 
 const hora = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—');
 const duracao = (a, b) => {
@@ -114,7 +115,7 @@ const GravacoesPainel = ({ cameras = [] }) => {
                 </Box>
             ) : (
                 <TableContainer sx={{ overflowX: 'auto' }}>
-                    <Table size="small" sx={{ minWidth: 720, '& td, & th': { borderColor: 'rgba(255,255,255,0.08)' } }}>
+                    <Table size="small" sx={{ minWidth: 720, '& td, & th': { borderColor: branco(0.08) } }}>
                         <TableHead>
                             <TableRow>
                                 <TableCell>Início</TableCell>

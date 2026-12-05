@@ -38,6 +38,7 @@ import { useEmpresas } from '../hooks/useEmpresas';
 import api from '../services/api';
 
 import { comoRotulo } from '../utils/formatadores';
+import { branco, neon } from '../utils/corLegada';
 /**
  * NZT Relatórios: Central operacional e executiva de relatórios do sistema.
  * Apresenta o Relatório Diário de Acessos consolidado (Empresa, Colaborador, CPF, Função,
@@ -471,7 +472,7 @@ const Reports = () => {
             width: 230,
             format: (val, row) => (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <Avatar sx={{ width: 32, height: 32, bgcolor: cores.superficie, border: '1px solid #00D4FF', color: cores.primaria, fontSize: '0.8125rem', fontWeight: 700 }}>
+                    <Avatar sx={{ width: 32, height: 32, bgcolor: cores.superficie, border: `1px solid ${neon('#00D4FF')}`, color: cores.primaria, fontSize: '0.8125rem', fontWeight: 700 }}>
                         {val?.charAt(0) || 'O'}
                     </Avatar>
                     <Box sx={{ minWidth: 0 }}>
@@ -513,7 +514,7 @@ const Reports = () => {
             width: 150,
             format: (val) => (
                 <Chip
-                    icon={<TimeIcon sx={{ fontSize: '14px !important', color: '#00FF88 !important' }} />}
+                    icon={<TimeIcon sx={{ fontSize: '14px !important', color: `${neon('#00FF88')} !important` }} />}
                     label={val || '00h 00m 00s'}
                     size="small"
                     sx={{
@@ -561,7 +562,7 @@ const Reports = () => {
                 <Chip
                     label={val || 0}
                     size="small"
-                    sx={{ bgcolor: val > 0 ? 'rgba(255, 51, 102, 0.15)' : 'rgba(255,255,255,0.05)', color: val > 0 ? cores.erro : 'text.secondary', fontWeight: 700, minWidth: 45 }}
+                    sx={{ bgcolor: val > 0 ? 'rgba(255, 51, 102, 0.15)' : branco(0.05), color: val > 0 ? cores.erro : 'text.secondary', fontWeight: 700, minWidth: 45 }}
                 />
             )
         },
@@ -832,7 +833,7 @@ const Reports = () => {
                                 sx={{
                                     '& .MuiToggleButton-root': {
                                         color: cores.textoSecundario,
-                                        borderColor: direcao.nzt ? cores.borda : 'rgba(255,255,255,0.1)',
+                                        borderColor: direcao.nzt ? cores.borda : branco(0.1),
                                         py: 0.4,
                                         px: 1.5,
                                         fontSize: '0.75rem',
@@ -1056,7 +1057,7 @@ const Reports = () => {
                 maxWidth="sm"
                 fullWidth
             >
-                <DialogTitle sx={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                <DialogTitle sx={{ borderBottom: `1px solid ${branco(0.05)}` }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <NoteIcon sx={{ }} />
                         <Typography variant="h6" sx={{ fontWeight: 700 }}>
@@ -1065,7 +1066,7 @@ const Reports = () => {
                     </Box>
                 </DialogTitle>
                 <DialogContent sx={{ pt: 2.5 }}>
-                    <Paper sx={{ p: 2, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.06)' }}>
+                    <Paper sx={{ p: 2, bgcolor: branco(0.03), borderRadius: 1.5, border: `1px solid ${branco(0.06)}` }}>
                         <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap', color: cores.textoForte, lineHeight: 1.6 }}>
                             {notasOperador || 'Nenhum lembrete registrado durante este turno.'}
                         </Typography>
@@ -1085,7 +1086,7 @@ const Reports = () => {
                 maxWidth="md"
                 fullWidth
             >
-                <DialogTitle sx={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                <DialogTitle sx={{ borderBottom: `1px solid ${branco(0.05)}` }}>
                     <Typography variant="h6" sx={{ fontWeight: 700 }}>
                         Relatório consolidado de turno
                     </Typography>
@@ -1133,7 +1134,7 @@ const Reports = () => {
                             </Grid>
 
                             {/* Informações de Login e Logout */}
-                            <Paper sx={{ p: 2, bgcolor: 'rgba(255,255,255,0.02)', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.05)' }}>
+                            <Paper sx={{ p: 2, bgcolor: branco(0.02), borderRadius: 1.5, border: `1px solid ${branco(0.05)}` }}>
                                 <Grid container spacing={2}>
                                     <Grid item xs={12} sm={6}>
                                         <Typography variant="caption" sx={{ color: 'text.secondary' }}>Horário de início (login):</Typography>

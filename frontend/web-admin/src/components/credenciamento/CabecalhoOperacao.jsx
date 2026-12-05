@@ -9,6 +9,7 @@ import {
 import EstacaoFacialSelector from '../common/EstacaoFacialSelector';
 import AreaSelector from '../common/AreaSelector';
 import { cores } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 /** Abre os registros de entrada/saída numa janela separada (pode ir para outro monitor). */
 export const abrirJanelaRegistros = (tipo) => {
@@ -58,7 +59,7 @@ const CabecalhoOperacao = ({
         <Typography variant="h5" fontWeight={700} lineHeight={1.2} color={cores.textoForte} sx={{ fontSize: { xs: '1.2rem', sm: '1.5rem' } }}>
           {titulo}
         </Typography>
-        <Typography variant="body2" noWrap sx={{ color: 'rgba(255,255,255,0.6)', fontVariantNumeric: 'tabular-nums', fontSize: { xs: '0.75rem', sm: '0.8125rem' } }}>
+        <Typography variant="body2" noWrap sx={{ color: branco(0.6), fontVariantNumeric: 'tabular-nums', fontSize: { xs: '0.75rem', sm: '0.8125rem' } }}>
           {dataHora}
         </Typography>
       </Box>
@@ -69,12 +70,12 @@ const CabecalhoOperacao = ({
         <Tooltip title="Ao autorizar a entrada ou credenciar, abre a janela de impressão da etiqueta/crachá">
           <Box sx={{
             display: 'flex', alignItems: 'center', px: 1.5, py: 0.5,
-            bgcolor: imprimirAtivo ? 'rgba(0, 255, 136, 0.12)' : 'rgba(255, 255, 255, 0.04)',
-            border: `1px solid ${imprimirAtivo ? 'rgba(0, 255, 136, 0.4)' : 'rgba(255, 255, 255, 0.12)'}`,
+            bgcolor: imprimirAtivo ? 'rgba(0, 255, 136, 0.12)' : branco(0.04),
+            border: `1px solid ${imprimirAtivo ? 'rgba(0, 255, 136, 0.4)' : branco(0.12)}`,
             borderRadius: 1.5,
             transition: 'background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease'
           }}>
-            <PrintIcon sx={{ fontSize: 18, color: imprimirAtivo ? cores.sucesso : 'rgba(255, 255, 255, 0.5)', mr: 1 }} />
+            <PrintIcon sx={{ fontSize: 18, color: imprimirAtivo ? cores.sucesso : branco(0.5), mr: 1 }} />
             <FormControlLabel
               control={
                 <Switch
@@ -86,7 +87,7 @@ const CabecalhoOperacao = ({
                 />
               }
               label={
-                <Typography variant="caption" sx={{ color: imprimirAtivo ? cores.sucesso : 'rgba(255, 255, 255, 0.7)', fontWeight: 600, userSelect: 'none' }}>
+                <Typography variant="caption" sx={{ color: imprimirAtivo ? cores.sucesso : branco(0.7), fontWeight: 600, userSelect: 'none' }}>
                   {imprimirAtivo ? 'Imprimir etiqueta: ON' : 'Imprimir etiqueta: OFF'}
                 </Typography>
               }
@@ -103,7 +104,7 @@ const CabecalhoOperacao = ({
           size="small"
           onClick={onToggleQuiosque}
           aria-label={modoQuiosque ? 'Sair do modo quiosque' : 'Entrar no modo quiosque'}
-          sx={{ color: 'rgba(255,255,255,0.7)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 1.5 }}
+          sx={{ color: branco(0.7), border: `1px solid ${branco(0.15)}`, borderRadius: 1.5 }}
         >
           {modoQuiosque ? <ExitKioskIcon fontSize="small" /> : <KioskIcon fontSize="small" />}
         </IconButton>

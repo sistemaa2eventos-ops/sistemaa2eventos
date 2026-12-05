@@ -14,6 +14,7 @@ import { format } from 'date-fns';
 import GlassCard from '../common/GlassCard';
 import NeonButton from '../common/NeonButton';
 import { cores, tom } from '../../styles/tokens';
+import { branco, preto } from '../../utils/corLegada';
 
 const EventBadge = styled(Box)(({ status }) => ({
     fontWeight: 700,
@@ -83,7 +84,7 @@ const EventCard = ({ evento, toggleStatus, handleGerenciar, handleOpenDialog, ha
                         display: 'flex',
                         gap: 1.5,
                         p: 2,
-                        background: 'rgba(0,0,0,0.2)',
+                        background: preto(0.2),
                         borderRadius: 1.5,
                         border: '1px solid rgba(0,212,255,0.05)',
                         mb: 3
@@ -95,7 +96,7 @@ const EventCard = ({ evento, toggleStatus, handleGerenciar, handleOpenDialog, ha
                             {String(evento.total_empresas || 0).padStart(2, '0')}
                         </Typography>
                     </Box>
-                    <Box sx={{ width: '1px', background: 'rgba(255,255,255,0.05)' }} />
+                    <Box sx={{ width: '1px', background: branco(0.05) }} />
                     <Box sx={{ flex: 1, textAlign: 'center' }}>
                         <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>Pessoas</Typography>
                         <Typography variant="h6" sx={{ color: cores.secundaria, fontWeight: 700 }}>

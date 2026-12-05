@@ -23,6 +23,7 @@ import ChecklistObrigatorios from '../documentos/ChecklistObrigatorios';
 import AreasPrevistas from '../areas/AreasPrevistas';
 
 import { botaoSecundario, cores, direcao, tom } from '../../styles/tokens';
+import { branco, neon, preto } from '../../utils/corLegada';
 
 // Etapas no visual NZT: número e nome legíveis no tema claro e no escuro
 const ETAPAS_NZT = {
@@ -133,12 +134,12 @@ const PessoaFormDialog = ({
       <DialogContent sx={{ p: 0, flex: '1 1 auto', display: 'flex', minHeight: 0, overflowY: { xs: 'auto', md: 'hidden' }, overflowX: 'hidden' }}>
         <Grid container sx={{ flex: 1, height: { xs: 'auto', md: '100%' }, minHeight: 0 }}>
           <Grid item xs={12} md={activeStep === 1 ? 4 : 5} sx={{
-            borderRight: { xs: 'none', md: '1px solid rgba(255, 255, 255, 0.05)' },
-            borderBottom: { xs: '1px solid rgba(255, 255, 255, 0.08)', md: 'none' },
+            borderRight: { xs: 'none', md: `1px solid ${branco(0.05)}` },
+            borderBottom: { xs: `1px solid ${branco(0.08)}`, md: 'none' },
             p: { xs: 2, sm: 2.5, md: activeStep === 1 ? 2.5 : 4 }, 
             display: 'flex', 
             flexDirection: 'column', 
-            bgcolor: direcao.nzt ? cores.afundado : 'rgba(0,0,0,0.2)',
+            bgcolor: direcao.nzt ? cores.afundado : preto(0.2),
             overflowY: { xs: 'visible', md: 'auto' }, 
             minHeight: 0, 
             height: { xs: 'auto', md: '100%' },
@@ -156,14 +157,14 @@ const PessoaFormDialog = ({
                     initialPhoto={fotoFormUrl}
                   />
                   <Box sx={{ mt: { xs: 1.5, md: 'auto' }, pt: { xs: 1, md: 3 } }}>
-                    <Typography variant="caption" sx={{ color: direcao.nzt ? cores.textoSecundario : 'rgba(255,255,255,0.4)', textAlign: 'center', display: 'block', fontStyle: direcao.nzt ? 'normal' : 'italic' }}>
+                    <Typography variant="caption" sx={{ color: direcao.nzt ? cores.textoSecundario : branco(0.4), textAlign: 'center', display: 'block', fontStyle: direcao.nzt ? 'normal' : 'italic' }}>
                       A qualidade do enquadramento garante a velocidade de identificação nos terminais.
                     </Typography>
                   </Box>
                 </>
               ) : (
                 <Box sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', p: { xs: 2, md: 4 } }}>
-                  <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.5)', textAlign: 'center' }}>
+                  <Typography variant="body2" sx={{ color: branco(0.5), textAlign: 'center' }}>
                     A coleta biométrica será realizada pelo próprio colaborador via link seguro de convite.
                   </Typography>
                 </Box>
@@ -187,11 +188,11 @@ const PessoaFormDialog = ({
                       component="img" 
                       src={fotoFormUrl} 
                       alt="Foto" 
-                      sx={{ width: 56, height: 56, borderRadius: 1.5, objectFit: 'cover', border: '2px solid #00D4FF' }} 
+                      sx={{ width: 56, height: 56, borderRadius: 1.5, objectFit: 'cover', border: `2px solid ${neon('#00D4FF')}` }} 
                     />
                   ) : (
-                    <Box sx={{ width: 56, height: 56, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed rgba(255,255,255,0.2)' }}>
-                      <CameraIcon sx={{ color: 'rgba(255,255,255,0.3)', fontSize: 22 }} />
+                    <Box sx={{ width: 56, height: 56, borderRadius: 1.5, bgcolor: branco(0.05), display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px dashed ${branco(0.2)}` }}>
+                      <CameraIcon sx={{ color: branco(0.3), fontSize: 22 }} />
                     </Box>
                   )}
                   <Box sx={{ overflow: 'hidden' }}>
@@ -201,7 +202,7 @@ const PessoaFormDialog = ({
                     <Typography variant="caption" sx={{ color: cores.primaria, display: 'block', fontWeight: 600 }}>
                       {formData.cpf || 'Sem CPF'}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.75rem', display: 'block', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                    <Typography variant="caption" sx={{ color: branco(0.5), fontSize: '0.75rem', display: 'block', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
                       {empresas.find(e => e.id === formData.empresa_id)?.nome || 'Empresa'}
                     </Typography>
                   </Box>
@@ -217,7 +218,7 @@ const PessoaFormDialog = ({
                     value={formData.tipo_pessoa || ''} 
                     label="Categoria" 
                     onChange={(e) => setFormData({ ...formData, tipo_pessoa: e.target.value })} 
-                    MenuProps={{ PaperProps: { sx: { bgcolor: cores.superficie, color: cores.textoForte, border: '1px solid #00D4FF' } } }}
+                    MenuProps={{ PaperProps: { sx: { bgcolor: cores.superficie, color: cores.textoForte, border: `1px solid ${neon('#00D4FF')}` } } }}
                   >
                     <MenuItem value="colaborador">Colaborador (B2B) / staff</MenuItem>
                     <MenuItem value="visitante">Visitante (B2C)</MenuItem>
@@ -248,7 +249,7 @@ const PessoaFormDialog = ({
                       value={formData.parecer_documentos || 'pendente'} 
                       label="Situação dos documentos" 
                       onChange={(e) => setFormData({ ...formData, parecer_documentos: e.target.value })} 
-                      MenuProps={{ PaperProps: { sx: { bgcolor: cores.superficie, color: cores.textoForte, border: '1px solid #00D4FF' } } }}
+                      MenuProps={{ PaperProps: { sx: { bgcolor: cores.superficie, color: cores.textoForte, border: `1px solid ${neon('#00D4FF')}` } } }}
                     >
                       <MenuItem value="pendente">Documentos pendentes</MenuItem>
                       <MenuItem value="completo">Completo e correto (aprovar)</MenuItem>
@@ -257,7 +258,7 @@ const PessoaFormDialog = ({
                   </FormControl>
                 )}
 
-                <Box sx={{ mt: 1, p: 1.5, borderRadius: 1.5, bgcolor: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                <Box sx={{ mt: 1, p: 1.5, borderRadius: 1.5, bgcolor: preto(0.2), border: `1px solid ${branco(0.05)}` }}>
                   <Typography variant="caption" sx={{ color: cores.primaria, fontWeight: 700, display: 'block', mb: 0.5 }}>
                     Acesso por fase do evento
                   </Typography>
@@ -273,10 +274,10 @@ const PessoaFormDialog = ({
                               size="small"
                               checked={!!isChecked} 
                               onChange={() => handleFaseToggle(fase)}
-                              sx={{ color: 'rgba(255,255,255,0.3)', '&.Mui-checked': { color: phaseColor }, p: 0.5 }}
+                              sx={{ color: branco(0.3), '&.Mui-checked': { color: phaseColor }, p: 0.5 }}
                             />
                           }
-                          label={<Typography variant="caption" sx={{ fontWeight: 700, color: isChecked ? phaseColor : 'rgba(255,255,255,0.6)' }}>{fase}</Typography>}
+                          label={<Typography variant="caption" sx={{ fontWeight: 700, color: isChecked ? phaseColor : branco(0.6) }}>{fase}</Typography>}
                         />
                       );
                     })}
@@ -297,14 +298,14 @@ const PessoaFormDialog = ({
                   gap: 1.5 
                 }}>
                   {fotoFormUrl && (
-                    <Box component="img" src={fotoFormUrl} alt="Foto" sx={{ width: 52, height: 52, borderRadius: 1.5, objectFit: 'cover', border: '2px solid #00D4FF' }} />
+                    <Box component="img" src={fotoFormUrl} alt="Foto" sx={{ width: 52, height: 52, borderRadius: 1.5, objectFit: 'cover', border: `2px solid ${neon('#00D4FF')}` }} />
                   )}
                   <Box>
                     <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{formData.nome_completo}</Typography>
                     <Typography variant="caption" sx={{ color: cores.sucesso, fontWeight: 700 }}>{formData.funcao || 'Colaborador'}</Typography>
                   </Box>
                 </Box>
-                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontStyle: 'italic' }}>
+                <Typography variant="caption" sx={{ color: branco(0.5), fontStyle: 'italic' }}>
                   Verifique a conformidade de segurança e audite a documentação obrigatória anexada.
                 </Typography>
               </Box>
@@ -312,24 +313,24 @@ const PessoaFormDialog = ({
 
           </Grid>
 
-          <Grid item xs={12} md={activeStep === 1 ? 8 : 7} sx={{ p: { xs: 2, sm: 2.5, md: 3 }, pr: { xs: 2, md: 2.5 }, height: { xs: 'auto', md: '100%' }, maxHeight: { xs: 'none', md: '100%' }, overflowY: { xs: 'visible', md: 'auto' }, display: 'flex', flexDirection: 'column', minHeight: 0, '&::-webkit-scrollbar': { width: '6px' }, '&::-webkit-scrollbar-thumb': { background: tom(cores.primaria, 0.4), borderRadius: '8px' }, '&::-webkit-scrollbar-track': { background: 'rgba(255,255,255,0.02)' } }}>
+          <Grid item xs={12} md={activeStep === 1 ? 8 : 7} sx={{ p: { xs: 2, sm: 2.5, md: 3 }, pr: { xs: 2, md: 2.5 }, height: { xs: 'auto', md: '100%' }, maxHeight: { xs: 'none', md: '100%' }, overflowY: { xs: 'visible', md: 'auto' }, display: 'flex', flexDirection: 'column', minHeight: 0, '&::-webkit-scrollbar': { width: '6px' }, '&::-webkit-scrollbar-thumb': { background: tom(cores.primaria, 0.4), borderRadius: '8px' }, '&::-webkit-scrollbar-track': { background: branco(0.02) } }}>
             <Box sx={{ pr: { xs: 0, md: 0.5 }, flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
               {!isEmpresa && (
               <Stepper activeStep={activeStep} alternativeLabel sx={direcao.nzt ? { mb: { xs: 2, sm: 2.5 }, ...ETAPAS_NZT } : {
                 mb: { xs: 2, sm: 2.5 },
-                '& .MuiStepConnector-line': { borderColor: 'rgba(255,255,255,0.05)' },
+                '& .MuiStepConnector-line': { borderColor: branco(0.05) },
                 '& .MuiStepIcon-root': {
-                  color: 'rgba(255,255,255,0.05)',
-                  border: '1px solid rgba(255,255,255,0.1)',
+                  color: branco(0.05),
+                  border: `1px solid ${branco(0.1)}`,
                   borderRadius: '50%',
                   '&.Mui-active': { color: cores.primaria, borderColor: cores.primaria, boxShadow: '0 0 10px rgba(0,212,255,0.2)' },
                   '&.Mui-completed': { color: cores.sucesso, borderColor: cores.sucesso },
                   '& .MuiStepIcon-text': { fill: cores.textoForte, fontWeight: 700 }
                 },
                 '& .MuiStepLabel-label': {
-                  color: 'rgba(255,255,255,0.3) !important', fontSize: { xs: '0.7rem', sm: '0.75rem' }, fontWeight: 600, mt: 0.75,
+                  color: `${branco(0.3)} !important`, fontSize: { xs: '0.7rem', sm: '0.75rem' }, fontWeight: 600, mt: 0.75,
                   '&.Mui-active': { color: '#FFFFFF !important' },
-                  '&.Mui-completed': { color: 'rgba(255,255,255,0.6) !important' }
+                  '&.Mui-completed': { color: `${branco(0.6)} !important` }
                 }
               }}>
                 {steps.map((label) => (
@@ -349,7 +350,7 @@ const PessoaFormDialog = ({
                     <Grid item xs={12} md={4}>
                       <FormControl fullWidth required>
                         <InputLabel>Empresa</InputLabel>
-                        <Select value={formData.empresa_id} label="Empresa" onChange={(e) => setFormData({ ...formData, empresa_id: e.target.value })} MenuProps={{ PaperProps: { sx: { bgcolor: cores.superficie, color: cores.textoForte, border: '1px solid #00D4FF' } } }}>
+                        <Select value={formData.empresa_id} label="Empresa" onChange={(e) => setFormData({ ...formData, empresa_id: e.target.value })} MenuProps={{ PaperProps: { sx: { bgcolor: cores.superficie, color: cores.textoForte, border: `1px solid ${neon('#00D4FF')}` } } }}>
                           {empresas.map(emp => <MenuItem key={emp.id} value={emp.id}>{emp.nome}</MenuItem>)}
                         </Select>
                       </FormControl>
@@ -419,7 +420,7 @@ const PessoaFormDialog = ({
                       <Typography variant="subtitle2" sx={{ color: cores.primaria, fontWeight: 700, letterSpacing: '0.5px' }}>
                         Dias permitidos para acesso físico
                       </Typography>
-                      <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', display: 'block' }}>
+                      <Typography variant="caption" sx={{ color: branco(0.5), display: 'block' }}>
                         Selecione as datas em que a credencial terá liberação de acesso nos terminais.
                       </Typography>
                     </Box>
@@ -467,7 +468,7 @@ const PessoaFormDialog = ({
                           px: 1.3,
                           boxShadow: activePhaseTab === tab.id ? `0 0 10px ${tab.color}40` : 'none',
                           '&:hover': {
-                            bgcolor: activePhaseTab === tab.id ? tab.color : 'rgba(255,255,255,0.06)'
+                            bgcolor: activePhaseTab === tab.id ? tab.color : branco(0.06)
                           }
                         }}
                       >
@@ -484,14 +485,14 @@ const PessoaFormDialog = ({
                       border: '1px solid rgba(0, 212, 255, 0.2)',
                       borderRadius: 1.5,
                       p: { xs: 1.5, sm: 2 },
-                      bgcolor: 'rgba(0,0,0,0.25)',
+                      bgcolor: preto(0.25),
                       overflowY: 'auto',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 2,
                       '&::-webkit-scrollbar': { width: '6px' }, 
                       '&::-webkit-scrollbar-thumb': { background: tom(cores.primaria, 0.5), borderRadius: '8px' }, 
-                      '&::-webkit-scrollbar-track': { background: 'rgba(255,255,255,0.02)' }
+                      '&::-webkit-scrollbar-track': { background: branco(0.02) }
                     }}
                   >
                     {[
@@ -521,7 +522,7 @@ const PessoaFormDialog = ({
                                 <Typography variant="caption" sx={{ color: phase.color, fontWeight: 700, letterSpacing: '1px', fontSize: '0.75rem' }}>
                                   {phase.label}
                                 </Typography>
-                                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem' }}>
+                                <Typography variant="caption" sx={{ color: branco(0.6), fontSize: '0.75rem' }}>
                                   ({selectedCount}/{totalDates} dias selecionados)
                                 </Typography>
                               </Box>
@@ -536,7 +537,7 @@ const PessoaFormDialog = ({
                                 <Button 
                                   size="small" 
                                   onClick={() => handleClearPhase ? handleClearPhase(phase.id) : null}
-                                  sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'rgba(255,255,255,0.5)', py: 0.2, px: 1, minWidth: 'auto', border: '1px solid rgba(255,255,255,0.1)', '&:hover': { color: cores.erro, borderColor: cores.erro } }}
+                                  sx={{ fontSize: '0.75rem', fontWeight: 700, color: branco(0.5), py: 0.2, px: 1, minWidth: 'auto', border: `1px solid ${branco(0.1)}`, '&:hover': { color: cores.erro, borderColor: cores.erro } }}
                                 >
                                   Limpar
                                 </Button>
@@ -559,8 +560,8 @@ const PessoaFormDialog = ({
                                       px: 1.2,
                                       py: 0.6,
                                       borderRadius: 1.5,
-                                      border: `1px solid ${isChecked ? phase.color : 'rgba(255,255,255,0.1)'}`,
-                                      bgcolor: isChecked ? `${phase.color}18` : 'rgba(255,255,255,0.02)',
+                                      border: `1px solid ${isChecked ? phase.color : branco(0.1)}`,
+                                      bgcolor: isChecked ? `${phase.color}18` : branco(0.02),
                                       boxShadow: isChecked ? `0 0 10px ${phase.color}30` : 'none',
                                       transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, transform 0.15s ease',
                                       '&:hover': {
@@ -577,11 +578,11 @@ const PessoaFormDialog = ({
                                       alignItems: 'center',
                                       justifyContent: 'center',
                                       bgcolor: isChecked ? phase.color : 'transparent',
-                                      border: `1px solid ${isChecked ? phase.color : 'rgba(255,255,255,0.3)'}`
+                                      border: `1px solid ${isChecked ? phase.color : branco(0.3)}`
                                     }}>
                                       {isChecked && <CheckIcon sx={{ fontSize: 13, color: cores.superficie, fontWeight: 700 }} />}
                                     </Box>
-                                    <Typography variant="caption" sx={{ color: isChecked ? cores.textoForte : 'rgba(255,255,255,0.7)', fontWeight: isChecked ? 700 : 500, fontSize: '0.75rem' }}>
+                                    <Typography variant="caption" sx={{ color: isChecked ? cores.textoForte : branco(0.7), fontWeight: isChecked ? 700 : 500, fontSize: '0.75rem' }}>
                                       {date ? format(new Date(date + 'T00:00:00'), "dd/MM") : '--/--'}
                                     </Typography>
                                   </Box>
@@ -612,7 +613,7 @@ const PessoaFormDialog = ({
                     {obrigatoriosDaPessoa.length > 0 && (
                       <Box sx={{ mb: 2, p: 1.5, borderRadius: 1.5, border: '1px solid rgba(0,212,255,0.2)', bgcolor: tom(cores.primaria, 0.04) }}>
                         <ChecklistObrigatorios obrigatorios={obrigatoriosDaPessoa} titulo={`Documentos obrigatórios para ${formData.funcao || 'a função'}`} />
-                        <Typography variant="caption" sx={{ display: 'block', color: 'rgba(255,255,255,0.6)', mt: 1 }}>
+                        <Typography variant="caption" sx={{ display: 'block', color: branco(0.6), mt: 1 }}>
                           Anexe todos. Enquanto faltar algum, o participante fica pendente; a auditoria aprova cada documento.
                         </Typography>
                       </Box>
@@ -629,7 +630,7 @@ const PessoaFormDialog = ({
                             <Typography variant="body2" color="text.secondary">Nenhum arquivo anexado a este colaborador ainda.</Typography>
                           ) : (
                             documentos.map(doc => (
-                              <Box key={doc.id} sx={{ p: 1.5, bgcolor: 'rgba(0,0,0,0.2)', borderRadius: 1.5, border: '1px solid rgba(0, 212, 255, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                              <Box key={doc.id} sx={{ p: 1.5, bgcolor: preto(0.2), borderRadius: 1.5, border: '1px solid rgba(0, 212, 255, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
                                   <FileIcon sx={{ color: cores.primaria, flexShrink: 0 }} />
                                   <Box sx={{ textAlign: 'left', minWidth: 0 }}>
@@ -664,7 +665,7 @@ const PessoaFormDialog = ({
         </Grid>
       </DialogContent>
       
-      <DialogActions sx={{ p: { xs: 1.5, sm: 2.5 }, px: { xs: 2, sm: 4, md: 5 }, justifyContent: 'space-between', borderTop: direcao.nzt ? `1px solid ${cores.borda}` : '1px solid rgba(255, 255, 255, 0.05)', bgcolor: direcao.nzt ? cores.superficie : 'rgba(10, 25, 41, 0.5)' }}>
+      <DialogActions sx={{ p: { xs: 1.5, sm: 2.5 }, px: { xs: 2, sm: 4, md: 5 }, justifyContent: 'space-between', borderTop: direcao.nzt ? `1px solid ${cores.borda}` : `1px solid ${branco(0.05)}`, bgcolor: direcao.nzt ? cores.superficie : 'rgba(10, 25, 41, 0.5)' }}>
         <Button variant="outlined" onClick={onClose} disabled={saving} sx={botaoSecundario}>Cancelar</Button>
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
           {activeStep > 0 && !isEmpresa && <Button variant="outlined" onClick={() => setActiveStep(prev => prev - 1)} sx={botaoSecundario}>Voltar</Button>}

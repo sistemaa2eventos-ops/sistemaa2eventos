@@ -11,6 +11,7 @@ import SeletorModo from './SeletorModo';
 import { MODOS_IA, MODOS_GRAVACAO, modoIaDe, camposDoModoIa, NOVA_CAMERA, payloadCamera, enderecosDoModelo, gbPorDia } from './opcoesCamera';
 import { useModelosCamera, WEBCAM_OBS, esconderSenha } from '../../utils/modelosCamera';
 import { botaoSecundario } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 
 /**
@@ -57,7 +58,7 @@ const CameraFormDialog = ({ open, camera, areas = [], eventoId, onClose, onSalvo
 
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-            <DialogTitle sx={{ fontWeight: 700, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+            <DialogTitle sx={{ fontWeight: 700, borderBottom: `1px solid ${branco(0.08)}` }}>
                 {camera?.id ? 'Editar câmera' : 'Cadastrar câmera'}
             </DialogTitle>
             <DialogContent sx={{ pt: 2.5 }}>
@@ -234,7 +235,7 @@ const CameraFormDialog = ({ open, camera, areas = [], eventoId, onClose, onSalvo
                     </Collapse>
                 </Stack>
             </DialogContent>
-            <DialogActions sx={{ p: 2.5, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+            <DialogActions sx={{ p: 2.5, borderTop: `1px solid ${branco(0.08)}` }}>
                 <Button variant="outlined" onClick={onClose} sx={botaoSecundario}>Cancelar</Button>
                 <NeonButton loading={salvando} startIcon={<SaveIcon />} onClick={salvar}>
                     {camera?.id ? 'Salvar alterações' : 'Cadastrar câmera'}

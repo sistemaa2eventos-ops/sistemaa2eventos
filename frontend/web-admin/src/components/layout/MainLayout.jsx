@@ -12,6 +12,7 @@ import api from '../../services/api';
 import { useLocation } from 'react-router-dom';
 import MolduraConfiguracao from '../configuracoes/nzt/MolduraConfiguracao';
 import CabecalhoCelularNzt from './CabecalhoCelularNzt';
+import { branco, preto } from '../../utils/corLegada';
 
 const MainLayout = ({ children }) => {
     const { user, logout } = useAuth();
@@ -231,7 +232,7 @@ const MainLayout = ({ children }) => {
                                     color: cores.primaria,
                                     border: '1px solid rgba(0, 212, 255, 0.3)',
                                     backdropFilter: 'blur(8px)',
-                                    boxShadow: '0 4px 14px rgba(0,0,0,0.5)',
+                                    boxShadow: `0 4px 14px ${preto(0.5)}`,
                                     '&:hover': { bgcolor: tom(cores.primaria, 0.15) }
                                 }}
                             >
@@ -263,10 +264,10 @@ const MainLayout = ({ children }) => {
                     <DialogTitle sx={{ color: cores.primaria, fontWeight: 700, fontSize: '1rem', pb: 1 }}>
                         Modo {modoTela === 'quiosque' ? 'Quiosque (Protegido)' : 'Tela Cheia'}
                     </DialogTitle>
-                    <DialogContent sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.85rem' }}>
+                    <DialogContent sx={{ color: branco(0.7), fontSize: '0.85rem' }}>
                         {modoTela === 'quiosque' && solicitandoAuthSupervisor ? (
                             <Box component="form" onSubmit={handleDesbloquearSupervisor} sx={{ mt: 1 }}>
-                                <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.8)', mb: 2 }}>
+                                <Typography variant="body2" sx={{ color: branco(0.8), mb: 2 }}>
                                     Informe a conta de um Administrador ou Supervisor para liberar a navegação:
                                 </Typography>
                                 <Stack spacing={1.5}>
@@ -305,14 +306,14 @@ const MainLayout = ({ children }) => {
                                         fullWidth
                                         variant="text"
                                         onClick={() => setSolicitandoAuthSupervisor(false)}
-                                        sx={{ color: 'rgba(255,255,255,0.6)', textTransform: 'none' }}
+                                        sx={{ color: branco(0.6), textTransform: 'none' }}
                                     >
                                         Voltar às opções
                                     </Button>
                                 </Stack>
                             </Box>
                         ) : (
-                            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.85rem' }}>
+                            <Typography variant="body2" sx={{ color: branco(0.7), fontSize: '0.85rem' }}>
                                 {modoTela === 'quiosque'
                                     ? 'Este terminal está bloqueado em modo quiosque. Liberar o menu requer autorização de supervisor.'
                                     : 'Deseja exibir temporariamente o menu de navegação ou encerrar a sessão deste posto?'}
@@ -353,7 +354,7 @@ const MainLayout = ({ children }) => {
                             <Button
                                 fullWidth
                                 onClick={() => setModalSairKiosk(false)}
-                                sx={{ color: 'rgba(255,255,255,0.5)', textTransform: 'none' }}
+                                sx={{ color: branco(0.5), textTransform: 'none' }}
                             >
                                 Continuar no Modo Quiosque
                             </Button>

@@ -8,6 +8,7 @@ import PageHeader from '../../components/common/PageHeader';
 import GlassCard from '../../components/common/GlassCard';
 import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 import { cores, tom } from '../../styles/tokens';
+import { branco, preto } from '../../utils/corLegada';
 
 const ConfigWebhooks = () => {
     const confirmar = useConfirmacao();
@@ -149,13 +150,13 @@ const ConfigWebhooks = () => {
                             Gerencie os Bearer Tokens de acesso longo usados para extrair dados programaticamente.
                         </Typography>
 
-                        <List sx={{ bgcolor: 'rgba(0,0,0,0.2)', borderRadius: 1.5 }}>
+                        <List sx={{ bgcolor: preto(0.2), borderRadius: 1.5 }}>
                             {apiKeys.length === 0 ? (
-                                <ListItem sx={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                                <ListItem sx={{ borderBottom: `1px solid ${branco(0.05)}` }}>
                                     <ListItemText primary="Nenhum token gerado" secondary="Crie uma API key para começar" primaryTypographyProps={{ color: 'text.secondary' }} />
                                 </ListItem>
                             ) : apiKeys.map((key) => (
-                                <ListItem key={key.id} sx={{ borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', gap: 2 }}>
+                                <ListItem key={key.id} sx={{ borderBottom: `1px solid ${branco(0.05)}`, display: 'flex', gap: 2 }}>
                                     <ListItemText
                                         primary={key.name}
                                         secondary={`Gerado em: ${formatDate(key.created_at)}`}
@@ -185,13 +186,13 @@ const ConfigWebhooks = () => {
                             Assine eventos para receber chamadas HTTP POST (`application/json`) com as payloads do sistema.
                         </Typography>
 
-                        <List sx={{ bgcolor: 'rgba(0,0,0,0.2)', borderRadius: 1.5, mb: 4 }}>
+                        <List sx={{ bgcolor: preto(0.2), borderRadius: 1.5, mb: 4 }}>
                             {webhooks.length === 0 ? (
-                                <ListItem sx={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                                <ListItem sx={{ borderBottom: `1px solid ${branco(0.05)}` }}>
                                     <ListItemText primary="Nenhum webhook ativo" secondary="Adicione uma URL abaixo" primaryTypographyProps={{ color: 'text.secondary' }} />
                                 </ListItem>
                             ) : webhooks.map((wh) => (
-                                <ListItem key={wh.id} sx={{ borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                                <ListItem key={wh.id} sx={{ borderBottom: `1px solid ${branco(0.05)}`, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', mb: 1 }}>
                                         <Typography variant="caption" sx={{ color: cores.primaria, fontWeight: 700 }}>
                                             {wh.trigger_event}

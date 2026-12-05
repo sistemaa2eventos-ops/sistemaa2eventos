@@ -9,6 +9,7 @@ import NeonButton from '../common/NeonButton';
 import { useConfirmacao } from '../../contexts/ConfirmacaoContext';
 import { acaoTabela, acaoTabelaPerigo, botaoSecundario, cores, tom } from '../../styles/tokens';
 import { simularDia, formatarMoeda, formatarHoras } from '../../hooks/useRemuneracao';
+import { branco } from '../../utils/corLegada';
 
 const REGRA_NOVA = {
     nome: '',
@@ -52,7 +53,7 @@ const Exemplos = ({ regra }) => {
                             key={h}
                             size="small"
                             label={`${formatarHoras(h * 60)} → ${diaria}${r.extras ? ` + ${formatarHoras(r.extras)} extra` : ''} = ${formatarMoeda(r.total)}`}
-                            sx={{ bgcolor: 'rgba(255,255,255,0.04)', color: cores.textoSuave, fontWeight: 600 }}
+                            sx={{ bgcolor: branco(0.04), color: cores.textoSuave, fontWeight: 600 }}
                         />
                     );
                 })}
@@ -212,7 +213,7 @@ const RegrasRemuneracaoDialog = ({ open, onClose, regras, disponivel, salvarRegr
                         {regras.map(r => (
                             <Box key={r.id} sx={{
                                 display: 'flex', alignItems: 'center', gap: 2, p: 1.5, borderRadius: 1.5,
-                                border: `1px solid ${cores.borda}`, bgcolor: 'rgba(255,255,255,0.02)', opacity: r.ativo ? 1 : 0.55
+                                border: `1px solid ${cores.borda}`, bgcolor: branco(0.02), opacity: r.ativo ? 1 : 0.55
                             }}>
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
                                     <Typography variant="body2" sx={{ fontWeight: 700, color: cores.textoForte }}>

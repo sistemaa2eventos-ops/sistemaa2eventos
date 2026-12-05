@@ -9,6 +9,7 @@ import {
 import VisualizadorDocumento from './VisualizadorDocumento';
 import { STATUS_DOCUMENTO, chipSx, formatarData, diasAte } from './documentosUtils';
 import { cores } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 /**
  * Lista de documentos de uma pessoa/empresa com status, tipo, validade e visualização.
@@ -20,7 +21,7 @@ const ListaDocumentos = ({ documentos = [], onAuditar, compacto = false }) => {
 
     if (!documentos.length) {
         return (
-            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.5)', py: 1 }}>
+            <Typography variant="body2" sx={{ color: branco(0.5), py: 1 }}>
                 Nenhum documento enviado.
             </Typography>
         );
@@ -32,17 +33,17 @@ const ListaDocumentos = ({ documentos = [], onAuditar, compacto = false }) => {
                 {documentos.map((doc) => {
                     const st = STATUS_DOCUMENTO[doc.status] || STATUS_DOCUMENTO.pendente;
                     const dias = diasAte(doc.data_validade);
-                    const corValidade = dias === null ? 'rgba(255,255,255,0.5)' : dias < 0 ? cores.erro : dias <= 15 ? cores.alerta : 'rgba(255,255,255,0.7)';
+                    const corValidade = dias === null ? branco(0.5) : dias < 0 ? cores.erro : dias <= 15 ? cores.alerta : branco(0.7);
                     return (
                         <Box key={doc.id} sx={{
                             display: 'flex', alignItems: 'center', gap: 1.5, p: compacto ? 1 : 1.5, borderRadius: 1.5,
-                            bgcolor: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)'
+                            bgcolor: branco(0.03), border: `1px solid ${branco(0.08)}`
                         }}>
                             <Box sx={{ flex: 1, minWidth: 0 }}>
                                 <Typography variant="body2" sx={{ color: cores.textoForte, fontWeight: 700 }} noWrap>
                                     {doc.tipo_nome || doc.titulo || 'Documento'}
                                 </Typography>
-                                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.55)' }}>
+                                <Typography variant="caption" sx={{ color: branco(0.55) }}>
                                     {doc.tipo_nome && doc.titulo ? `${doc.titulo} · ` : ''}enviado em {formatarData(doc.data_inclusao)}
                                     {doc.data_validade && (
                                         <span style={{ color: corValidade, fontWeight: 700 }}>
@@ -52,7 +53,7 @@ const ListaDocumentos = ({ documentos = [], onAuditar, compacto = false }) => {
                                     )}
                                 </Typography>
                                 {doc.notas_auditoria && !compacto && (
-                                    <Typography variant="caption" sx={{ display: 'block', color: 'rgba(255,255,255,0.45)', fontStyle: 'italic' }}>
+                                    <Typography variant="caption" sx={{ display: 'block', color: branco(0.45), fontStyle: 'italic' }}>
                                         {doc.notas_auditoria}
                                     </Typography>
                                 )}
@@ -96,7 +97,7 @@ const ListaDocumentos = ({ documentos = [], onAuditar, compacto = false }) => {
                                 <IconButton onClick={() => urlAberta && window.open(urlAberta, '_blank')} sx={{ }} title="Abrir em nova aba">
                                     <OpenInNewIcon />
                                 </IconButton>
-                                <IconButton onClick={() => setAberto(null)} sx={{ color: 'rgba(255,255,255,0.6)' }}>
+                                <IconButton onClick={() => setAberto(null)} sx={{ color: branco(0.6) }}>
                                     <CloseIcon />
                                 </IconButton>
                             </Box>

@@ -12,6 +12,7 @@ import GlassCard from '../../components/common/GlassCard';
 import NeonButton from '../../components/common/NeonButton';
 import { baixarModeloPlanilha } from '../../components/empresas/planilhaEmpresa';
 import { cores, botaoSecundario, acaoTabela, acaoTabelaPerigo } from '../../styles/tokens';
+import { branco } from '../../utils/corLegada';
 
 const tituloSecao = (texto) => (
     <Typography variant="subtitle1" sx={{ color: cores.textoForte, fontWeight: 700, mb: 2 }}>{texto}</Typography>
@@ -221,7 +222,7 @@ const ConfigPlanilha = () => {
                                 <Box sx={{ height: 14 }} />
                                 <Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${modelo.colunas.length}, minmax(140px, 1fr))` }}>
                                     {modelo.colunas.map(c => (
-                                        <Box key={c.campo} sx={{ bgcolor: modelo.cor_cabecalho, color: cores.textoForte, fontWeight: 700, fontSize: '0.75rem', textAlign: 'center', px: 1, py: 0.75, borderRight: '1px solid rgba(255,255,255,0.2)' }}>
+                                        <Box key={c.campo} sx={{ bgcolor: modelo.cor_cabecalho, color: cores.textoForte, fontWeight: 700, fontSize: '0.75rem', textAlign: 'center', px: 1, py: 0.75, borderRight: `1px solid ${branco(0.2)}` }}>
                                             {c.rotulo}{c.obrigatoria ? ' *' : ''}
                                         </Box>
                                     ))}
