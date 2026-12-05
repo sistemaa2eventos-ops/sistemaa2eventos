@@ -745,6 +745,21 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-12-05 - Deploy 060327d (portais e cadastro público seguem o visual escolhido pelo admin)
+├─ Mudanças: produtor, empresa e cadastro rodam em domínio próprio e nunca liam visual_padrao (só o painel
+│            guardava): visualDoAdmin.js + bootstrap.jsx perguntam /api/public/branding antes da 1ª tela
+│            (2,5 s; sem resposta abre no padrão); troca do admin recarrega 1x nos primeiros segundos ou vale na
+│            próxima abertura; gateway expõe só GET /api/public/branding em produtor e empresa; CSP da empresa
+│            libera imagens de *.supabase.co (logo/capa do evento eram bloqueados); botão de tema do produtor
+│            some com escolha do admin; cadastro: faixa com a cor do evento e "null vagas" corrigido
+├─ Commits: 892adc1 (run 47543415187 falhou no teste tokensSincronizados: doAdmin só no produtor; nada publicado)
+│           e 060327d (doAdmin nos 3 tokens)
+├─ Status: ✅ OK (GitHub Actions run 47543613598); branding 200 nos 4 domínios (nzt-escuro), POST 403, outras
+│          rotas da API seguem fechadas em produtor/empresa, bundles novos com a leitura do visual
+├─ Testes: backend 895 ✅; gateway nginx -t ✅; builds dos 3 apps ✅; navegador com API simulada: 3 apps x
+│          (claro, escuro, atual) corretos, troca posterior aplicada, offline abre em 0,5 s; celular real NÃO testado
+└─ Rollback: tag antes-deploy-20261205-portais-visual (1deec9b)
+
 2026-12-05 - Deploy d32cce2 (identidade visual do evento, logo/capa com editor, datas no celular, busca de participantes)
 ├─ Mudanças: cor_primaria, cor_secundaria e banner_url NÃO são colunas de eventos (salvar dava "schema cache"):
 │            agora em eventos.config.identidade (identidadeEvento.js), API devolve no topo como antes; convite
