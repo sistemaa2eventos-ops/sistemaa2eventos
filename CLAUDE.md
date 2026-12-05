@@ -745,6 +745,21 @@ docker system prune -af
 **Registre cada deploy aqui:**
 
 ```
+2026-12-05 - Deploy 4dfe262 (editor de crachás e etiquetas: precisão em mm, encaixe e 8 modelos novos)
+├─ Mudanças: arraste só após 4 px (clique não move); encaixe ao vivo em papel, centro, margem e outros elementos;
+│            grade em mm; Shift trava eixo, Alt solta; redimensionar encaixa e mantém proporção; papel sem a borda de
+│            1 px que deslocava o editor; editor desenha com etiquetaRender (igual à impressão); medidas em mm/pt com
+│            vírgula; setas 0,1 mm (Shift 1 mm); margem de segurança (papel_config.margem_mm); desfazer/refazer,
+│            copiar/colar/recortar, girar 90°, mais propriedades; 8 modelos em mm com miniatura; {ultimo_nome},
+│            {iniciais}, {hora}; paleta de impressão fixa; layout salvo continua em px do editor
+├─ Migrations: nenhuma
+├─ Status: ✅ OK (GitHub Actions run 47539239744); /config/etiquetas 200, /api/ready 200, chunk ConfigEtiquetas
+│          com os modelos novos e margem_mm
+├─ Testes: frontend 14 ✅ (8 novos: precisao.test.mjs); backend 890 ✅; impressão de 6 layouts idêntica antes e
+│          depois; navegador com API simulada (clique, encaixe, setas, desfazer, campo em mm, colar, salvar);
+│          impressora real NÃO testada
+└─ Rollback: tag antes-deploy-20261205-etiquetas-editor (5de9b9f)
+
 2026-12-05 - Deploy 62595fd (crachá com fundo branco de novo; NZT claro legível; confirmações do painel)
 ├─ Mudanças: ab454be: código de barras e QR do crachá saíam com fundo PRETO desde 05311b4 (27/11, em produção):
 │            `fill={cores.textoForte}` dentro de texto de SVG → cor inválida → preto; etiquetaRender.js e
