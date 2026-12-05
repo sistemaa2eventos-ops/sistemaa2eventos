@@ -170,7 +170,7 @@ export const PreviewEtiquetaDialog = ({
                                 height: alturaPx,
                                 minWidth: larguraPx,
                                 minHeight: alturaPx,
-                                bgcolor: papel.corFundo || cores.textoForte,
+                                bgcolor: papel.corFundo || '#FFFFFF',
                                 backgroundImage: (!papel.fundo_como_referencia && !papel.modo_referencia && papel.imprimir_fundo !== false && (papel.background_url || papel.bg_url)) ? `url('${papel.background_url || papel.bg_url}')` : 'none',
                                 backgroundSize: 'cover',
                                 backgroundPosition: 'center',
