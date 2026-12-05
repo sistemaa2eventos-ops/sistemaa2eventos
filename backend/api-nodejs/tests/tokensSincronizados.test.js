@@ -31,8 +31,8 @@ const temFrontend = fs.existsSync(path.join(frontend, 'web-admin', 'src', 'style
     });
 
     test('visual atual (padrão em produção) mantém as cores de hoje', () => {
-        // Proteção: o visual NZT é aditivo; o padrão continua 'atual' até o build ligar VITE_VISUAL_NZT
+        // Proteção: sem escolha do admin (Configurações > Geral), o padrão continua 'atual' até o build ligar VITE_VISUAL_NZT
         expect(painel).toMatch(/primaria: '#00D4FF'/);
-        expect(painel).toMatch(/VITE_VISUAL_NZT === 'true' \? 'nzt' : 'atual'/);
+        expect(painel).toMatch(/VITE_VISUAL_NZT === 'true' \? 'nzt-escuro' : 'atual'/);
     });
 });

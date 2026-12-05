@@ -157,7 +157,8 @@ export const useSystemSettings = () => {
                     pwa_icon_monitoramento_url: atualizado.pwa_icon_monitoramento_url,
                     audio_feedback_enabled: atualizado.audio_feedback_enabled,
                     performance_mode_enabled: atualizado.performance_mode_enabled,
-                    offline_cache_enabled: atualizado.offline_cache_enabled
+                    offline_cache_enabled: atualizado.offline_cache_enabled,
+                    visual_padrao: atualizado.visual_padrao || null
                 });
                 return true;
             }

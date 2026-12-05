@@ -205,7 +205,9 @@ class PublicController {
                 pwa_icon_monitoramento_url: String(data?.pwa_icon_monitoramento_url ?? cfg.pwa_icon_monitoramento_url ?? '').trim(),
                 audio_feedback_enabled: data?.audio_feedback_enabled !== false && cfg.audio_feedback_enabled !== false,
                 performance_mode_enabled: Boolean(data?.performance_mode_enabled || cfg.performance_mode_enabled),
-                offline_cache_enabled: data?.offline_cache_enabled !== false && cfg.offline_cache_enabled !== false
+                offline_cache_enabled: data?.offline_cache_enabled !== false && cfg.offline_cache_enabled !== false,
+                // Visual do painel escolhido pelo admin; null = ainda não escolhido (vale o padrão do build)
+                visual_padrao: ['atual', 'nzt-escuro', 'nzt-claro'].includes(cfg.visual_padrao) ? cfg.visual_padrao : null
             };
             cacheService.set('system_branding_public', branding, 60000);
             return res.json({ success: true, data: branding });
@@ -222,7 +224,8 @@ class PublicController {
                     pwa_icon_monitoramento_url: '',
                     audio_feedback_enabled: true,
                     performance_mode_enabled: false,
-                    offline_cache_enabled: true
+                    offline_cache_enabled: true,
+                    visual_padrao: null
                 }
             });
         }

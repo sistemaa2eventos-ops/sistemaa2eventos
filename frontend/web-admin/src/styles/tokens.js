@@ -3,8 +3,13 @@
  * Fonte única de cores, tipografia, raios e sombras — use estes valores em vez de
  * escrever cores/tamanhos à mão nas telas.
  *
- * DIREÇÕES DE PRÉVIA: a direção visual pode ser trocada para comparar propostas.
- *   ?direcao=atual | a | b | c   (fica guardada no navegador até trocar de novo)
+ * VISUAL DO PAINEL: o admin escolhe em Configurações > Geral, para todos (atual, NZT escuro ou NZT claro).
+ *   A escolha vem de /public/branding (guardada em nzt_system_branding) e vale na próxima abertura da
+ *   página; a tela nunca recarrega sozinha no meio do trabalho (só a de login, onde ninguém atende).
+ *   Sem escolha do admin: VITE_VISUAL_NZT=true no build = NZT escuro; senão, o visual atual.
+ *
+ * TESTE PELA URL (só nesta aba, não muda a escolha do admin):
+ *   ?direcao=atual | a | b | c | nzt   e   ?tema=claro | escuro
  *   atual — visual em produção (padrão)
  *   a     — Sala de controle editorial (escuro, grafite e ciano)
  *   b     — Swiss industrial (claro, grade rígida e azul-cobalto)
@@ -12,10 +17,7 @@
  *   nzt   — Guia visual NZT (docs/design/DESIGN_NZT.md), temas claro e escuro
  *
  * VISUAL NZT (guia aprovado em 01/12/2026):
- *   - Vira o padrão só quando o build tem VITE_VISUAL_NZT=true; antes disso, só com ?direcao=nzt.
- *   - Tema claro ou escuro: escolhido pelo operador (menu do operador), guardado por operador neste
- *     navegador; padrão escuro. ?tema=claro|escuro também troca. Trocar recarrega a página
- *     (os tokens são lidos uma vez, ao carregar: assim as telas antigas continuam funcionando).
+ *   - Os tokens são lidos uma vez, ao carregar: assim as telas antigas continuam funcionando.
  *   - Os NOMES dos tokens continuam os mesmos (cores.primaria, cores.fundo...): só os valores mudam.
  */
 
@@ -108,23 +110,77 @@ const FONTES_NZT = {
     mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
 };
 
-function lerTema() {
-    if (typeof window === 'undefined') return 'escuro';
+// Os 3 visuais que o admin pode escolher (Configurações > Geral); `amostra` desenha a miniatura
+const amostraNzt = (t) => ({ fundo: t.bg, menu: t.side, cartao: t.surface, texto: t.ink, destaque: t.primary });
+export const VISUAIS = {
+    atual: {
+        direcao: 'atual', tema: null, nome: 'Visual atual',
+        amostra: { fundo: CORES_ATUAL.fundo, menu: CORES_ATUAL.superficie, cartao: CORES_ATUAL.superficieElevada, texto: CORES_ATUAL.texto, destaque: CORES_ATUAL.primaria }
+    },
+    'nzt-escuro': { direcao: 'nzt', tema: 'escuro', nome: 'NZT escuro', amostra: amostraNzt(NZT_BASE.escuro) },
+    'nzt-claro': { direcao: 'nzt', tema: 'claro', nome: 'NZT claro', amostra: amostraNzt(NZT_BASE.claro) }
+};
+const IDS_DIRECAO = ['atual', 'a', 'b', 'c', 'nzt'];
+const TEMAS = ['claro', 'escuro'];
+const CHAVE_TESTE_DIRECAO = 'nzt_direcao_teste';
+const CHAVE_TESTE_TEMA = 'nzt_tema_teste';
+
+// Sem escolha do admin: build com VITE_VISUAL_NZT=true usa o NZT escuro; senão, o visual atual
+const VISUAL_DO_BUILD = import.meta.env?.VITE_VISUAL_NZT === 'true' ? 'nzt-escuro' : 'atual';
+
+/** Escolha do admin, guardada pela última leitura de /public/branding. null = ainda não escolheu. */
+function lerVisualDoAdmin() {
+    if (typeof window === 'undefined') return null;
     try {
-        const pela_url = new URLSearchParams(window.location.search).get('tema');
-        if (pela_url === 'claro' || pela_url === 'escuro') {
-            window.localStorage.setItem('nzt_tema', pela_url);
-            return pela_url;
-        }
-        const guardado = window.localStorage.getItem('nzt_tema');
-        if (guardado === 'claro' || guardado === 'escuro') return guardado;
+        const id = JSON.parse(window.localStorage.getItem('nzt_system_branding') || '{}')?.visual_padrao;
+        return VISUAIS[id] ? id : null;
     } catch {
-        // sem armazenamento: padrão
+        return null;
     }
-    return 'escuro';
 }
 
-const TEMA_NZT = lerTema();
+/** ?direcao= e ?tema= na URL: teste que vale só nesta aba (não muda o visual de mais ninguém). */
+function lerTeste() {
+    if (typeof window === 'undefined') return { direcao: null, tema: null };
+    try {
+        const url = new URLSearchParams(window.location.search);
+        const d = url.get('direcao');
+        const t = url.get('tema');
+        if (IDS_DIRECAO.includes(d)) window.sessionStorage.setItem(CHAVE_TESTE_DIRECAO, d);
+        if (TEMAS.includes(t)) window.sessionStorage.setItem(CHAVE_TESTE_TEMA, t);
+        const direcaoTeste = window.sessionStorage.getItem(CHAVE_TESTE_DIRECAO);
+        const temaTeste = window.sessionStorage.getItem(CHAVE_TESTE_TEMA);
+        return {
+            direcao: IDS_DIRECAO.includes(direcaoTeste) ? direcaoTeste : null,
+            tema: TEMAS.includes(temaTeste) ? temaTeste : null
+        };
+    } catch {
+        return { direcao: null, tema: null };
+    }
+}
+
+/** Tema guardado neste navegador pelo botão dos portais (cada portal tem domínio próprio). */
+function lerTemaPreferido() {
+    if (typeof window === 'undefined') return null;
+    try {
+        const t = window.localStorage.getItem('nzt_tema');
+        return TEMAS.includes(t) ? t : null;
+    } catch {
+        return null;
+    }
+}
+
+// Visual com que esta página abriu (sem contar o teste pela URL)
+const VISUAL_DO_ADMIN = lerVisualDoAdmin();
+const VISUAL_CARREGADO = VISUAL_DO_ADMIN || VISUAL_DO_BUILD;
+const TESTE = lerTeste();
+const DIRECAO_ATIVA = TESTE.direcao || VISUAIS[VISUAL_CARREGADO].direcao;
+// Ordem: teste pela URL > escolha do admin > botão do portal > padrão do build > escuro
+const TEMA_NZT = TESTE.tema
+    || (VISUAL_DO_ADMIN && VISUAIS[VISUAL_DO_ADMIN].tema)
+    || lerTemaPreferido()
+    || VISUAIS[VISUAL_DO_BUILD].tema
+    || 'escuro';
 
 const DIRECOES = {
     atual: {
@@ -203,26 +259,7 @@ const DIRECOES = {
     }
 };
 
-// Build com VITE_VISUAL_NZT=true: o visual NZT vira o padrão (sem ?direcao=)
-const DIRECAO_PADRAO = import.meta.env?.VITE_VISUAL_NZT === 'true' ? 'nzt' : 'atual';
-
-function lerDirecao() {
-    if (typeof window === 'undefined') return 'atual';
-    try {
-        const pela_url = new URLSearchParams(window.location.search).get('direcao');
-        if (pela_url && DIRECOES[pela_url]) {
-            window.localStorage.setItem('nzt_direcao', pela_url);
-            return pela_url;
-        }
-        const guardada = window.localStorage.getItem('nzt_direcao');
-        if (guardada && DIRECOES[guardada]) return guardada;
-    } catch {
-        // navegador sem acesso ao armazenamento: segue com o visual padrão
-    }
-    return DIRECAO_PADRAO;
-}
-
-const ativa = lerDirecao();
+const ativa = DIRECOES[DIRECAO_ATIVA] ? DIRECAO_ATIVA : 'atual';
 const direcaoEscolhida = DIRECOES[ativa];
 
 /** Direção de visual em uso. `editorial` = true quando a prévia de layout está ligada. */
@@ -235,7 +272,11 @@ export const direcao = {
     editorial: ['a', 'b', 'c'].includes(ativa),
     nzt: ativa === 'nzt',
     tema: ativa === 'nzt' ? TEMA_NZT : null,
-    todas: Object.entries(DIRECOES).map(([id, d]) => ({ id, nome: d.nome }))
+    todas: Object.entries(DIRECOES).map(([id, d]) => ({ id, nome: d.nome })),
+    // Teste pela URL ativo nesta aba (a barra de prévia aparece e oferece voltar)
+    emTeste: Boolean(TESTE.direcao || TESTE.tema),
+    // Visual escolhido pelo admin (ou o padrão do build) com que esta página abriu
+    escolhido: VISUAL_CARREGADO
 };
 
 export const cores = { ...direcaoEscolhida.cores };
@@ -260,14 +301,13 @@ export const gradientes = ativa === 'nzt'
 export const resultado = ativa === 'nzt' ? NZT_BASE[TEMA_NZT].resultado : null;
 
 /**
- * Troca o tema do visual NZT (claro/escuro) e recarrega a página.
- * Guarda a escolha do operador (por id) e a última usada neste navegador.
+ * Troca claro/escuro neste navegador e recarrega. Só os portais usam (botão do produtor);
+ * no painel quem escolhe é o admin, e a escolha dele vale por cima desta.
  */
-export function trocarTema(novo, operadorId) {
-    if (novo !== 'claro' && novo !== 'escuro') return;
+export function trocarTema(novo) {
+    if (!TEMAS.includes(novo)) return;
     try {
         window.localStorage.setItem('nzt_tema', novo);
-        if (operadorId) window.localStorage.setItem(`nzt_tema:${operadorId}`, novo);
     } catch {
         // sem armazenamento: vale só até recarregar
     }
@@ -276,22 +316,37 @@ export function trocarTema(novo, operadorId) {
     window.location.replace(url.toString());
 }
 
-/**
- * Ao entrar, aplica o tema que ESTE operador escolheu antes (outro operador pode ter usado o navegador).
- * Devolve true quando precisou recarregar.
- */
-export function aplicarTemaDoOperador(operadorId) {
-    if (ativa !== 'nzt' || !operadorId || typeof window === 'undefined') return false;
+/** Encerra o teste pela URL nesta aba e volta ao visual escolhido pelo admin. */
+export function encerrarTesteVisual() {
     try {
-        const doOperador = window.localStorage.getItem(`nzt_tema:${operadorId}`);
-        if ((doOperador === 'claro' || doOperador === 'escuro') && doOperador !== TEMA_NZT) {
-            trocarTema(doOperador, operadorId);
-            return true;
-        }
+        window.sessionStorage.removeItem(CHAVE_TESTE_DIRECAO);
+        window.sessionStorage.removeItem(CHAVE_TESTE_TEMA);
     } catch {
         // sem armazenamento
     }
-    return false;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('direcao');
+    url.searchParams.delete('tema');
+    window.location.replace(url.toString());
+}
+
+/**
+ * Chamado quando chega a escolha do admin. Recarrega só se ela mudou desde que a página abriu e
+ * `podeRecarregar` (ninguém trabalhando: tela de login, ou o próprio admin que acabou de salvar).
+ * Uma vez por aba para o mesmo visual, para nunca entrar em ciclo. Devolve true se recarregou.
+ */
+export function aplicarVisualDoAdmin(idNovo, { podeRecarregar = false } = {}) {
+    if (typeof window === 'undefined' || !podeRecarregar || TESTE.direcao || TESTE.tema) return false;
+    const alvo = VISUAIS[idNovo] ? idNovo : VISUAL_DO_BUILD;
+    if (alvo === VISUAL_CARREGADO) return false;
+    try {
+        if (window.sessionStorage.getItem('nzt_visual_recarregado') === alvo) return false;
+        window.sessionStorage.setItem('nzt_visual_recarregado', alvo);
+    } catch {
+        return false;
+    }
+    window.location.reload();
+    return true;
 }
 
 // Variáveis CSS para o que não passa pelo tema MUI (fundo e texto do corpo da página)

@@ -21,7 +21,9 @@ import {
     Speed as SpeedIcon,
     OfflinePin as OfflineIcon,
     Smartphone as PhoneIcon,
-    InfoOutlined as InfoIcon
+    InfoOutlined as InfoIcon,
+    Palette as VisualIcon,
+    CheckCircle as EscolhidoIcon
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
@@ -30,7 +32,7 @@ import PageHeader from '../../components/common/PageHeader';
 import KpiCard from '../../components/common/KpiCard';
 import GlassCard from '../../components/common/GlassCard';
 import NeonButton from '../../components/common/NeonButton';
-import { botaoSecundario, cores, fontes, tamanhos, tom, raios } from '../../styles/tokens';
+import { botaoSecundario, cores, fontes, tamanhos, tom, raios, direcao, VISUAIS, aplicarVisualDoAdmin } from '../../styles/tokens';
 import nztLogoClean from '../../assets/images/nzt-logo-clean.png';
 import nztEmblem from '../../assets/images/nzt-emblem.png';
 import { preto } from '../../utils/corLegada';
@@ -75,6 +77,12 @@ const ATALHOS_SISTEMA = [
         icone: BancoIcon
     }
 ];
+
+const DESCRICAO_VISUAL = {
+    atual: 'O visual de hoje, escuro com destaque em ciano.',
+    'nzt-escuro': 'Visual NZT escuro e sóbrio. Bom para salas escuras e telões.',
+    'nzt-claro': 'Visual NZT claro. Melhor leitura em ambiente iluminado.'
+};
 
 const ConfigGeral = () => {
     const navigate = useNavigate();
@@ -126,7 +134,9 @@ const ConfigGeral = () => {
             enqueueSnackbar('O nome do sistema não pode ficar em branco.', { variant: 'warning' });
             return;
         }
-        await handleSave();
+        const salvou = await handleSave();
+        // Quem salvou vê o visual novo na hora (só recarrega se mudou); os outros, na próxima vez que abrirem o painel
+        if (salvou && settings.visual_padrao) aplicarVisualDoAdmin(settings.visual_padrao, { podeRecarregar: true });
     };
 
     if (loading) {
@@ -656,6 +666,71 @@ const ConfigGeral = () => {
                                 </Box>
                             </Grid>
                         </Grid>
+                    </GlassCard>
+                </Grid>
+
+                {/* ── Visual do painel: o admin escolhe um para todos ── */}
+                <Grid item xs={12}>
+                    <GlassCard sx={{ p: { xs: 2.5, md: 3 } }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
+                            <VisualIcon sx={{ color: cores.primaria }} />
+                            <Typography variant="h6" sx={{ fontFamily: fontes.titulo, fontWeight: 700, color: cores.textoForte }}>
+                                Visual do painel
+                            </Typography>
+                        </Box>
+                        <Typography variant="body2" sx={{ color: cores.textoSecundario, mb: 2.5 }}>
+                            Vale para todos os operadores. Quem está com o painel aberto vê o visual novo na próxima vez que abrir ou atualizar a página; nenhuma tela muda no meio de um atendimento.
+                        </Typography>
+                        <Grid container spacing={2} role="radiogroup" aria-label="Visual do painel">
+                            {Object.entries(VISUAIS).map(([id, v]) => {
+                                const a = v.amostra;
+                                const marcado = (settings.visual_padrao || direcao.escolhido) === id;
+                                return (
+                                    <Grid item xs={12} md={4} key={id}>
+                                        <CardActionArea
+                                            role="radio"
+                                            aria-checked={marcado}
+                                            onClick={() => setSettings({ ...settings, visual_padrao: id })}
+                                            sx={{
+                                                p: 2,
+                                                height: '100%',
+                                                borderRadius: raios.cartao,
+                                                border: `${marcado ? 2 : 1}px solid ${marcado ? cores.primaria : cores.borda}`,
+                                                bgcolor: cores.fundo,
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                alignItems: 'stretch',
+                                                gap: 1.5
+                                            }}
+                                        >
+                                            <Box aria-hidden sx={{ display: 'flex', height: 92, borderRadius: '6px', overflow: 'hidden', border: `1px solid ${cores.borda}`, bgcolor: a.fundo }}>
+                                                <Box sx={{ width: '28%', bgcolor: a.menu, p: 1, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                                                    {[70, 55, 62].map((w, i) => (
+                                                        <Box key={i} sx={{ height: 6, width: `${w}%`, borderRadius: 3, bgcolor: i === 0 ? a.destaque : a.texto, opacity: i === 0 ? 1 : 0.35 }} />
+                                                    ))}
+                                                </Box>
+                                                <Box sx={{ flex: 1, p: 1.25, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                                                    <Box sx={{ height: 8, width: '45%', borderRadius: 3, bgcolor: a.texto, opacity: 0.8 }} />
+                                                    <Box sx={{ flex: 1, borderRadius: '4px', bgcolor: a.cartao, border: `1px solid ${a.texto}22`, p: 1, display: 'flex', alignItems: 'flex-end' }}>
+                                                        <Box sx={{ height: 10, width: 40, borderRadius: 3, bgcolor: a.destaque }} />
+                                                    </Box>
+                                                </Box>
+                                            </Box>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                                                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: cores.textoForte }}>{v.nome}</Typography>
+                                                {marcado && <EscolhidoIcon fontSize="small" sx={{ color: cores.primaria }} />}
+                                            </Box>
+                                            <Typography variant="body2" sx={{ color: cores.textoSecundario }}>{DESCRICAO_VISUAL[id]}</Typography>
+                                        </CardActionArea>
+                                    </Grid>
+                                );
+                            })}
+                        </Grid>
+                        {!settings.visual_padrao && (
+                            <Typography variant="body2" sx={{ color: cores.textoSecundario, mt: 2 }}>
+                                Ainda não escolhido: todos usam o {VISUAIS[direcao.escolhido].nome.toLowerCase()}.
+                            </Typography>
+                        )}
                     </GlassCard>
                 </Grid>
 

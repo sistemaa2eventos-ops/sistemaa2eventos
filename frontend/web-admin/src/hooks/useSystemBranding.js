@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '../services/api';
+import { aplicarVisualDoAdmin } from '../styles/tokens';
 
 const STORAGE_KEY = 'nzt_system_branding';
 const EVENT_NAME = 'system-branding-updated';
@@ -12,7 +13,8 @@ const PADRAO = {
     pwa_icon_monitoramento_url: '',
     audio_feedback_enabled: true,
     performance_mode_enabled: false,
-    offline_cache_enabled: true
+    offline_cache_enabled: true,
+    visual_padrao: null
 };
 
 let buscaEmAndamento = null;
@@ -32,7 +34,8 @@ function lerCacheLocal() {
             pwa_icon_monitoramento_url: String(parsed?.pwa_icon_monitoramento_url || '').trim(),
             audio_feedback_enabled: parsed?.audio_feedback_enabled !== false,
             performance_mode_enabled: Boolean(parsed?.performance_mode_enabled),
-            offline_cache_enabled: parsed?.offline_cache_enabled !== false
+            offline_cache_enabled: parsed?.offline_cache_enabled !== false,
+            visual_padrao: parsed?.visual_padrao || null
         };
     } catch {
         return PADRAO;
@@ -94,7 +97,10 @@ export function notificarBrandingAtualizado(parcial = {}) {
             : atual.performance_mode_enabled,
         offline_cache_enabled: parcial.offline_cache_enabled !== undefined
             ? Boolean(parcial.offline_cache_enabled)
-            : atual.offline_cache_enabled
+            : atual.offline_cache_enabled,
+        visual_padrao: parcial.visual_padrao !== undefined
+            ? (parcial.visual_padrao || null)
+            : atual.visual_padrao
     };
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(proximo));
@@ -129,7 +135,13 @@ export function useSystemBranding() {
                     .then((res) => {
                         const dados = res.data?.data;
                         buscadoNestaSessao = true;
-                        if (dados) notificarBrandingAtualizado(dados);
+                        if (dados) {
+                            notificarBrandingAtualizado(dados);
+                            // Visual escolhido pelo admin: só a tela sem login recarrega na hora;
+                            // quem está trabalhando vê o visual novo na próxima vez que abrir o painel
+                            const semLogin = !sessionStorage.getItem('token') && !localStorage.getItem('token');
+                            aplicarVisualDoAdmin(dados.visual_padrao, { podeRecarregar: semLogin });
+                        }
                     })
                     .catch(() => { /* mantém cache local */ })
                     .finally(() => { buscaEmAndamento = null; });

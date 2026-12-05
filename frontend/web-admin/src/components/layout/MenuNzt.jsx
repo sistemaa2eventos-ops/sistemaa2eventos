@@ -3,7 +3,6 @@ import { Box, ButtonBase, Collapse } from '@mui/material';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import NotificationBell from './NotificationBell';
 import OperatorSection from './OperatorSection';
-import { direcao, trocarTema } from '../../styles/tokens';
 import { t, fonte, raio, foco, COR_EVENTO_PADRAO } from '../nzt/base';
 
 /**
@@ -40,9 +39,8 @@ const Item = ({ rotulo, ativo, onClick, aberto, temFilhos, recuo = false, pequen
     </ButtonBase>
 );
 
-const MenuNzt = ({ operadorId, itens, eventoNome, podeTrocarEvento, onTrocarEvento, estaAtivo, filhoAtivo, onNavegar, caminhoAtual }) => {
+const MenuNzt = ({ itens, eventoNome, podeTrocarEvento, onTrocarEvento, estaAtivo, filhoAtivo, onNavegar, caminhoAtual }) => {
     const [abertos, setAbertos] = useState({});
-    const temaAtual = direcao.tema || 'escuro';
 
     const porChave = new Map(itens.filter((i) => i.menuKey).map((i) => [i.menuKey, i]));
     const configuracoes = porChave.get('configuracoes');
@@ -130,11 +128,6 @@ const MenuNzt = ({ operadorId, itens, eventoNome, podeTrocarEvento, onTrocarEven
             </Box>
 
             <Box sx={{ borderTop: `1px solid ${t.regra}`, flexShrink: 0 }}>
-                <ButtonBase
-                    onClick={() => trocarTema(temaAtual === 'claro' ? 'escuro' : 'claro', operadorId)}
-                    sx={{ width: '100%', minHeight: 44, px: 3, justifyContent: 'flex-start', fontSize: '0.875rem', color: t.apagado, '&:hover': { color: t.tinta, background: t.afundado }, ...foco }}>
-                    {temaAtual === 'claro' ? 'Usar tema escuro' : 'Usar tema claro'}
-                </ButtonBase>
                 <OperatorSection />
             </Box>
         </Box>

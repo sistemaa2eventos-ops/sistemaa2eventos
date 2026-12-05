@@ -18,6 +18,7 @@ const SETTINGS_ALLOWED_FIELDS = [
     'log_retention_days', 'logo_url', 'emblem_url',
     'pwa_icon_general_url', 'pwa_icon_producao_url', 'pwa_icon_monitoramento_url',
     'audio_feedback_enabled', 'performance_mode_enabled', 'offline_cache_enabled',
+    'visual_padrao',
     'config',
     // SMTP
     'smtp_enabled', 'smtp_host', 'smtp_port', 'smtp_email', 'smtp_user', 'smtp_pass',
@@ -55,12 +56,16 @@ const SETTINGS_ALLOWED_FIELDS = [
     'jwt_expiration_hours', 'force_2fa_admin', 'ddos_shield_enabled'
 ];
 
+// Visual do painel escolhido pelo admin para todos (vale na próxima abertura de cada tela)
+const VISUAIS_PAINEL = ['atual', 'nzt-escuro', 'nzt-claro'];
+
 // Campos enviados pelo frontend que ainda não possuem coluna própria em system_settings.
 // São persistidos em system_settings.config (JSONB) para o upsert não falhar com 42703.
 const SETTINGS_LEGACY_CONFIG_FIELDS = [
     'biometric_login_enabled', 'alert_operator_login', 'alert_event_peak', 'alert_peak_threshold',
     'emblem_url', 'pwa_icon_general_url', 'pwa_icon_producao_url', 'pwa_icon_monitoramento_url',
     'audio_feedback_enabled', 'performance_mode_enabled', 'offline_cache_enabled',
+    'visual_padrao',
     'anpr_enabled', 'anpr_endpoint', 'anpr_confidence_min', 'anpr_log_retention_days',
     'telegram_chat_id', 'telegram_alerts_enabled', 'email_relatorio_ativo', 'relatorio_telegram_ativo',
     'telegram_chat_id_sistema', 'telegram_alertas_sistema',
@@ -223,6 +228,9 @@ class SettingsController {
                     return res.status(400).json({ error: 'Informe um nome válido para o sistema.' });
                 }
                 payload.system_name = nomeLimpo;
+            }
+            if (payload.visual_padrao !== undefined && !VISUAIS_PAINEL.includes(payload.visual_padrao)) {
+                return res.status(400).json({ error: 'Visual inválido. Use atual, nzt-escuro ou nzt-claro.' });
             }
             if (payload.alert_peak_threshold !== undefined) {
                 const lim = parseInt(payload.alert_peak_threshold, 10);

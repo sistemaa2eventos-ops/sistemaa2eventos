@@ -1,16 +1,14 @@
 import React from 'react';
 import { Box, Button, Stack, Typography } from '@mui/material';
-import { cores, direcao } from '../../styles/tokens';
+import { cores, direcao, encerrarTesteVisual } from '../../styles/tokens';
 
 /**
  * Barra de prévia de direção visual (canto inferior esquerdo).
- * Aparece em desenvolvimento ou quando a direção foi escolhida pela URL (?direcao=…).
- * Trocar a direção recarrega a página com ?direcao=<id>, que fica guardado no navegador.
+ * Aparece em desenvolvimento ou num teste pela URL (?direcao=… / ?tema=…), que vale só nesta aba.
+ * O visual de todos é escolhido pelo admin em Configurações > Geral.
  */
 const PreviaDirecao = () => {
-    const mostrar = import.meta.env.DEV
-        || direcao.id !== 'atual'
-        || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('direcao'));
+    const mostrar = import.meta.env.DEV || direcao.emTeste;
 
     if (!mostrar) return null;
 
@@ -61,6 +59,12 @@ const PreviaDirecao = () => {
                         {id === 'atual' ? 'Atual' : id.toUpperCase()}
                     </Button>
                 ))}
+                {direcao.emTeste && (
+                    <Button size="small" variant="text" onClick={encerrarTesteVisual}
+                        sx={{ minWidth: 0, fontSize: '0.75rem', py: 0.25, px: 1, textTransform: 'none', whiteSpace: 'nowrap' }}>
+                        Sair do teste
+                    </Button>
+                )}
             </Stack>
         </Box>
     );

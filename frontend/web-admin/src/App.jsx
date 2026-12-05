@@ -5,7 +5,6 @@ import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import theme from './styles/theme';
-import { aplicarTemaDoOperador } from './styles/tokens';
 import GlobalErrorBoundary from './components/common/GlobalErrorBoundary';
 import LoadingOverlay from './components/common/LoadingOverlay';
 import { ConfirmacaoProvider } from './contexts/ConfirmacaoContext';
@@ -112,11 +111,6 @@ const AppContent = () => {
       };
     }
   }, [user, loading, enqueueSnackbar]);
-
-  // Visual NZT: aplica o tema (claro/escuro) que este operador escolheu antes; sem efeito no visual atual
-  React.useEffect(() => {
-    if (user?.id) aplicarTemaDoOperador(user.id);
-  }, [user?.id]);
 
   // Regra 22: Durante a validação, apenas o LoadingOverlay
   if (loading) {

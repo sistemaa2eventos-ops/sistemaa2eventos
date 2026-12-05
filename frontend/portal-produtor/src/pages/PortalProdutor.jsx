@@ -671,7 +671,7 @@ const PortalProdutor = () => {
                             fullWidth
                             size="small"
                             variant="outlined"
-                            onClick={() => trocarTema(direcao.tema === 'claro' ? 'escuro' : 'claro', sessao?.produtor?.id)}
+                            onClick={() => trocarTema(direcao.tema === 'claro' ? 'escuro' : 'claro')}
                             sx={{ ...botaoSecundario, justifyContent: 'flex-start' }}
                         >
                             {direcao.tema === 'claro' ? 'Usar tema escuro' : 'Usar tema claro'}

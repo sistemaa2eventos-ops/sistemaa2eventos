@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Avatar, Box, ButtonBase, Drawer, Menu, MenuItem, useMediaQuery, useTheme } from '@mui/material';
 import { Menu as MenuIcon } from '@mui/icons-material';
 import Button from './Button';
-import { direcao, trocarTema } from '../../styles/tokens';
 import { t, fonte, raio, foco, COR_EVENTO_PADRAO } from './base';
 
 const LARGURA = 248;
@@ -21,7 +20,6 @@ const AppShell = ({ evento, onTrocarEvento, grupos = [], ativo, onNavegar, opera
     const celular = useMediaQuery(theme.breakpoints.down('md'));
     const [aberto, setAberto] = useState(false);
     const [menuOperador, setMenuOperador] = useState(null);
-    const temaAtual = direcao.tema || 'escuro';
 
     const navegar = (caminho) => {
         onNavegar?.(caminho);
@@ -76,7 +74,7 @@ const AppShell = ({ evento, onTrocarEvento, grupos = [], ativo, onNavegar, opera
 
             {/* Operador */}
             {operador && (
-                <ButtonBase onClick={(e) => setMenuOperador(e.currentTarget)} aria-haspopup="menu"
+                <ButtonBase onClick={onSair ? (e) => setMenuOperador(e.currentTarget) : undefined} aria-haspopup={onSair ? 'menu' : undefined}
                     sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 2, justifyContent: 'flex-start', textAlign: 'left', borderTop: `1px solid ${t.regra}`, ...foco }}>
                     <Avatar src={operador.fotoUrl} alt="" sx={{ width: 36, height: 36, background: t.afundado, color: t.tinta, fontSize: '0.9375rem' }}>
                         {(operador.nome || '?')[0]}
@@ -88,9 +86,6 @@ const AppShell = ({ evento, onTrocarEvento, grupos = [], ativo, onNavegar, opera
                 </ButtonBase>
             )}
             <Menu anchorEl={menuOperador} open={!!menuOperador} onClose={() => setMenuOperador(null)}>
-                <MenuItem sx={{ minHeight: 44 }} onClick={() => trocarTema(temaAtual === 'claro' ? 'escuro' : 'claro', operador?.id)}>
-                    {temaAtual === 'claro' ? 'Usar tema escuro' : 'Usar tema claro'}
-                </MenuItem>
                 {onSair && <MenuItem sx={{ minHeight: 44 }} onClick={() => { setMenuOperador(null); onSair(); }}>Sair</MenuItem>}
             </Menu>
         </Box>
